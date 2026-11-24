@@ -1,0 +1,78 @@
+{
+  "rules": {
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+
+    "queue": {
+      "$presetId": {
+        "waiting": {
+          ".read": "auth != null",
+          ".write": "auth != null",
+          ".validate": "!newData.exists() || (newData.hasChildren(['uid', 'joinedAt']) && newData.child('uid').val() === auth.uid)",
+          "uid": { ".validate": "newData.isString()" },
+          "joinedAt": { ".validate": "newData.isNumber()" },
+          "$other": { ".validate": false }
+        }
+      }
+    },
+
+    "matches": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null",
+        ".validate": "newData.isString()"
+      }
+    },
+
+    "sessions": {
+      "$sessionId": {
+        ".read": "auth != null && data.child('members').child(auth.uid).exists()",
+        // Only creation is granted at this level, so the child rules below
+        // (status / states) are not bypassed by a blanket "members can write".
+        ".write": "auth != null && !data.exists() && newData.child('members').child(auth.uid).exists()",
+        ".validate": "newData.hasChildren(['members', 'focusMin', 'breakMin', 'cycles', 'startedAt', 'status', 'states'])",
+
+        "members": {
+          "$uid": { ".validate": "newData.val() === true" }
+        },
+        "focusMin": { ".validate": "newData.isNumber()" },
+        "breakMin": { ".validate": "newData.isNumber()" },
+        "cycles": { ".validate": "newData.isNumber()" },
+        "startedAt": { ".validate": "newData.isNumber()" },
+
+        "status": {
+          ".write": "auth != null && data.parent().child('members').child(auth.uid).exists()",
+          ".validate": "newData.val() === 'active' || newData.val() === 'ended' || newData.val() === 'completed'"
+        },
+        "endedBy": {
+          ".write": "auth != null && data.parent().child('members').child(auth.uid).exists()",
+          ".validate": "newData.val() === auth.uid"
+        },
+        "states": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "(newData.val() === 'studying' || newData.val() === 'break' || newData.val() === 'ended') && newData.parent().parent().child('members').child($uid).exists()"
+          }
+        }
+      }
+    },
+
+    "reports": {
+      "$id": {
+        ".read": false,
+        ".write": "auth != null && !data.exists()",
+        ".validate": "newData.hasChildren(['sessionId', 'reporterUid', 'reportedUid', 'reason', 'createdAt']) && newData.child('reporterUid').val() === auth.uid",
+        "sessionId": { ".validate": "newData.isString()" },
+        "reporterUid": { ".validate": "newData.isString()" },
+        "reportedUid": { ".validate": "newData.isString()" },
+        "reason": { ".validate": "newData.isString() && newData.val().length > 0" },
+        "createdAt": { ".validate": "newData.isNumber()" },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}

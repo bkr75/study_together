@@ -1,0 +1,152 @@
+# Study Together — FYP Project Guide (read this first)
+
+## 1. What this project is
+A Flutter + Firebase mobile app that **anonymously pairs two university students into a synchronized Pomodoro study session** (body doubling). Partners see only each other's **status** (Studying / On Break / Ended). There is **no free-text chat**. An optional, user-controlled **preset quick-message** feature (FR5) exists as a low-priority extra.
+
+This is a **Final Year Project (Part 2: implementation)** for a B.Sc. Computer Science degree. It will be marked on the product AND on a report/viva, so:
+- Code must be simple, readable, commented, and **fully explainable by the student** (he will be questioned on it).
+- Every main feature must be **testable** and **documented for the report** (see sections 9 and 10).
+
+**Hard deadline: submission 16 December 2026.** Feature freeze: 6 December 2026. Do not add scope.
+
+## 2. Stack
+- Flutter (stable, Dart) — targets: **Android (primary), Web/Chrome (for quick two-client testing)**, iOS only if it works for free.
+- Firebase: **Authentication (Anonymous)** and **Realtime Database**.
+- State management: keep it simple — `StatefulWidget` + `StreamBuilder` (or `provider` if truly needed). No heavy architecture.
+- Firebase is already configured: `lib/firebase_options.dart` exists (project `study-together-fyp`). **Never delete or regenerate it, and keep it committed.**
+- Realtime Database region is **Singapore**, so the database URL is NOT the default US one. Always create the instance with the explicit `databaseURL` from the Firebase console (ask the student for it if it is missing):
+  `FirebaseDatabase.instanceFor(app: Firebase.app(), databaseURL: '<URL>')`
+
+## 3. MVP scope (the only things we build)
+| Priority | Feature | Notes |
+|---|---|---|
+| P1 | Anonymous sign-in | Already working on the login screen |
+| P1 | Duration presets + start matching | e.g. 25/5, 50/10, plus one custom option |
+| P1 | Pairing queue | Two users with the same preset get matched. No user is ever matched twice |
+| P1 | Real-time partner status | Studying / Break / Ended |
+| P1 | Synchronized timer | Both phones show the same remaining time |
+| P1 | End session + partner-left handling | Also handles disconnects |
+| P1 | Report partner | Writes a report record; ends the session |
+| P2 | Session history + streak | Stored per user |
+| P3 | Preset quick messages (FR5) | Only if time remains. Fixed list, no free text |
+
+**Out of scope (do not build):** accounts/passwords, profiles, free chat, push notifications, leaderboards, payments, admin panel.
+
+## 4. Folder structure
+```
+lib/
+  main.dart                 # init Firebase, run app
+  firebase_options.dart     # generated, do not touch
+  models/                   # plain Dart classes (SessionModel, Preset, ReportModel)
+  services/
+    auth_service.dart       # anonymous sign-in
+    pairing_service.dart    # queue + transaction matching
+    session_service.dart    # session stream, status updates, end/report
+    timer_logic.dart        # PURE functions, no Firebase (easy to unit test)
+  screens/
+    login_screen.dart
+    home_screen.dart        # choose preset, "Find a partner"
+    waiting_screen.dart     # searching, cancel button
+    session_screen.dart     # timer + partner status + end/report
+    summary_screen.dart     # session finished, history
+  widgets/                  # small reusable widgets
+test/                       # unit tests (mirror lib/ names)
+docs/
+  report_notes.md           # running log for the report (see section 10)
+```
+
+## 5. Firebase data model (Realtime Database)
+```
+queue/{presetId}/waiting            -> { uid, joinedAt }      // ONE waiting slot per preset, or null
+matches/{uid}                       -> sessionId              // written when a match is made; waiting user listens here
+sessions/{sessionId}
+    members/{uidA}: true
+    members/{uidB}: true
+    focusMin: 25
+    breakMin: 5
+    cycles: 4
+    startedAt: <server timestamp>   // set once, when the session is created
+    status: "active" | "ended"
+    endedBy: uid | null
+    states/{uid}: "studying" | "break" | "ended"
+users/{uid}/history/{sessionId}     -> { startedAt, focusMin, completed: bool }
+reports/{reportId}                  -> { sessionId, reporterUid, reportedUid, reason, createdAt }
+```
+`presetId` example: `"25-5"`, `"50-10"`.
+
+## 6. Pairing algorithm (core feature — implement exactly like this)
+Use a **Realtime Database transaction** on `queue/{presetId}/waiting` so two users can never take the same slot:
+1. User taps "Find a partner" → run a transaction on `queue/{presetId}/waiting`.
+2. **If the slot is empty (null):** write `{uid: me, joinedAt: serverTimestamp}`. I am now waiting → go to `WaitingScreen` and listen to `matches/{myUid}`.
+3. **If the slot holds another user's uid** (and it is not me): set the slot back to `null` (I took it). After the transaction commits successfully, create `sessions/{newId}` with both members, then write `matches/{otherUid} = newId` and `matches/{myUid} = newId`.
+4. Both clients listen on `matches/{myUid}` and open `SessionScreen` when it appears.
+5. **Cancel:** if the user cancels while waiting, remove their slot (only if the slot still holds their uid) and clear `matches/{myUid}`.
+6. **Stale slots:** if a waiting entry is older than ~2 minutes, treat it as stale and overwrite it.
+7. Edge cases to handle and test: same user taps twice, user closes the app while waiting (use `onDisconnect().remove()` on the slot), two users tap at the same moment.
+
+## 7. Timer synchronization (derive, don't store)
+Do **not** write the countdown to the database. Store only `startedAt` (server timestamp), `focusMin`, `breakMin`, `cycles`, and compute everything on each client:
+- Read `.info/serverTimeOffset` once and compute `serverNow = DateTime.now() + offset`.
+- `elapsed = serverNow - startedAt`.
+- Put the logic in **pure functions** in `timer_logic.dart`, for example:
+  - `Phase currentPhase(Duration elapsed, int focusMin, int breakMin, int cycles)` → `focus | break | finished`
+  - `Duration remainingInPhase(Duration elapsed, int focusMin, int breakMin, int cycles)`
+- A `Timer.periodic` of 1 second only refreshes the UI; it never writes to Firebase.
+- This guarantees both phones agree and makes the logic easy to unit test.
+
+## 8. Status, presence, report
+- Each user's `states/{uid}` is updated when the phase changes (studying/break) and set to `"ended"` on leaving.
+- Use `onDisconnect().set("ended")` so a crashed/closed app shows as ended for the partner.
+- If the partner becomes `"ended"`, show "Your partner left" and offer to finish or find a new partner.
+- **Report:** a button on `SessionScreen`; writes to `reports/`, ends the session for the reporter. Keep it simple (reason from a short fixed list).
+
+### Security rules (write to `database.rules.json` and give the student the text to paste in the console)
+- Must be authenticated (anonymous auth counts) for everything.
+- `users/{uid}`: read/write only by that uid.
+- `sessions/{id}`: read only by its members; `states/{uid}` writable only by that uid.
+- `reports`: create-only, no read for normal users.
+- `queue` and `matches`: authenticated read/write, with validation that `queue/.../waiting/uid` equals the writer's own uid.
+- The student is currently in **test mode**; replacing test-mode rules before the demo is a requirement.
+
+## 9. Testing requirements (40% of the effort — mandatory)
+The module requires a **unit test plan** where **every test passes**, plus User Acceptance Testing (UAT).
+- Put testable logic in pure Dart (`timer_logic.dart`, preset parsing, streak calculation, stale-slot check) and put Firebase behind small interfaces so they can be faked in tests.
+- Write tests with `flutter_test` in `test/`. Minimum targets:
+  - `timer_logic`: phase at start, mid-focus, boundary focus→break, mid-break, last cycle, finished, negative/zero elapsed.
+  - Pairing decision logic (pure function: given slot value + my uid → "wait" / "match" / "stale-overwrite").
+  - Streak calculation.
+  - Report validation.
+- After writing each test group, run `flutter test` and show the output.
+- Maintain `docs/test_cases.md` as a table the student can paste into the report:
+  `ID | Function/Feature | Test description | Input | Expected result | Actual result | Status`
+  (leave Actual/Status empty until the tests are run, then fill from real results — never invent results).
+- UAT readiness: the app must work on a real Android phone (or release APK) so 3+ real student testers can use a session together. Keep a `docs/uat_checklist.md` with the tasks a tester performs (sign in, find partner, complete a focus phase, see partner status, end session, report).
+
+## 10. Report support (do this as you go)
+The student must write about every main feature in the report (design, screenshots, sample code). After finishing each feature, append to `docs/report_notes.md`:
+- Feature name and which requirement it satisfies (FR1…FR5)
+- Files involved and the key function names
+- A **plain-English explanation of how it works** (3–6 sentences) that the student can understand and defend
+- Any algorithm/API used (e.g. Firebase transaction, `serverTimeOffset`, `onDisconnect`)
+- Which screen to screenshot for the report
+Do **not** generate UML diagrams — the student draws those himself (AI-generated diagrams are penalized).
+
+## 11. Working rules for Claude Code
+1. Work on **one feature per task**. Show the plan in a few lines first, then implement.
+2. Keep code simple and **comment the non-obvious parts** (why, not what).
+3. After each feature: run `flutter analyze`, run the tests, and tell the student **exactly how to manually test it** (the pairing and sync features need two clients, e.g. Chrome + phone, or two Chrome windows using different profiles).
+4. Explain each new file briefly at the end of the task so the student can learn it.
+5. Do not add dependencies without saying why. Prefer what is already in `pubspec.yaml` (`firebase_core`, `firebase_auth`, `firebase_database`).
+6. Do not refactor working code, do not add features outside section 3, and do not change the data model in section 5 without asking.
+7. Commit-friendly: small logical changes, suggest a commit message after each feature.
+8. If something is unclear or the database URL / a Firebase setting is needed, **ask instead of guessing**.
+9. Never fabricate test results, screenshots, or data.
+
+## 12. Submission checklist (final week)
+- Code in a **GitHub repo, public**, complete and runnable; include `firebase_options.dart` and a `.env`/config the supervisors need to run it. A clean `README.md` with run instructions.
+- Release APK builds successfully (`flutter build apk`).
+- All unit tests pass.
+- Demo video (3–4 min) can be recorded from a real run of the app (two devices or two windows).
+
+## 13. Definition of done for the MVP
+Two people on two devices can: sign in anonymously → choose the same preset → be paired → see the same synchronized timer → see each other's status change → end the session or report → return to the home screen, with history saved. All unit tests pass and `docs/report_notes.md` covers every built feature.

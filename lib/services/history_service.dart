@@ -1,0 +1,26 @@
+import '../models/history_entry.dart';
+import '../models/session_model.dart';
+import 'database_provider.dart';
+
+/// My history, newest first.
+Stream<List<HistoryEntry>> watchHistory(String uid) =>
+    database.ref('users/$uid/history').onValue.map((event) {
+      final list = event.snapshot.children
+          .map((c) => HistoryEntry.fromMap(c.key!, c.value as Map))
+          .toList();
+      list.sort((a, b) => b.startedAt.compareTo(a.startedAt));
+      return list;
+    });
+
+/// Uses set() on a fixed path (not push), so writing twice for the same
+/// session just overwrites the same entry: one entry per user per session.
+Future<void> saveHistory(String uid, String sessionId, SessionModel s,
+        {required bool completed}) =>
+    database.ref('users/$uid/history/$sessionId').set({
+      'startedAt':
+          (s.startedAt ?? DateTime.now()).millisecondsSinceEpoch,
+      'focusMin': s.focusMin,
+      'breakMin': s.breakMin,
+      'cycles': s.cycles,
+      'completed': completed,
+    });

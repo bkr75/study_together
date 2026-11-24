@@ -1,0 +1,54 @@
+# Test cases
+
+| ID | Function/Feature | Test description | Input | Expected result | Actual result | Status |
+|---|---|---|---|---|---|---|
+| P1 | `decide` (pairing) | Empty slot means I should wait | slot = null, and slot = {} | `PairingAction.wait` | `wait` for both | Pass |
+| P2 | `decide` (pairing) | My own uid is already in the slot | slot = {uid: me, joinedAt: now-1s} | `alreadyWaiting` | `alreadyWaiting` | Pass |
+| P3 | `decide` (pairing) | Another user's slot older than 2 min is stale | slot = {uid: other, joinedAt: now-120001ms} | `overwriteStale` | `overwriteStale` | Pass |
+| P4 | `decide` (pairing) | Fresh slot from another user is matched | slot = {uid: other, joinedAt: now-5s} | `match` | `match` | Pass |
+| P5 | `decide` (pairing) | Exactly 120000 ms old is not yet stale | slot = {uid: other, joinedAt: now-120000ms} | `match` | `match` | Pass |
+
+Source: `flutter test` run, 5/5 passed (`test/pairing_logic_test.dart`).
+
+## Timer logic (`test/timer_logic_test.dart`, preset 25/5 x 4 unless stated)
+
+| ID | Function/Feature | Test description | Input | Expected result | Actual result | Status |
+|---|---|---|---|---|---|---|
+| T1 | `currentPhase`, `remainingInPhase`, `currentCycle` | Start of session | elapsed = 0 | focus, 25 min left, cycle 1 | focus, 25 min, cycle 1 | Pass |
+| T2 | `currentPhase`, `remainingInPhase` | Middle of focus | elapsed = 10 min | focus, 15 min left | focus, 15 min | Pass |
+| T3 | `currentPhase`, `remainingInPhase` | Boundary focus -> break | elapsed = 25 min (and 25 min - 1 ms) | rest, 5 min left (focus 1 ms earlier) | rest, 5 min; focus 1 ms earlier | Pass |
+| T4 | `currentPhase`, `remainingInPhase`, `currentCycle` | Middle of break | elapsed = 27 min | rest, 3 min left, cycle 1 | rest, 3 min, cycle 1 | Pass |
+| T5 | `currentPhase`, `remainingInPhase`, `currentCycle` | Boundary break -> next focus | elapsed = 30 min | focus, 25 min left, cycle 2 | focus, 25 min, cycle 2 | Pass |
+| T6 | all three | Last cycle focus and break | elapsed = 100 min and 117 min | focus c4 15 min left; rest 3 min left | focus c4 15 min; rest 3 min | Pass |
+| T7 | all three | Exactly finished | elapsed = 120 min | finished, 0 left, cycle 4 | finished, 0, cycle 4 | Pass |
+| T8 | all three | Long after finished | elapsed = 500 min | finished, 0 left, cycle 4 | finished, 0, cycle 4 | Pass |
+| T9 | all three | Negative elapsed treated as zero | elapsed = -5 min | focus, 25 min left, cycle 1 | focus, 25 min, cycle 1 | Pass |
+| T10 | `currentPhase`, `currentCycle` | Only one cycle | 25/5 x 1 at 0, 25, 30, 40 min | focus, rest, finished, cycle 1 | as expected | Pass |
+
+Source: `flutter test` run, 15/15 passed in total (5 pairing + 10 timer).
+
+## Streak logic (`test/streak_logic_test.dart`; today = 2026-11-24 unless stated)
+
+| ID | Function/Feature | Test description | Input | Expected result | Actual result | Status |
+|---|---|---|---|---|---|---|
+| S1 | `currentStreak` | Empty list | [] | 0 | 0 | Pass |
+| S2 | `currentStreak` | Only today | [today] | 1 | 1 | Pass |
+| S3 | `currentStreak` | Today and yesterday | [today, yesterday] | 2 | 2 | Pass |
+| S4 | `currentStreak` | A gap breaks the streak | [today, yesterday, 3 days ago] | 2 | 2 | Pass |
+| S5 | `currentStreak` | Only yesterday still counts | [yesterday, 2 days ago] | 2 | 2 | Pass |
+| S6 | `currentStreak` | Duplicates in one day count once | 3 sessions today | 1 | 1 | Pass |
+| S7 | `streakFromHistory` | Days with only incomplete sessions are ignored | today completed, yesterday ended early, 2 days ago completed | 1 | 1 | Pass |
+| S8 | `currentStreak` | Last session two days ago | [2 days ago] | 0 | 0 | Pass |
+| S9 | `currentStreak` | Streak across a month boundary | today = 1 Dec, [1 Dec, 30 Nov] | 2 | 2 | Pass |
+
+## Report validation (`test/report_validation_test.dart`)
+
+| ID | Function/Feature | Test description | Input | Expected result | Actual result | Status |
+|---|---|---|---|---|---|---|
+| R1 | `validateReport` | Valid report | reason "Spam", uids a and b | null (valid) | null | Pass |
+| R2 | `validateReport` | Empty reason | reason "" | error message | error message | Pass |
+| R3 | `validateReport` | Unknown reason | reason "Boring" | error message | error message | Pass |
+| R4 | `validateReport` | Reporting yourself | reporter = reported = "a" | error message | error message | Pass |
+| R5 | `validateReport` | Missing partner uid | reportedUid null and "" | error message | error message | Pass |
+
+Source: `flutter test` run, 29/29 passed in total (5 pairing + 10 timer + 9 streak + 5 report).

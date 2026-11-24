@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "948756088809",
+    "project_id": "study-together-fyp",
+    "storage_bucket": "study-together-fyp.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:948756088809:android:6e5ce557d1a1952bd02d78",
+        "android_client_info": {
+          "package_name": "com.baker.study_together"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCUgAKmMLPMXpdfDTqiX_WmlOcLEVz1E48"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
