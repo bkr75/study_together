@@ -1,0 +1,66 @@
+# User Acceptance Testing (UAT) checklist
+
+One copy of this sheet per tester. Fill it in during or right after the session. Leave a field empty if it does not apply.
+
+## Notes for testers
+
+- Open the app at https://study-together-fyp.web.app
+- Keep the screen on and stay on the app tab for the whole session. Mobile browsers can put a background tab to sleep, which your partner would see as "Your partner left".
+- Choose the 15/3 preset or a longer one. The 1/1 test preset is hidden in the online version.
+- Use an up-to-date browser (Chrome or Safari).
+
+## 1. Session details
+
+| Field | Value |
+|---|---|
+| Tester pseudonym | |
+| Date | |
+| Start time | |
+| End time | |
+| Device and OS | |
+| Who was the partner (pseudonym) | |
+| Session recording link | |
+
+## 2. Tasks
+
+Tester performs each task. Observer marks Pass or Fail and writes any comment.
+
+| # | Task | What should happen | Pass/Fail | Comments |
+|---|---|---|---|---|
+| 1 | Sign in | The tester signs in anonymously and reaches the home screen | | |
+| 2 | Choose a session length | The tester picks one of the presets | | |
+| 3 | Find a partner | The waiting screen appears and the tester is paired with the partner who chose the same preset | | |
+| 4 | See the synchronized timer on both devices | Both devices show (almost) the same remaining time | | |
+| 5 | See the partner's status change | When the focus phase changes to a break (or the partner leaves), the status updates on the other device | | |
+| 6 | Finish or end a session | The session finishes at the end of the timer, or the tester ends it with "End session" and returns home | | |
+| 7 | See the session in history | The session appears in "Recent sessions" (Completed or Ended early) and the streak is shown | | |
+| 8 | Report a partner (use a test account) | The tester picks a reason, the report is sent, and the session ends | | |
+| 9 | Cancel while waiting | The tester taps cancel on the waiting screen and returns home without being matched | | |
+
+## 3. Feedback form
+
+Rate from 1 (very poor) to 5 (very good). Circle or write the number.
+
+| Question | Rating (1-5) |
+|---|---|
+| Ease of use | |
+| Clarity of the partner status | |
+| The timer (clear and in sync) | |
+
+Open questions:
+
+1. What did you like?
+
+   
+
+2. What was confusing?
+
+   
+
+3. What would you add?
+
+   
+
+4. The app has no chat. An optional set of preset quick messages (for example "Good luck!") could be added. Would you want this?
+
+   

@@ -52,3 +52,15 @@
   - There is no rate limiting, so a user could create many reports.
   - These limits are acceptable for an anonymous, MVP-level study app; a production version would move matching into a trusted backend (Cloud Functions).
 - **Screenshots:** the Rules tab in the Firebase console showing the published rules.
+
+## Release build and UAT readiness (supports section 9 UAT and section 12 submission)
+- **Files:** `android/app/src/main/AndroidManifest.xml`, `README.md`, `docs/uat_checklist.md`.
+- **What was done:** Flutter adds the `INTERNET` permission only to the debug and profile manifests, so a release APK would not reach Firebase. `<uses-permission android:name="android.permission.INTERNET"/>` was missing from the main manifest and was added; the merged release manifest now contains it. `flutter build apk --release` succeeded and produced `build/app/outputs/flutter-apk/app-release.apk` (not committed). The README tells the supervisor how to run, test and build the app, and states that there is no `.env` or secret key. `docs/uat_checklist.md` is an empty template (details table, task list with Pass/Fail, feedback form incl. a question on the optional quick messages) to be filled in by real testers.
+- **Note for the release build:** the 1/1 test preset is debug-only, so on the release APK use the 15/3 preset.
+- **Screenshots:** the release APK installed on a phone/emulator, and a completed UAT sheet (after real testing).
+
+## Web deployment (Firebase Hosting) (supports section 9 UAT: testers need an easy link)
+- **Files:** `firebase.json` (new `hosting` section: public folder `build/web`, every path rewritten to `/index.html` because Flutter web is a single-page app, ignores `firebase.json`, dot files and `node_modules`).
+- **How it works:** `flutter build web --release` compiles the app to static files in `build/web`; `firebase deploy --only hosting` uploads them. The page is then served at https://study-together-fyp.web.app. The app code, data model and security rules are unchanged, and the page talks to the same Realtime Database.
+- **Limitations:** a mobile browser may pause a background tab or a locked screen, so the timer UI stops refreshing and the app may be seen by the partner as "left" (the `onDisconnect` handler fires when the connection drops). Testers are told to keep the screen on and stay on the tab. The 1/1 test preset is hidden in release builds. Safari and older browsers were not tested by me.
+- **Screenshots:** the live site on a phone and a laptop side by side, and the Hosting page in the Firebase console.
