@@ -28,6 +28,11 @@
 - **Screenshots:** home screen with streak and recent sessions, the report-reason dialog, the Firebase console showing `users/{uid}/history` and `reports/`.
 - **Tests:** `docs/test_cases.md` (S1-S9, R1-R5). The save-on-finish behaviour is tested manually with two clients.
 
+### Addition: history for the user who stays when the partner leaves (FR6 / FR7)
+- **Files:** `lib/services/history_logic.dart` (`shouldSaveEndedEarly`), `lib/screens/session_screen.dart` (`_check`), tests in `test/history_logic_test.dart` (H1-H4).
+- **How it works:** Before, only the person who tapped End session got an "ended early" entry; the person who stayed just saw "Your partner left". Now, when the session status is "ended" or the partner's state is "ended", the remaining user's phone first saves `users/{myUid}/history/{sessionId}` with `completed: false` (using the same `saveHistory`), then shows the dialog. The pure function `shouldSaveEndedEarly` makes that decision and returns false for status "completed", so a normal finish is never overwritten and never shows the dialog. Because the save uses `set()` on a fixed path, a rebuild or reload just rewrites the same entry. No data model or security rule changed.
+- **Screenshots:** the "Your partner left" dialog, then Recent sessions on the home screen showing "Ended early", and the Firebase console at `users/{uid}/history`.
+
 ## Realtime Database security rules (supports the security requirement, section 8)
 - **Files:** `database.rules.json` (the rules), `firebase.json` (new `database` entry pointing at the rules file; the FlutterFire section was left unchanged). Deployed with `firebase deploy --only database --project study-together-fyp`.
 - **How it works:** Anything not mentioned in the rules is denied, so every path the app uses has an explicit rule, and every rule requires a signed-in (anonymous) user. In plain English:

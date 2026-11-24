@@ -51,4 +51,13 @@ Source: `flutter test` run, 15/15 passed in total (5 pairing + 10 timer).
 | R4 | `validateReport` | Reporting yourself | reporter = reported = "a" | error message | error message | Pass |
 | R5 | `validateReport` | Missing partner uid | reportedUid null and "" | error message | error message | Pass |
 
-Source: `flutter test` run, 29/29 passed in total (5 pairing + 10 timer + 9 streak + 5 report).
+## Ended-early history decision (`test/history_logic_test.dart`)
+
+| ID | Function/Feature | Test description | Input | Expected result | Actual result | Status |
+|---|---|---|---|---|---|---|
+| H1 | `shouldSaveEndedEarly` | Partner state is ended | status "active", partner "ended" | true | true | Pass |
+| H2 | `shouldSaveEndedEarly` | Session status is ended | status "ended", partner "studying" | true | true | Pass |
+| H3 | `shouldSaveEndedEarly` | Completed session is never saved as ended early | status "completed", partner "ended" / "studying" | false | false | Pass |
+| H4 | `shouldSaveEndedEarly` | Partner still present | status "active", partner "studying" / "break" / null | false | false | Pass |
+
+Source: `flutter test` run, 33/33 passed in total (5 pairing + 10 timer + 9 streak + 5 report + 4 history).

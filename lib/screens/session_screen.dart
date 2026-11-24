@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../models/report_model.dart';
 import '../models/session_model.dart';
+import '../services/history_logic.dart';
 import '../services/history_service.dart';
 import '../services/report_service.dart';
 import '../services/session_service.dart';
@@ -81,9 +82,11 @@ class _SessionScreenState extends State<SessionScreen> {
 
     final partnerState = s.states[s.partnerOf(_uid)];
     // "completed" is a normal finish, never "partner left".
-    if (s.status != 'completed' &&
-        (s.status == 'ended' || partnerState == 'ended')) {
+    if (shouldSaveEndedEarly(s.status, partnerState)) {
       _done = true;
+      // Same fixed-path set(): written once even if the screen rebuilds.
+      saveHistory(_uid, widget.sessionId, s, completed: false)
+          .catchError((Object e) => debugPrint('history not saved: $e'));
       _showPartnerLeft();
       return;
     }
