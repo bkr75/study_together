@@ -4,6 +4,7 @@ import '../models/history_entry.dart';
 import '../models/preset.dart';
 import '../services/history_service.dart';
 import '../services/streak_logic.dart';
+import '../widgets/custom_preset_dialog.dart';
 import 'waiting_screen.dart';
 
 /// Clears the navigation stack and shows the home screen.
@@ -19,6 +20,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   Preset _selected = presets.first;
+  Preset? _custom; // last custom choice, shown as an extra row
   late final Stream<List<HistoryEntry>> _history =
       watchHistory(FirebaseAuth.instance.currentUser!.uid);
 
@@ -77,6 +79,25 @@ class _HomeScreenState extends State<HomeScreen> {
                       title: Text(p.id),
                       subtitle: Text(p.label),
                     ),
+                  if (_custom != null)
+                    RadioListTile<Preset>(
+                      value: _custom!,
+                      title: Text(_custom!.id),
+                      subtitle: Text(_custom!.label),
+                    ),
+                  ListTile(
+                    leading: const Icon(Icons.tune),
+                    title: const Text('Custom...'),
+                    onTap: () async {
+                      final p = await showCustomPresetDialog(context);
+                      if (p == null) return;
+                      setState(() {
+                        // Equal to a built-in preset? Then it is that preset.
+                        if (!presets.contains(p)) _custom = p;
+                        _selected = p;
+                      });
+                    },
+                  ),
                 ],
               ),
             ),

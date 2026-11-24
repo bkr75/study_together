@@ -60,4 +60,18 @@ Source: `flutter test` run, 15/15 passed in total (5 pairing + 10 timer).
 | H3 | `shouldSaveEndedEarly` | Completed session is never saved as ended early | status "completed", partner "ended" / "studying" | false | false | Pass |
 | H4 | `shouldSaveEndedEarly` | Partner still present | status "active", partner "studying" / "break" / null | false | false | Pass |
 
-Source: `flutter test` run, 33/33 passed in total (5 pairing + 10 timer + 9 streak + 5 report + 4 history).
+## Custom presets (`test/preset_test.dart`)
+
+| ID | Function/Feature | Test description | Input | Expected result | Actual result | Status |
+|---|---|---|---|---|---|---|
+| C1 | `validateCustomPreset` | Valid settings | 40, 8, 3 | null | null | Pass |
+| C2 | `validateCustomPreset` | Boundaries | 5/1/1 and 120/30/8 | null | null | Pass |
+| C3 | `validateCustomPreset` | Below minimum | focus 0, break 0, cycles 0 | error message | error message | Pass |
+| C4 | `validateCustomPreset` | Above maximum | focus 125, break 31, cycles 9 | error message | error message | Pass |
+| C5 | `validateCustomPreset` | Focus not a multiple of 5 | 22 and 6 | error message | error message | Pass |
+| C6 | `Preset.custom` | Id format | 40, 8, 3 | "c40-8-3" | "c40-8-3" | Pass |
+| C7 | `Preset.custom` | Id has no . $ # [ ] / | all focus choices, break 1/30, cycles 1/8 | no forbidden character | none found | Pass |
+| C8 | `Preset.custom` | Different settings give different ids | 40/8/3 vs 40/8/4 | different; same input gives same id | as expected | Pass |
+| C9 | `Preset.custom`, `presetIdFor` | Equal to a built-in preset | 25/5/4 and 25/5/2 | "25-5" and "c25-5-2" | as expected | Pass |
+
+Source: `flutter test` run, 42/42 passed in total (5 pairing + 10 timer + 9 streak + 5 report + 4 history + 9 custom preset).

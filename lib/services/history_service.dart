@@ -1,6 +1,7 @@
 import '../models/history_entry.dart';
 import '../models/session_model.dart';
 import 'database_provider.dart';
+import 'streak_logic.dart';
 
 /// My history, newest first.
 Stream<List<HistoryEntry>> watchHistory(String uid) =>
@@ -11,6 +12,14 @@ Stream<List<HistoryEntry>> watchHistory(String uid) =>
       list.sort((a, b) => b.startedAt.compareTo(a.startedAt));
       return list;
     });
+
+/// My own current streak, read once from MY history only.
+Future<int> myStreak(String uid) async {
+  final snap = await database.ref('users/$uid/history').get();
+  final list =
+      snap.children.map((c) => HistoryEntry.fromMap(c.key!, c.value as Map));
+  return streakFromHistory(list.toList(), DateTime.now());
+}
 
 /// Uses set() on a fixed path (not push), so writing twice for the same
 /// session just overwrites the same entry: one entry per user per session.

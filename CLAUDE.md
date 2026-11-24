@@ -69,10 +69,11 @@ sessions/{sessionId}
     status: "active" | "ended"
     endedBy: uid | null
     states/{uid}: "studying" | "break" | "ended"
-users/{uid}/history/{sessionId}     -> { startedAt, focusMin, completed: bool }
+    streaks/{uid}: 0..3650          // integer; each member writes only their own (FR2: partner's streak)
+users/{uid}/history/{sessionId}     -> { startedAt, focusMin, breakMin, cycles, completed: bool }
 reports/{reportId}                  -> { sessionId, reporterUid, reportedUid, reason, createdAt }
 ```
-`presetId` example: `"25-5"`, `"50-10"`.
+`presetId` example: `"25-5"`, `"50-10"` (built-in), `"c40-8-3"` (custom, FR4: focus 5-120 step 5, break 1-30, cycles 1-8; the id contains all three values, so only identical settings are matched).
 
 ## 6. Pairing algorithm (core feature — implement exactly like this)
 Use a **Realtime Database transaction** on `queue/{presetId}/waiting` so two users can never take the same slot:

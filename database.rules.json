@@ -52,6 +52,12 @@
           ".write": "auth != null && data.parent().child('members').child(auth.uid).exists()",
           ".validate": "newData.val() === auth.uid"
         },
+        "streaks": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 3650 && newData.parent().parent().child('members').child($uid).exists()"
+          }
+        },
         "states": {
           "$uid": {
             ".write": "auth != null && auth.uid === $uid",

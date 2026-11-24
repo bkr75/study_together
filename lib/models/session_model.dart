@@ -8,6 +8,7 @@ class SessionModel {
   final String status; // "active" | "ended"
   final String? endedBy;
   final Map<String, String> states; // uid -> studying | break | ended
+  final Map<String, int> streaks; // uid -> streak in days (just a number)
 
   SessionModel({
     required this.members,
@@ -18,6 +19,7 @@ class SessionModel {
     required this.status,
     required this.endedBy,
     required this.states,
+    required this.streaks,
   });
 
   factory SessionModel.fromMap(Map data) {
@@ -34,6 +36,8 @@ class SessionModel {
       endedBy: data['endedBy'] as String?,
       states: ((data['states'] as Map?) ?? {})
           .map((k, v) => MapEntry(k as String, v as String)),
+      streaks: ((data['streaks'] as Map?) ?? {})
+          .map((k, v) => MapEntry(k as String, (v as num).toInt())),
     );
   }
 

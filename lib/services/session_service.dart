@@ -20,6 +20,10 @@ Future<void> markPresence(String sessionId, String uid) => database
     .onDisconnect()
     .set('ended');
 
+/// Shares my streak (just a number) with my partner. Only I can write my slot.
+Future<void> setMyStreak(String sessionId, String uid, int streak) =>
+    database.ref('sessions/$sessionId/streaks/$uid').set(streak);
+
 Future<void> setMyState(String sessionId, String uid, String state) =>
     database.ref('sessions/$sessionId/states/$uid').set(state);
 

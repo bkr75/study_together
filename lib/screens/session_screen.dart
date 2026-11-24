@@ -32,6 +32,10 @@ class _SessionScreenState extends State<SessionScreen> {
   void initState() {
     super.initState();
     markPresence(widget.sessionId, _uid);
+    // Share only my streak number; the partner never reads my history.
+    myStreak(_uid)
+        .then((n) => setMyStreak(widget.sessionId, _uid, n))
+        .catchError((Object e) => debugPrint('streak not saved: $e'));
     _subs.add(watchSession(widget.sessionId).listen((s) {
       setState(() => _session = s);
       _check();
@@ -184,14 +188,18 @@ class _SessionScreenState extends State<SessionScreen> {
   }
 
   String _partnerText(SessionModel s) {
+    final String status;
     switch (s.states[s.partnerOf(_uid)]) {
       case 'studying':
-        return 'Studying';
+        status = 'Studying';
       case 'break':
-        return 'On break';
+        status = 'On break';
       default:
-        return 'Left';
+        status = 'Left';
     }
+    final streak = s.streaks[s.partnerOf(_uid)];
+    if (streak == null) return status;
+    return '$status, streak $streak day${streak == 1 ? '' : 's'}';
   }
 
   @override

@@ -1,3 +1,5 @@
+import 'preset.dart';
+
 /// One row of users/{uid}/history/{sessionId}. Plain Dart, no Firebase.
 class HistoryEntry {
   final String sessionId;
@@ -16,7 +18,7 @@ class HistoryEntry {
     required this.completed,
   });
 
-  String get presetId => '$focusMin-$breakMin';
+  String get presetId => presetIdFor(focusMin, breakMin, cycles);
 
   factory HistoryEntry.fromMap(String sessionId, Map data) => HistoryEntry(
         sessionId: sessionId,
