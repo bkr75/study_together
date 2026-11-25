@@ -8,6 +8,7 @@ import '../models/report_model.dart';
 import '../models/session_model.dart';
 import '../services/history_logic.dart';
 import '../services/history_service.dart';
+import '../services/motion_settings.dart';
 import '../services/quick_logic.dart';
 import '../services/report_service.dart';
 import '../services/session_service.dart';
@@ -481,9 +482,12 @@ class _SessionScreenState extends State<SessionScreen> {
                   const SizedBox(height: 16),
                   // The value changes once a second; animating each step
                   // over that second makes the line glide, not jump.
+                  // Reduce motion: it simply jumps once a second.
                   TweenAnimationBuilder<double>(
                     tween: Tween(end: progress),
-                    duration: const Duration(seconds: 1),
+                    duration: animationsOn(context)
+                        ? const Duration(seconds: 1)
+                        : Duration.zero,
                     builder: (context, value, _) => LinearProgressIndicator(
                       value: value,
                       minHeight: 4,

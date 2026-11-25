@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 import '../services/auth_service.dart';
+import '../services/motion_settings.dart';
 import '../services/settings_service.dart';
 import '../services/validators.dart';
 import '../theme/app_theme.dart';
@@ -111,6 +112,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
             const SizedBox(height: 16),
             const SectionLabel('General'),
+            // Local only. The phone's own "remove animations" setting is
+            // honoured as well, even when this is off.
+            ValueListenableBuilder<bool>(
+              valueListenable: reduceMotion,
+              builder: (context, on, _) => SettingsRow(
+                icon: PhosphorIconsDuotone.sparkle,
+                title: 'Reduce motion',
+                trailing: Switch(value: on, onChanged: setReduceMotion),
+              ),
+            ),
+            gap,
             SettingsRow(
                 icon: PhosphorIconsDuotone.shieldCheck,
                 title: 'Privacy & data',

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'firebase_options.dart';
 import 'screens/main_tabs.dart';
 import 'screens/welcome_screen.dart';
+import 'services/motion_settings.dart';
 import 'theme/app_theme.dart';
 
 Future<void> main() async {
@@ -14,6 +15,8 @@ Future<void> main() async {
   // Wait for Firebase to restore the saved login (on web this is async), so a
   // signed-in account goes straight to the app and never gets a new guest.
   final user = await FirebaseAuth.instance.authStateChanges().first;
+  await loadReduceMotion(); // local "Reduce motion" switch
+
   runApp(MyApp(signedIn: user != null && !user.isAnonymous));
 }
 
