@@ -86,3 +86,17 @@ Give the student the exact rules diff to paste in the console AND a Rules Playgr
 
 ## 10. Never do
 Free text anywhere in a session. New top-level RTDB nodes. Changes to pairing/queue/timer logic. Sounds, push, leaderboards, Rive, confetti, google_fonts, flutter_animate. Cream/coral. Two filled buttons on one screen. A uniform card stack as the main layout. Generic "Session complete!" copy.
+
+## 11. Layout language (added 26 Nov 2026 after benchmarking Flow, Forest, Freedom, FocusPomo)
+Inspiration only: copy general UI patterns, NEVER another app's logo, icons, illustrations, names or copy. The signature stays Two Lamps (sections 1-8); this section sets the calm, airy structure around it.
+1. Airy and quiet: 24 px side padding, generous vertical space, fewer boxes. Prefer sections and grouped lists over a stack of separate cards. Only ONE strong accent colour per screen.
+2. Bottom navigation = a floating pill (inset from the screen edges, soft shadow, rounded), 3 icons: Home, Journey, Profile. The active tab has a soft filled pill behind its icon. Icons only, but each has a Semantics label and tooltip (accessibility).
+3. Timer numerals: very large, light weight (Fraunces Light 300, tabular figures; bundle the static Light TTF as an asset). Under the timer, one small dot per cycle (filled = done, lamp-coloured pulsing = current, faint = upcoming), derived from the existing `cycles` and `currentPhase`.
+4. Duration choices are pills (selected = filled ink on light screens), not cards. "+ Custom" is a pill with a pencil icon.
+5. Settings and Privacy: grouped lists on `surfaceMuted` (#F3F4F8, radius 20, hairline dividers, 56 dp rows). Group titles: Session, General, Account and privacy, About. Toggles use the lamp/ink style, not default Material.
+6. Journey = a Statistics page: big number + unit ("12 sessions", "6 h 40 m focused"), a segmented control D / W / M, a week bar chart with day initials (M T W T F S S) under the bars, and a centred empty state with hairlines on both sides ("No sessions yet"). Month and day views are computed locally from history by pure functions with tests.
+7. When intents exist (Phase 9): "Focus by subject" = horizontal bars with percentage and minutes per intent, computed locally from history.
+8. Welcome: one calm screen. Three benefit rows (icon, short title, one line): "Study next to someone", "No chat, no camera, no pressure", "Your progress is saved". Then "Continue as guest" (the only filled button) and "I have an account". Add "Free. No ads." Do not add onboarding slides or questions.
+9. Night sky (Profile/Summary): completed session = lit star, ended-early session = dim star (like a pile of finished vs abandoned items). A big number sits above it: "Lamps lit".
+10. Profile has NO ads, upsells or "Pro" banners. Identity -> stats (total focus, together minutes, best streak) -> night sky -> badges -> Settings (gear).
+11. Optional (only if time remains after Phase 10): a one-line private note after a session, stored only in the user's own history (never shown to the partner), shown under the session in Journey. This is not chat.
