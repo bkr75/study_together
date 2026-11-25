@@ -34,6 +34,16 @@ Duration remainingInPhase(
   }
 }
 
+/// Lamp ignition (DESIGN.md 7): 3, 2, 1 during the first three seconds of the
+/// session, then null (= lamps lit, no countdown). Derived from the same
+/// elapsed time as the timer but separate from it, so it never changes
+/// [currentPhase] or [remainingInPhase]. Opening the screen after 3 s skips it.
+int? ignitionPhase(Duration elapsed) {
+  final ms = _clamp(elapsed).inMilliseconds; // before the start counts as 0
+  if (ms >= 3000) return null;
+  return 3 - ms ~/ 1000;
+}
+
 /// 1-based cycle number; stays at the last cycle once finished.
 int currentCycle(Duration elapsed, int focusMin, int breakMin, int cycles) {
   final cycleMs = Duration(minutes: focusMin + breakMin).inMilliseconds;
