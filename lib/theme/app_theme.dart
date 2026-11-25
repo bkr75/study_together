@@ -41,8 +41,8 @@ class AppText {
 ThemeData appTheme() {
   const pill = StadiumBorder(); // Figma buttons are fully rounded
   const buttonPadding = EdgeInsets.symmetric(horizontal: 24, vertical: 14);
-  OutlineInputBorder field(Color c, [double w = 1]) => OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12),
+  OutlineInputBorder field(Color c, [double w = 1.5]) => OutlineInputBorder(
+      borderRadius: BorderRadius.circular(16),
       borderSide: BorderSide(color: c, width: w));
 
   return ThemeData(
@@ -118,6 +118,7 @@ ThemeData appTheme() {
         side: const BorderSide(color: AppColors.primary, width: 2),
         shape: pill,
         padding: buttonPadding,
+        minimumSize: const Size(0, 54),
         textStyle: AppText.button,
       ),
     ),
@@ -135,7 +136,7 @@ ThemeData appTheme() {
       helperStyle: AppText.caption.copyWith(color: AppColors.muted),
       errorStyle: AppText.caption.copyWith(color: AppColors.danger),
       prefixIconColor: AppColors.muted,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       enabledBorder: field(AppColors.border),
       focusedBorder: field(AppColors.primary, 2),
       errorBorder: field(AppColors.danger),
@@ -149,7 +150,8 @@ ThemeData appTheme() {
     ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: AppColors.surface,
-      indicatorColor: AppColors.primarySoft,
+      indicatorColor: Colors.transparent, // Figma: colour change only, no pill
+      height: 72,
       labelTextStyle: WidgetStateProperty.resolveWith((s) => AppText.caption.copyWith(
           color: s.contains(WidgetState.selected) ? AppColors.primary : AppColors.muted)),
       iconTheme: WidgetStateProperty.resolveWith((s) => IconThemeData(

@@ -21,6 +21,10 @@ Future<int> myStreak(String uid) async {
   return streakFromHistory(list.toList(), DateTime.now());
 }
 
+/// Used to warn a guest before signing in replaces them.
+Future<bool> hasHistory(String uid) async =>
+    (await database.ref('users/$uid/history').get()).exists;
+
 /// Uses set() on a fixed path (not push), so writing twice for the same
 /// session just overwrites the same entry: one entry per user per session.
 Future<void> saveHistory(String uid, String sessionId, SessionModel s,

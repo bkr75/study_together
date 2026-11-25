@@ -59,6 +59,9 @@ Source: `flutter test` run, 15/15 passed in total (5 pairing + 10 timer).
 | H2 | `shouldSaveEndedEarly` | Session status is ended | status "ended", partner "studying" | true | true | Pass |
 | H3 | `shouldSaveEndedEarly` | Completed session is never saved as ended early | status "completed", partner "ended" / "studying" | false | false | Pass |
 | H4 | `shouldSaveEndedEarly` | Partner still present | status "active", partner "studying" / "break" / null | false | false | Pass |
+| H5 | `focusedMinutes` | Only completed sessions count | [] ; 25x4 done, 50x2 done, 25x4 ended early | 0 ; 200 | 0 ; 200 | Pass |
+| H6 | `formatMinutes` | Format used on History/Profile tiles | 0, 59, 60, 400 | "0m", "59m", "1h 0m", "6h 40m" | as expected | Pass |
+| H7 | `dayLabel` | History group heading | now = 1 Dec 09:00; 1 Dec 23:59, 30 Nov 00:01, 29 Nov | "Today", "Yesterday", "29 Nov" | as expected | Pass |
 
 ## Custom presets (`test/preset_test.dart`)
 
@@ -114,4 +117,4 @@ The banner itself, the toggle and the database rules are tested manually (see `d
 
 The Firebase calls themselves (link, sign in, reset, delete) and the `names/{uid}` rule are tested manually (see `docs/uat_checklist.md` and the Rules Playground list in `docs/report_notes.md`).
 
-Source: `flutter test` run, 68/68 passed in total (5 pairing + 10 timer + 9 streak + 5 report + 4 history + 9 custom preset + 15 quick messages + 11 account validators).
+Source: `flutter test` run, 71/71 passed in total (5 pairing + 10 timer + 9 streak + 5 report + 7 history + 9 custom preset + 15 quick messages + 11 account validators).

@@ -5,11 +5,12 @@ import '../models/preset.dart';
 import '../services/history_service.dart';
 import '../services/streak_logic.dart';
 import '../widgets/custom_preset_dialog.dart';
+import 'main_tabs.dart';
 import 'waiting_screen.dart';
 
-/// Clears the navigation stack and shows the home screen.
+/// Clears the navigation stack and shows the tabs (Home tab first).
 void goHome(BuildContext context) => Navigator.pushAndRemoveUntil(
-    context, MaterialPageRoute(builder: (_) => const HomeScreen()), (_) => false);
+    context, MaterialPageRoute(builder: (_) => const MainTabs()), (_) => false);
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});

@@ -1,0 +1,38 @@
+import 'package:flutter/material.dart';
+import 'history_screen.dart';
+import 'home_screen.dart';
+import 'profile_screen.dart';
+
+/// Tab Bar component: Home / History / Profile. IndexedStack keeps each tab
+/// alive, so switching tabs does not restart its database listeners.
+class MainTabs extends StatefulWidget {
+  const MainTabs({super.key});
+
+  @override
+  State<MainTabs> createState() => _MainTabsState();
+}
+
+class _MainTabsState extends State<MainTabs> {
+  int _index = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: IndexedStack(index: _index, children: [
+        const HomeScreen(),
+        HistoryScreen(onFindPartner: () => setState(() => _index = 0)),
+        const ProfileScreen(),
+      ]),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _index,
+        onDestinationSelected: (i) => setState(() => _index = i),
+        destinations: const [
+          NavigationDestination(icon: Icon(Icons.home_outlined), label: 'Home'),
+          NavigationDestination(icon: Icon(Icons.history), label: 'History'),
+          NavigationDestination(
+              icon: Icon(Icons.person_outline), label: 'Profile'),
+        ],
+      ),
+    );
+  }
+}

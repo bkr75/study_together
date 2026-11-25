@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:study_together/models/history_entry.dart';
 import 'package:study_together/services/history_logic.dart';
 
 void main() {
@@ -19,5 +20,35 @@ void main() {
     expect(shouldSaveEndedEarly('active', 'studying'), isFalse);
     expect(shouldSaveEndedEarly('active', 'break'), isFalse);
     expect(shouldSaveEndedEarly('active', null), isFalse);
+  });
+
+  HistoryEntry entry(int focus, int cycles, bool completed) => HistoryEntry(
+      sessionId: 's',
+      startedAt: DateTime(2026, 11, 24),
+      focusMin: focus,
+      breakMin: 5,
+      cycles: cycles,
+      completed: completed);
+
+  test('H5: focused minutes count completed sessions only', () {
+    expect(focusedMinutes([]), 0);
+    expect(
+        focusedMinutes(
+            [entry(25, 4, true), entry(50, 2, true), entry(25, 4, false)]),
+        200);
+  });
+
+  test('H6: minutes are formatted as in the design', () {
+    expect(formatMinutes(0), '0m');
+    expect(formatMinutes(59), '59m');
+    expect(formatMinutes(60), '1h 0m');
+    expect(formatMinutes(400), '6h 40m');
+  });
+
+  test('H7: day label is Today, Yesterday or a short date', () {
+    final now = DateTime(2026, 12, 1, 9);
+    expect(dayLabel(DateTime(2026, 12, 1, 23, 59), now), 'Today');
+    expect(dayLabel(DateTime(2026, 11, 30, 0, 1), now), 'Yesterday');
+    expect(dayLabel(DateTime(2026, 11, 29), now), '29 Nov');
   });
 }
