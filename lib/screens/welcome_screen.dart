@@ -6,7 +6,6 @@ import '../services/validators.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_logo.dart';
 import '../widgets/ui.dart';
-import 'create_account_screen.dart';
 import 'home_screen.dart';
 import 'sign_in_screen.dart';
 
@@ -42,22 +41,17 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     if (mounted) setState(() => _busy = false);
   }
 
-  Widget _feature(IconData icon, Color bg, String title, String body) =>
-      Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: AppColors.line),
-        ),
-        child: Row(children: [
-          IconTile(icon,
-              size: 44, radius: 14, background: bg, color: AppColors.ink),
-          const SizedBox(width: 14),
+  /// Benefit row (DESIGN.md 11.8): icon, short title, one line. No card.
+  Widget _benefit(IconData icon, String title, String body) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          IconTile(icon, size: 44, radius: 14),
+          const SizedBox(width: 16),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(title, style: AppText.h3),
-              Text(body, style: AppText.bodySmall.copyWith(color: AppColors.mutedOnLight)),
+              Text(body,
+                  style: AppText.bodySmall.copyWith(color: AppColors.mutedOnLight)),
             ]),
           ),
         ]),
@@ -73,20 +67,14 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
             const Align(alignment: Alignment.centerLeft, child: AppLogo()),
             const SizedBox(height: 16),
             const Text('Ready to focus?', style: AppText.title),
-            const SizedBox(height: 16),
-            Text(
-                'Jump in as a guest, or create a free account to keep your '
-                'history and streak. Your partner only ever sees a nickname.',
-                style: AppText.bodyLarge.copyWith(color: AppColors.mutedOnLight)),
-            const SizedBox(height: 16),
-            _feature(PhosphorIconsDuotone.shieldCheck, AppColors.seaglassSoft,
-                'Private by default', 'Partners only see a nickname.'),
-            const SizedBox(height: 12),
-            _feature(PhosphorIconsDuotone.users, AppColors.lampSoft, 'Paired 1:1',
-                'One partner, same timer.'),
-            const SizedBox(height: 12),
-            _feature(PhosphorIconsDuotone.lightning, AppColors.lampSoft, 'Instant',
-                'No scheduling. Start in seconds.'),
+            const SizedBox(height: 24),
+            _benefit(PhosphorIconsDuotone.users, 'Study next to someone',
+                'Another student keeps the same timer beside you.'),
+            _benefit(PhosphorIconsDuotone.chatSlash,
+                'No chat, no camera, no pressure',
+                'You only see each other\'s lamp and a nickname.'),
+            _benefit(PhosphorIconsDuotone.cloudCheck, 'Your progress is saved',
+                'History and streak are kept, even as a guest.'),
             const Spacer(),
             const SizedBox(height: 16),
             FilledButton(
@@ -98,16 +86,17 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                           strokeWidth: 2.5, color: AppColors.star))
                   : const Text('Continue as guest'),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
+            // Sign in also links to "Create account" for new accounts.
             OutlinedButton(
               onPressed: () => Navigator.push(context,
-                  MaterialPageRoute(builder: (_) => const CreateAccountScreen())),
-              child: const Text('Create account'),
+                  MaterialPageRoute(builder: (_) => const SignInScreen())),
+              child: const Text('I have an account'),
             ),
-            const SizedBox(height: 8),
-            LinkLine('Already have an account?', 'Sign in',
-                onTap: () => Navigator.push(context,
-                    MaterialPageRoute(builder: (_) => const SignInScreen()))),
+            const SizedBox(height: 16),
+            Text('Free. No ads.',
+                textAlign: TextAlign.center,
+                style: AppText.caption.copyWith(color: AppColors.mutedOnLight)),
           ],
         ),
       ),
