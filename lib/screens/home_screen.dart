@@ -36,7 +36,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return h < 12 ? 'Good morning' : (h < 18 ? 'Good afternoon' : 'Good evening');
   }
 
-  /// Preset Card component (selected = soft terracotta with a filled dot).
+  /// Preset card (selected = soft lamp tint, ink border, filled dot).
   Widget _presetCard(Preset p) {
     final on = p == _selected;
     final custom = p.id.startsWith('c');
@@ -81,7 +81,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   shape: BoxShape.circle,
                   color: on ? AppColors.ink : AppColors.surface,
                   border: Border.all(
-                      color: on ? AppColors.ink : AppColors.line, width: 1.5),
+                      // mutedOnLight, not line: the empty dot needs 3:1.
+                      color: on ? AppColors.ink : AppColors.mutedOnLight,
+                      width: 1.5),
                 ),
               ),
             ]),
@@ -96,8 +98,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (history.isEmpty) {
       return Container(
         padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-            color: AppColors.paper, borderRadius: BorderRadius.circular(16)),
+        decoration: cardDecoration(context),
         child: Row(children: [
           const PhosphorIcon(PhosphorIconsDuotone.clock, color: AppColors.mutedOnLight),
           const SizedBox(width: 10),
@@ -178,11 +179,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   width: double.infinity,
                   child: FilledButton(
                     onPressed: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (_) => WaitingScreen(preset: _selected)),
-                    ),
-                    child: const Text('Find a partner'),
+                        context, inkRoute(WaitingScreen(preset: _selected))),
+                    child: const Text('Light your lamp'),
                   ),
                 ),
               ),

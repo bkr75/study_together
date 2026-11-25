@@ -38,7 +38,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
             width: double.infinity,
             child: FilledButton(
                 onPressed: widget.onFindPartner,
-                child: const Text('Find a partner')),
+                child: const Text('Light your lamp')),
           ),
         ]),
       );
@@ -85,7 +85,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
           Expanded(
             child: StatTile(
                 icon: PhosphorIconsDuotone.lamp,
-                iconColor: AppColors.lamp,
+                iconColor: AppColors.ink,
                 iconBackground: AppColors.lampSoft,
                 value: '$streak day${streak == 1 ? '' : 's'}',
                 label: 'Streak'),
@@ -149,7 +149,7 @@ class WeekChart extends StatelessWidget {
     final top = minutes.reduce((a, b) => a > b ? a : b);
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: cardDecoration(),
+      decoration: cardDecoration(context),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('Last 7 days', style: AppText.h3),
         Text('${formatMinutes(minutes.fold(0, (a, b) => a + b))} focused',
@@ -171,7 +171,7 @@ class WeekChart extends StatelessWidget {
                       // A 4px stub keeps empty days visible as a baseline.
                       height: top == 0 ? 4 : 4 + (_maxBar - 4) * minutes[i] / top,
                       decoration: BoxDecoration(
-                        color: i == 6 ? AppColors.ink : AppColors.lampSoft,
+                        color: i == 6 ? AppColors.ink : AppColors.mutedOnLight, // bars need 3:1
                         borderRadius: BorderRadius.circular(6),
                       ),
                     ),
@@ -209,7 +209,7 @@ class HistoryRow extends StatelessWidget {
     final custom = h.presetId.startsWith('c');
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      decoration: cardDecoration(),
+      decoration: cardDecoration(context),
       child: Row(children: [
         h.completed
             ? const IconTile(PhosphorIconsDuotone.check,

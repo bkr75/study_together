@@ -19,12 +19,11 @@ void findNewPartner(BuildContext context, SessionModel s) {
   final nav = Navigator.of(context);
   nav.pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => const MainTabs()), (_) => false);
-  nav.push(MaterialPageRoute(
-      builder: (_) =>
-          WaitingScreen(preset: Preset.custom(s.focusMin, s.breakMin, s.cycles))));
+  nav.push(inkRoute(
+      WaitingScreen(preset: Preset.custom(s.focusMin, s.breakMin, s.cycles))));
 }
 
-/// Figma frames 22 "Session complete" and 23 "Session ended early".
+/// Summary (ink): session complete or ended early.
 class SummaryScreen extends StatefulWidget {
   final SessionModel session;
   final bool completed;
@@ -53,11 +52,10 @@ class _SummaryScreenState extends State<SummaryScreen> {
     }, onError: (Object e) => debugPrint('history not read: $e'));
   }
 
-  /// Figma frame 35 "Save your progress" sheet. "Not now" just closes it.
+  /// "Save your progress" sheet. "Not now" just closes it.
   void _showSaveSheet() => showModalBottomSheet(
         context: context,
         showDragHandle: true,
-        backgroundColor: AppColors.paper,
         builder: (sheet) => Padding(
           padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
           child: Column(
@@ -65,9 +63,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Center(
-                child: IconTile.circle(PhosphorIconsDuotone.cloudArrowUp,
-                    background: AppColors.lampSoft, color: AppColors.ink),
-              ),
+                  child: IconTile.circle(PhosphorIconsDuotone.cloudArrowUp)),
               const SizedBox(height: 16),
               const Text('Keep your streak safe',
                   textAlign: TextAlign.center, style: AppText.h2),
@@ -76,7 +72,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
                   'Create a free account so your history and streak stay with '
                   'you, even if you switch phones.',
                   textAlign: TextAlign.center,
-                  style: AppText.bodySmall.copyWith(color: AppColors.mutedOnLight)),
+                  style: AppText.bodySmall.copyWith(color: mutedOf(context))),
               const SizedBox(height: 20),
               FilledButton(
                 onPressed: () {
@@ -100,36 +96,37 @@ class _SummaryScreenState extends State<SummaryScreen> {
   Widget build(BuildContext context) {
     final s = widget.session;
     final done = widget.completed;
+    final minutes = s.focusMin * s.cycles;
+    // Partner shown only by nickname; without one, the shorter copy.
+    final partner = s.names[s.partnerOf(_uid)];
     return Scaffold(
       body: SafeArea(
         child: FillScroll(children: [
           const SizedBox(height: 24),
           Center(
             child: done
-                ? Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: const BoxDecoration(
-                        color: AppColors.lampSoft, shape: BoxShape.circle),
-                    child: const IconTile.circle(PhosphorIconsDuotone.star,
-                        size: 76,
-                        background: AppColors.lamp,
-                        color: AppColors.star),
-                  )
+                ? const IconTile.circle(PhosphorIconsDuotone.star,
+                    size: 96, color: AppColors.lamp)
                 : const IconTile.circle(PhosphorIconsDuotone.flag,
-                    size: 96, background: AppColors.paper, color: AppColors.ink),
+                    size: 96, background: AppColors.inkRaised),
           ),
           const SizedBox(height: 20),
-          Text(done ? 'Session complete!' : 'Session ended early',
-              textAlign: TextAlign.center, style: AppText.title),
+          Text(
+              done
+                  ? (partner == null
+                      ? 'You kept your lamp lit for $minutes min.'
+                      : 'You and $partner kept your lamps lit for $minutes min.')
+                  : 'Session ended early',
+              textAlign: TextAlign.center,
+              style: AppText.h1),
           const SizedBox(height: 12),
           Text(
               done
-                  ? 'You studied together for ${s.focusMin * s.cycles} min. '
-                      'Nice work.'
+                  ? 'Nice work. Rest your eyes for a minute.'
                   : "That's okay. Every minute of focus counts, and you can "
                       "start again whenever you're ready.",
               textAlign: TextAlign.center,
-              style: AppText.body.copyWith(color: AppColors.mutedOnLight)),
+              style: AppText.body.copyWith(color: mutedOf(context))),
           // Numbers only for a full session: they come straight from the
           // session settings, nothing has to be estimated.
           if (done) ...[
@@ -138,17 +135,15 @@ class _SummaryScreenState extends State<SummaryScreen> {
               Expanded(
                 child: StatTile(
                     icon: PhosphorIconsDuotone.clock,
-                    iconColor: AppColors.ink,
-                    iconBackground: AppColors.lampSoft,
-                    value: '${s.focusMin * s.cycles} min',
+                    iconColor: AppColors.lamp,
+                    value: '$minutes min',
                     label: 'Focused'),
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: StatTile(
                     icon: PhosphorIconsDuotone.repeat,
-                    iconColor: AppColors.successText,
-                    iconBackground: AppColors.seaglassSoft,
+                    iconColor: AppColors.seaglass,
                     value: '${s.cycles} / ${s.cycles}',
                     label: 'Cycles'),
               ),
@@ -168,7 +163,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
           const SizedBox(height: 24),
           FilledButton(
             onPressed: () => findNewPartner(context, s),
-            child: Text(done ? 'Find another partner' : 'Find a partner'),
+            child: Text(done ? 'Light your lamp again' : 'Light your lamp'),
           ),
           const SizedBox(height: 8),
           TextButton(
@@ -179,7 +174,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
   }
 }
 
-/// Figma frame 21 "Report sent".
+/// Report sent (ink, still part of the session flow).
 class ReportSentScreen extends StatelessWidget {
   const ReportSentScreen({super.key});
 
@@ -191,7 +186,9 @@ class ReportSentScreen extends StatelessWidget {
           const SizedBox(height: 24),
           const Center(
             child: IconTile.circle(PhosphorIconsDuotone.check,
-                size: 96, background: AppColors.seaglassSoft, color: AppColors.successText),
+                size: 96,
+                background: AppColors.inkRaised,
+                color: AppColors.success),
           ),
           const SizedBox(height: 20),
           const Text('Thanks for letting us know',
@@ -201,7 +198,7 @@ class ReportSentScreen extends StatelessWidget {
               "We've recorded your report and ended the session. You won't be "
               'paired with this partner again in this session.',
               textAlign: TextAlign.center,
-              style: AppText.body.copyWith(color: AppColors.mutedOnLight)),
+              style: AppText.body.copyWith(color: mutedOf(context))),
           const Spacer(),
           FilledButton(
               onPressed: () => goHome(context),

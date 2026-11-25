@@ -111,9 +111,7 @@ class _SessionScreenState extends State<SessionScreen> {
             .catchError((Object e) => debugPrint('status not saved: $e'));
       }
       Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(
-              builder: (_) => SummaryScreen(session: s, completed: true)));
+          context, inkRoute(SummaryScreen(session: s, completed: true)));
       return;
     }
 
@@ -183,12 +181,11 @@ class _SessionScreenState extends State<SessionScreen> {
     } else {
       hint = 'On · one message every 10 seconds';
     }
-    // Figma chip: small white pill with a thin border (greyed when disabled).
+    // Chip: radius 12, 48 dp tall touch target (greyed when disabled).
     final chip = OutlinedButton.styleFrom(
-      minimumSize: const Size(0, 36),
+      minimumSize: const Size(0, 48),
       padding: const EdgeInsets.symmetric(horizontal: 14),
-      side: const BorderSide(color: AppColors.line, width: 1.5),
-      foregroundColor: AppColors.ink,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       textStyle: AppText.bodySmall,
     );
     return Column(
@@ -198,7 +195,7 @@ class _SessionScreenState extends State<SessionScreen> {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Text('Quick messages', style: AppText.h3),
-              Text(hint, style: AppText.caption.copyWith(color: AppColors.mutedOnLight)),
+              Text(hint, style: AppText.caption.copyWith(color: mutedOf(context))),
             ]),
           ),
           Switch(value: _quickOn, onChanged: _toggleQuick),
@@ -231,20 +228,23 @@ class _SessionScreenState extends State<SessionScreen> {
       context,
       dismissible: false,
       icon: PhosphorIconsDuotone.userMinus,
-      background: AppColors.lampSoft,
-      color: AppColors.ink,
-      title: 'Your partner left',
+      background: AppColors.seaglassSoft, // the partner's hue
+      title: "${_partnerName(s)}'s lamp went out. Yours is still lit.",
       body: 'They ended the session or lost their connection. You can finish '
-          'here or find a new partner.',
+          'here or study beside someone new.',
       actions: (ctx) => [
         FilledButton(
             onPressed: () => findNewPartner(context, s),
-            child: const Text('Find a new partner')),
+            child: const Text('Light your lamp again')),
         OutlinedButton(
             onPressed: () => goHome(context), child: const Text('Back to home')),
       ],
     );
   }
+
+  /// Partner is shown only by nickname, never email or uid.
+  String _partnerName(SessionModel? s) =>
+      s?.names[s.partnerOf(_uid)] ?? 'Anonymous student';
 
   /// Figma frame 18: "Keep studying" is the main button on purpose.
   Future<void> _confirmEnd() async {
@@ -258,8 +258,8 @@ class _SessionScreenState extends State<SessionScreen> {
         FilledButton(
             onPressed: () => Navigator.pop(ctx, false),
             child: const Text('Keep studying')),
-        FilledButton(
-            style: dangerSoftStyle,
+        // Low emphasis: only one filled button per screen.
+        TextButton(
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('End session')),
       ],
@@ -281,15 +281,13 @@ class _SessionScreenState extends State<SessionScreen> {
     if (reported || s == null) {
       Navigator.pushAndRemoveUntil(
           context,
-          MaterialPageRoute(
-              builder: (_) =>
-                  reported ? const ReportSentScreen() : const MainTabs()),
+          reported
+              ? inkRoute(const ReportSentScreen())
+              : MaterialPageRoute(builder: (_) => const MainTabs()),
           (_) => false);
     } else {
       Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(
-              builder: (_) => SummaryScreen(session: s, completed: false)));
+          context, inkRoute(SummaryScreen(session: s, completed: false)));
     }
   }
 
@@ -301,14 +299,13 @@ class _SessionScreenState extends State<SessionScreen> {
     'Other': 'Something else',
   };
 
-  /// Figma frame 20 "Report partner" sheet. Returns the chosen reason.
+  /// "Report a problem" sheet. Returns the chosen reason.
   Future<String?> _pickReason() {
     String? picked;
     return showModalBottomSheet<String>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
-      backgroundColor: AppColors.paper,
       builder: (sheet) => StatefulBuilder(
         builder: (context, setState) => Padding(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
@@ -316,11 +313,11 @@ class _SessionScreenState extends State<SessionScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text('Report your partner', style: AppText.h2),
+              const Text('Report a problem', style: AppText.h2),
               const SizedBox(height: 6),
               Text(
                   'Reports are anonymous. The session ends for you right away.',
-                  style: AppText.bodySmall.copyWith(color: AppColors.mutedOnLight)),
+                  style: AppText.bodySmall.copyWith(color: mutedOf(context))),
               const SizedBox(height: 14),
               for (final r in reportReasons)
                 Padding(
@@ -334,25 +331,22 @@ class _SessionScreenState extends State<SessionScreen> {
                       child: Ink(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 16, vertical: 14),
-                        decoration: BoxDecoration(
-                          color: picked == r
-                              ? AppColors.alertSoft
-                              : AppColors.surface,
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                              color: picked == r
-                                  ? AppColors.alertText
-                                  : AppColors.line,
-                              width: 1.5),
-                        ),
+                        // On ink: alert is a fill/icon colour; the label stays star.
+                        decoration: picked == r
+                            ? BoxDecoration(
+                                color: AppColors.alertSoft,
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(
+                                    color: AppColors.alert, width: 1.5))
+                            : cardDecoration(context),
                         child: Row(children: [
                           PhosphorIcon(
                               picked == r
                                   ? PhosphorIconsDuotone.radioButton
                                   : PhosphorIconsDuotone.circle,
                               color: picked == r
-                                  ? AppColors.alertText
-                                  : AppColors.line),
+                                  ? AppColors.alert
+                                  : mutedOf(context)),
                           const SizedBox(width: 12),
                           Text(_reasonLabels[r] ?? r, style: AppText.body),
                         ]),
@@ -362,7 +356,7 @@ class _SessionScreenState extends State<SessionScreen> {
                 ),
               const SizedBox(height: 8),
               FilledButton(
-                style: dangerSoftStyle,
+                style: dangerStyle,
                 onPressed:
                     picked == null ? null : () => Navigator.pop(sheet, picked),
                 child: const Text('Send report'),
@@ -417,16 +411,17 @@ class _SessionScreenState extends State<SessionScreen> {
     };
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: cardDecoration(),
+      decoration: cardDecoration(context),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          const IconTile.circle(PhosphorIconsDuotone.user, size: 40),
+          const IconTile.circle(PhosphorIconsDuotone.user,
+              size: 40, background: AppColors.seaglassSoft),
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Text('Your partner', style: AppText.h3),
-              Text(s?.names[partner] ?? 'Anonymous student',
-                  style: AppText.caption.copyWith(color: AppColors.mutedOnLight)),
+              Text(_partnerName(s),
+                  style: AppText.caption.copyWith(color: mutedOf(context))),
             ]),
           ),
           status,
@@ -445,7 +440,7 @@ class _SessionScreenState extends State<SessionScreen> {
     var focus = true;
     var cycleText = '';
     var clock = '--:--';
-    var progress = 0.0; // part of the current phase already done (ring)
+    var progress = 0.0; // part of the current phase already done (line)
     if (s != null && elapsed != null) {
       final phase = currentPhase(elapsed, s.focusMin, s.breakMin, s.cycles);
       focus = phase != Phase.rest;
@@ -456,7 +451,8 @@ class _SessionScreenState extends State<SessionScreen> {
       final phaseMs = (focus ? s.focusMin : s.breakMin) * 60000;
       progress = (1 - left.inMilliseconds / phaseMs).clamp(0.0, 1.0);
     }
-    final ringColor = focus ? AppColors.ink : AppColors.successText;
+    // Focus = your lamp's amber; break = the cooler muted tone (DESIGN.md 1).
+    final phaseColor = focus ? AppColors.lamp : AppColors.mutedOnDark;
 
     return PopScope(
       canPop: false, // leaving must go through "End session"
@@ -469,46 +465,35 @@ class _SessionScreenState extends State<SessionScreen> {
                 children: [
                   Row(children: [
                     StatusChip(focus ? 'FOCUS' : 'BREAK',
-                        color: ringColor,
-                        background:
-                            focus ? AppColors.lampSoft : AppColors.seaglassSoft),
+                        tone: focus ? ChipTone.lamp : ChipTone.muted),
                     const Spacer(),
                     Text(cycleText,
-                        style: AppText.caption.copyWith(color: AppColors.mutedOnLight)),
+                        style: AppText.caption.copyWith(color: mutedOf(context))),
                   ]),
-                  const SizedBox(height: 12),
-                  Center(
-                    child: SizedBox.square(
-                      dimension: 230,
-                      child: Stack(fit: StackFit.expand, children: [
-                        // The value changes once a second; animating each step
-                        // over that second makes the ring glide, not jump.
-                        TweenAnimationBuilder<double>(
-                          tween: Tween(end: progress),
-                          duration: const Duration(seconds: 1),
-                          builder: (context, value, _) =>
-                              CircularProgressIndicator(
-                            value: value,
-                            strokeWidth: 12,
-                            strokeCap: StrokeCap.round,
-                            color: ringColor,
-                            backgroundColor:
-                                focus ? AppColors.line : AppColors.seaglassSoft,
-                          ),
-                        ),
-                        Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(clock, style: AppText.timer),
-                            Text(focus ? 'Focus time' : 'Break time',
-                                style:
-                                    AppText.body.copyWith(color: AppColors.mutedOnLight)),
-                          ],
-                        ),
-                      ]),
+                  const SizedBox(height: 32),
+                  Text(focus ? 'Focus time' : 'Break time',
+                      textAlign: TextAlign.center,
+                      style: AppText.h2.copyWith(color: mutedOf(context))),
+                  FittedBox(
+                    fit: BoxFit.scaleDown, // 72 pt still fits a 320 px phone
+                    child: Text(clock, style: AppText.timer),
+                  ),
+                  const SizedBox(height: 16),
+                  // The value changes once a second; animating each step
+                  // over that second makes the line glide, not jump.
+                  TweenAnimationBuilder<double>(
+                    tween: Tween(end: progress),
+                    duration: const Duration(seconds: 1),
+                    builder: (context, value, _) => LinearProgressIndicator(
+                      value: value,
+                      minHeight: 4,
+                      color: phaseColor,
+                      borderRadius: BorderRadius.circular(2),
+                      semanticsLabel: focus ? 'Focus progress' : 'Break progress',
+                      semanticsValue: '${(value * 100).round()} percent',
                     ),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 32),
                   _partnerCard(s),
                   const SizedBox(height: 16),
                   _quickSection(s),
@@ -517,19 +502,19 @@ class _SessionScreenState extends State<SessionScreen> {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+              // Both low emphasis (DESIGN.md 6): the timer is the screen.
               child: Row(children: [
                 Expanded(
-                  flex: 3,
-                  child: OutlinedButton(
+                  child: TextButton(
                       onPressed: _confirmEnd, child: const Text('End session')),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 8),
                 Expanded(
-                  flex: 2,
-                  child: FilledButton(
-                      style: dangerSoftStyle,
+                  child: TextButton(
+                      style: TextButton.styleFrom(
+                          foregroundColor: AppColors.mutedOnDark),
                       onPressed: _report,
-                      child: const Text('Report')),
+                      child: const Text('Report a problem')),
                 ),
               ]),
             ),

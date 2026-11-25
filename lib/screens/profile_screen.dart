@@ -19,7 +19,6 @@ Future<void> showEditNameSheet(BuildContext context) => showModalBottomSheet(
       context: context,
       isScrollControlled: true, // lets the sheet move above the keyboard
       showDragHandle: true,
-      backgroundColor: AppColors.paper,
       builder: (_) => const _EditNameSheet(),
     );
 
@@ -228,9 +227,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       Container(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 12, vertical: 5),
-                        decoration: BoxDecoration(
-                            color: AppColors.seaglassSoft,
-                            borderRadius: BorderRadius.circular(999)),
+                        // White, not a seaglass tint: successText needs 4.5:1.
+                        decoration: cardDecoration(context).copyWith(
+                            borderRadius: BorderRadius.circular(12)),
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
                           const PhosphorIcon(PhosphorIconsDuotone.check,
                               size: 16, color: AppColors.successText),
@@ -242,12 +241,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                       // Information only: unverified users can use everything.
                       verified
-                          ? const StatusChip('Verified',
-                              color: AppColors.successText,
-                              background: AppColors.seaglassSoft)
+                          ? const StatusChip('Verified', tone: ChipTone.success)
                           : const StatusChip('Not verified',
-                              color: AppColors.lamp,
-                              background: AppColors.lampSoft),
+                              tone: ChipTone.lamp),
                     ],
                   ),
                 ],
@@ -327,17 +323,21 @@ class _BadgePill extends StatelessWidget {
         button: true,
         excludeSemantics: true,
         child: InkWell(
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.circular(12),
           onTap: onTap,
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(
-              color: earned ? AppColors.lampSoft : AppColors.paper,
-              borderRadius: BorderRadius.circular(999),
-            ),
+            constraints: const BoxConstraints(minHeight: 48), // touch target
+            // Earned = lit (lamp tint); locked = plain white card.
+            decoration: earned
+                ? BoxDecoration(
+                    color: AppColors.lampSoft,
+                    borderRadius: BorderRadius.circular(12))
+                : cardDecoration(context)
+                    .copyWith(borderRadius: BorderRadius.circular(12)),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               PhosphorIcon(icon,
-                  size: 18, color: earned ? AppColors.lamp : AppColors.mutedOnLight),
+                  size: 18, color: earned ? AppColors.ink : AppColors.mutedOnLight),
               const SizedBox(width: 6),
               Text(title,
                   style: AppText.caption.copyWith(

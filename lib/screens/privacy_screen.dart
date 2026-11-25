@@ -20,7 +20,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
 
   Widget _card(List<String> lines) => Container(
         padding: const EdgeInsets.all(14),
-        decoration: cardDecoration(),
+        decoration: cardDecoration(context),
         child: Column(children: [
           for (final l in lines)
             Padding(
@@ -56,6 +56,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
           TextButton(
               onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
           TextButton(
+              style: TextButton.styleFrom(foregroundColor: AppColors.alertText),
               onPressed: () => Navigator.pop(ctx, controller.text),
               child: const Text('Delete')),
         ],
@@ -134,9 +135,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
         const Spacer(),
         const SizedBox(height: 24),
         FilledButton(
-          style: FilledButton.styleFrom(
-              backgroundColor: AppColors.alertSoft,
-              foregroundColor: AppColors.alertText),
+          style: dangerStyle,
           onPressed: _busy ? null : _delete,
           child: Text(_busy ? 'Deleting...' : 'Delete my data'),
         ),

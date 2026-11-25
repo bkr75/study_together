@@ -103,7 +103,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
             validator: validatePassword,
           ),
           const SizedBox(height: 8),
-          // Figma checkbox: 26 px rounded square, filled terracotta when on.
+          // Checkbox: 26 px rounded square, filled ink when on.
           Semantics(
             checked: _agreed,
             child: InkWell(
@@ -118,7 +118,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                       color: _agreed ? AppColors.ink : AppColors.surface,
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
-                          color: _agreed ? AppColors.ink : AppColors.line,
+                          color: _agreed ? AppColors.ink : AppColors.mutedOnLight,
                           width: 1.5),
                     ),
                     child: _agreed
@@ -182,7 +182,7 @@ class AccountCreatedScreen extends StatelessWidget {
           const SizedBox(height: 20),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            decoration: cardDecoration(),
+            decoration: cardDecoration(context),
             child: Row(children: [
               const PhosphorIcon(PhosphorIconsDuotone.envelopeSimple, color: AppColors.ink),
               const SizedBox(width: 12),

@@ -12,7 +12,6 @@ Future<Preset?> showCustomPresetDialog(BuildContext context) {
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    backgroundColor: AppColors.paper,
     builder: (sheet) => StatefulBuilder(
       builder: (context, setState) {
         // Steps through the same allowed values the validation uses.
@@ -24,13 +23,13 @@ Future<Preset?> showCustomPresetDialog(BuildContext context) {
                 style: IconButton.styleFrom(
                     backgroundColor: AppColors.lampSoft,
                     foregroundColor: AppColors.ink,
-                    disabledBackgroundColor: AppColors.paper),
+                    disabledBackgroundColor: AppColors.line),
                 icon: PhosphorIcon(icon, size: 20),
                 onPressed: to == null ? null : () => setState(() => onPick(to)),
               );
           return Container(
             padding: const EdgeInsets.fromLTRB(16, 10, 10, 10),
-            decoration: cardDecoration(),
+            decoration: cardDecoration(context),
             child: Row(children: [
               Expanded(
                 child: Column(

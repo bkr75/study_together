@@ -1,31 +1,45 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 import '../theme/app_theme.dart';
 
-// Small shared pieces from the Figma components page, kept in one file so a
-// reader can see every building block at once.
+// Small shared building blocks, kept in one file so a reader can see them all
+// at once. Colours come from the current Theme, so every widget here works on
+// paper (tab screens) and on ink (session flow) without a "dark" flag.
 
-/// White card with the default border (Figma: radius/md 16, 1.5 px border).
-BoxDecoration cardDecoration({Color color = AppColors.surface}) =>
-    BoxDecoration(
-      color: color,
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: AppColors.line, width: 1.5),
-    );
+/// Opens a session-flow screen (Waiting, Session, Summary) on the ink theme.
+/// The Theme sits ABOVE the screen, so the screen's own context, dialogs and
+/// sheets are ink too. Light status-bar icons, because there is no AppBar.
+MaterialPageRoute<T> inkRoute<T>(Widget screen) => MaterialPageRoute<T>(
+  builder: (_) => AnnotatedRegion<SystemUiOverlayStyle>(
+    value: SystemUiOverlayStyle.light,
+    child: Theme(data: inkTheme(), child: screen),
+  ),
+);
 
-/// A coloured square or circle with an icon inside (icon tiles, empty states).
+/// Card: white on paper, inkRaised on ink, thin border.
+BoxDecoration cardDecoration(BuildContext context) {
+  final c = Theme.of(context).colorScheme;
+  return BoxDecoration(
+    color: c.surface,
+    borderRadius: BorderRadius.circular(16),
+    border: Border.all(color: c.outlineVariant, width: 1.5),
+  );
+}
+
+/// A tinted square or circle with an icon inside (icon tiles, empty states).
 class IconTile extends StatelessWidget {
   final IconData icon;
-  final Color background;
-  final Color color;
+  final Color? background; // default: soft lamp tint
+  final Color? color; // default: the screen's text colour
   final double size;
   final double radius;
   const IconTile(
     this.icon, {
     super.key,
-    this.background = AppColors.lampSoft,
-    this.color = AppColors.ink,
+    this.background,
+    this.color,
     this.size = 40,
     this.radius = 10,
   });
@@ -34,8 +48,8 @@ class IconTile extends StatelessWidget {
   const IconTile.circle(
     this.icon, {
     super.key,
-    this.background = AppColors.lampSoft,
-    this.color = AppColors.ink,
+    this.background,
+    this.color,
     this.size = 64,
   }) : radius = 999;
 
@@ -44,19 +58,23 @@ class IconTile extends StatelessWidget {
     width: size,
     height: size,
     decoration: BoxDecoration(
-      color: background,
+      color: background ?? AppColors.lampSoft,
       borderRadius: BorderRadius.circular(radius),
     ),
-    child: PhosphorIcon(icon, color: color, size: size * 0.5),
+    child: PhosphorIcon(
+      icon,
+      color: color ?? Theme.of(context).colorScheme.onSurface,
+      size: size * 0.5,
+    ),
   );
 }
 
-/// Top Bar component: square back button + H2 title.
+/// Top bar: square back button + title (paper screens only).
 PreferredSizeWidget topBar(BuildContext context, String title) => AppBar(
   centerTitle: false,
   titleSpacing: 12,
   toolbarHeight: 64,
-  leadingWidth: 60, // 20 px margin + 40 px button, as in Figma
+  leadingWidth: 68, // 20 px margin + 48 px button
   // In `leading` (not inside the title) so screen readers see a separate
   // "Back" button.
   leading: Padding(
@@ -69,12 +87,10 @@ PreferredSizeWidget topBar(BuildContext context, String title) => AppBar(
           borderRadius: BorderRadius.circular(14),
           onTap: () => Navigator.maybePop(context),
           child: Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: AppColors.surface,
+            width: 48,
+            height: 48,
+            decoration: cardDecoration(context).copyWith(
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.line),
             ),
             child: const PhosphorIcon(PhosphorIconsDuotone.arrowLeft, size: 20),
           ),
@@ -82,11 +98,11 @@ PreferredSizeWidget topBar(BuildContext context, String title) => AppBar(
       ),
     ),
   ),
-  title: Text(title, style: AppText.h2.copyWith(color: AppColors.ink)),
+  title: Text(title, style: AppText.h2),
 );
 
-/// Settings Row component: icon tile, title, optional value, chevron or a
-/// custom trailing widget (e.g. a Switch).
+/// Settings row: icon tile, title, optional value, chevron or a custom
+/// trailing widget (e.g. a Switch).
 class SettingsRow extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -111,7 +127,7 @@ class SettingsRow extends StatelessWidget {
       child: Ink(
         height: 64,
         padding: const EdgeInsets.symmetric(horizontal: 16),
-        decoration: cardDecoration(),
+        decoration: cardDecoration(context),
         child: Row(
           children: [
             IconTile(icon),
@@ -122,13 +138,16 @@ class SettingsRow extends StatelessWidget {
                 child: Text(
                   value!,
                   overflow: TextOverflow.ellipsis,
-                  style: AppText.bodySmall.copyWith(color: AppColors.mutedOnLight),
+                  style: AppText.bodySmall.copyWith(color: mutedOf(context)),
                 ),
               ),
             ?trailing,
             if (trailing == null && onTap != null) ...[
               const SizedBox(width: 8),
-              const PhosphorIcon(PhosphorIconsDuotone.caretRight, color: AppColors.mutedOnLight),
+              PhosphorIcon(
+                PhosphorIconsDuotone.caretRight,
+                color: mutedOf(context),
+              ),
             ],
           ],
         ),
@@ -146,15 +165,16 @@ class SectionLabel extends StatelessWidget {
     padding: const EdgeInsets.only(bottom: 8),
     child: Text(
       text.toUpperCase(),
-      style: AppText.caption.copyWith(color: AppColors.mutedOnLight),
+      style: AppText.caption.copyWith(color: mutedOf(context)),
     ),
   );
 }
 
-/// Stat Tile component: icon, big value, small label.
+/// Stat tile: icon, big Fraunces number, small label. Radius 8 on purpose
+/// (DESIGN.md: hero 28, chips 12, stat tiles 8).
 class StatTile extends StatelessWidget {
   final IconData icon;
-  final Color iconColor;
+  final Color? iconColor;
   final Color? iconBackground; // History uses a round tile, Profile a bare icon
   final String value;
   final String label;
@@ -163,7 +183,7 @@ class StatTile extends StatelessWidget {
     required this.icon,
     required this.value,
     required this.label,
-    this.iconColor = AppColors.ink,
+    this.iconColor,
     this.iconBackground,
   });
 
@@ -171,7 +191,9 @@ class StatTile extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     height: 96,
     padding: const EdgeInsets.symmetric(horizontal: 8),
-    decoration: cardDecoration(),
+    decoration: cardDecoration(
+      context,
+    ).copyWith(borderRadius: BorderRadius.circular(8)),
     child: Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -184,13 +206,13 @@ class StatTile extends StatelessWidget {
                 color: iconColor,
               ),
         FittedBox(child: Text(value, style: AppText.h2)),
-        Text(label, style: AppText.caption.copyWith(color: AppColors.mutedOnLight)),
+        Text(label, style: AppText.caption.copyWith(color: mutedOf(context))),
       ],
     ),
   );
 }
 
-/// Avatar component: guest (person icon on sage) or the nickname's initial.
+/// Avatar: guest (person icon on seaglass) or the nickname's initial.
 class Avatar extends StatelessWidget {
   final String? name;
   const Avatar({super.key, this.name});
@@ -203,7 +225,6 @@ class Avatar extends StatelessWidget {
         PhosphorIconsDuotone.user,
         size: 96,
         background: AppColors.seaglassSoft,
-        color: AppColors.successText,
       );
     }
     return Container(
@@ -214,15 +235,12 @@ class Avatar extends StatelessWidget {
         color: AppColors.lampSoft,
         shape: BoxShape.circle,
       ),
-      child: Text(
-        n.characters.first.toUpperCase(),
-        style: AppText.title.copyWith(color: AppColors.ink),
-      ),
+      child: Text(n.characters.first.toUpperCase(), style: AppText.title),
     );
   }
 }
 
-/// Save Banner component: honey card inviting a guest to create an account.
+/// Save banner: soft lamp card inviting a guest to create an account.
 class SaveBanner extends StatelessWidget {
   final String title;
   final String body;
@@ -247,10 +265,9 @@ class SaveBanner extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const IconTile(
+            IconTile(
               PhosphorIconsDuotone.cloudArrowUp,
-              background: AppColors.surface,
-              color: AppColors.ink,
+              background: Theme.of(context).colorScheme.surface,
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -260,7 +277,7 @@ class SaveBanner extends StatelessWidget {
                   Text(title, style: AppText.h3),
                   Text(
                     body,
-                    style: AppText.bodySmall.copyWith(color: AppColors.mutedOnLight),
+                    style: AppText.bodySmall.copyWith(color: mutedOf(context)),
                   ),
                 ],
               ),
@@ -271,7 +288,7 @@ class SaveBanner extends StatelessWidget {
           const SizedBox(height: 12),
           FilledButton(
             onPressed: onCreate,
-            style: FilledButton.styleFrom(minimumSize: const Size(0, 42)),
+            style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
             child: const Text('Create account'),
           ),
         ],
@@ -280,8 +297,8 @@ class SaveBanner extends StatelessWidget {
   );
 }
 
-/// Labelled text field (Input Field component): label, icon, optional
-/// show-password eye, helper or error text below.
+/// Labelled text field: label, icon, optional show-password eye, helper or
+/// error text below.
 class AppTextField extends StatefulWidget {
   final String label;
   final String? hint;
@@ -314,10 +331,7 @@ class _AppTextFieldState extends State<AppTextField> {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(
-        widget.label,
-        style: AppText.bodySmall.copyWith(fontWeight: FontWeight.w600),
-      ),
+      Text(widget.label, style: AppText.label),
       const SizedBox(height: 6),
       TextFormField(
         controller: widget.controller,
@@ -347,19 +361,19 @@ class _AppTextFieldState extends State<AppTextField> {
   );
 }
 
-/// "Danger" button from Figma: soft red background, red text.
-final dangerSoftStyle = FilledButton.styleFrom(
-  backgroundColor: AppColors.alertSoft,
-  foregroundColor: AppColors.alertText,
+/// Destructive button: white on alertText (5.4:1), readable on paper and ink.
+final dangerStyle = FilledButton.styleFrom(
+  backgroundColor: AppColors.alertText,
+  foregroundColor: AppColors.surface,
 );
 
-/// Figma dialog layout: round icon, title, body, then full-width buttons.
+/// Dialog layout: round icon, title, body, then full-width buttons.
 /// [actions] gets the dialog's own context, so buttons can pop a value.
 Future<T?> showFigmaDialog<T>(
   BuildContext context, {
   required IconData icon,
-  Color background = AppColors.lampSoft,
-  Color color = AppColors.ink,
+  Color? background,
+  Color? color,
   required String title,
   required String body,
   required List<Widget> Function(BuildContext dialogContext) actions,
@@ -393,7 +407,7 @@ Future<T?> showFigmaDialog<T>(
             Text(
               body,
               textAlign: TextAlign.center,
-              style: AppText.bodySmall.copyWith(color: AppColors.mutedOnLight),
+              style: AppText.bodySmall.copyWith(color: mutedOf(ctx)),
             ),
             const SizedBox(height: 20),
             for (final (i, a) in actions(ctx).indexed) ...[
@@ -419,13 +433,13 @@ Future<bool> showConfirmDialog(
     await showFigmaDialog<bool>(
       context,
       icon: icon,
-      background: danger ? AppColors.alertSoft : AppColors.lampSoft,
-      color: danger ? AppColors.alertText : AppColors.ink,
+      background: danger ? AppColors.alertSoft : null,
+      color: danger ? Theme.of(context).colorScheme.error : null,
       title: title,
       body: body,
       actions: (ctx) => [
         FilledButton(
-          style: danger ? dangerSoftStyle : null,
+          style: danger ? dangerStyle : null,
           onPressed: () => Navigator.pop(ctx, true),
           child: Text(confirmLabel),
         ),
@@ -437,54 +451,55 @@ Future<bool> showConfirmDialog(
     ) ==
     true;
 
-/// Status Chip component: coloured dot + label (Studying / On Break / ...).
+/// Colour of a status dot. Resolved per screen: `success` is a dark-only
+/// colour, so on paper the darker `successText` is used.
+enum ChipTone { success, lamp, muted }
+
+/// Status chip: coloured dot + label (Studying / On break / ...).
 class StatusChip extends StatelessWidget {
   final String label;
-  final Color color; // dot colour
-  final Color background;
-  const StatusChip(
-    this.label, {
-    super.key,
-    required this.color,
-    required this.background,
-  });
+  final ChipTone tone;
+  const StatusChip(this.label, {super.key, this.tone = ChipTone.muted});
 
   const StatusChip.studying({super.key})
     : label = 'Studying',
-      color = AppColors.successText,
-      background = AppColors.seaglassSoft;
+      tone = ChipTone.success;
   const StatusChip.onBreak({super.key})
     : label = 'On Break',
-      color = AppColors.lamp,
-      background = AppColors.lampSoft;
+      tone = ChipTone.lamp;
   const StatusChip.ended({super.key})
     : label = 'Left',
-      color = AppColors.mutedOnLight,
-      background = AppColors.paper;
+      tone = ChipTone.muted;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-    decoration: BoxDecoration(
-      color: background,
-      borderRadius: BorderRadius.circular(999),
-    ),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 8,
-          height: 8,
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-        ),
-        const SizedBox(width: 6),
-        Text(label, style: AppText.caption.copyWith(color: AppColors.ink)),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) {
+    final dot = switch (tone) {
+      ChipTone.success => isInk(context) ? AppColors.success : AppColors.successText,
+      ChipTone.lamp => AppColors.lamp,
+      ChipTone.muted => mutedOf(context),
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+      decoration: cardDecoration(
+        context,
+      ).copyWith(borderRadius: BorderRadius.circular(12)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 8,
+            height: 8,
+            decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 6),
+          Text(label, style: AppText.caption),
+        ],
+      ),
+    );
+  }
 }
 
-/// Streak Badge component: flame + text on honey.
+/// Streak chip: a small lit lamp + text.
 class StreakChip extends StatelessWidget {
   final String text;
   const StreakChip(this.text, {super.key});
@@ -493,25 +508,28 @@ class StreakChip extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
     decoration: BoxDecoration(
       color: AppColors.lampSoft,
-      borderRadius: BorderRadius.circular(999),
+      borderRadius: BorderRadius.circular(12),
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const PhosphorIcon(
+        // Outline in the text colour (readable), glow layer in lamp amber.
+        PhosphorIcon(
           PhosphorIconsDuotone.lamp,
           size: 16,
-          color: AppColors.lamp,
+          color: Theme.of(context).colorScheme.onSurface,
+          duotoneSecondaryColor: AppColors.lamp,
+          duotoneSecondaryOpacity: 1,
         ),
         const SizedBox(width: 6),
-        Text(text, style: AppText.caption.copyWith(color: AppColors.ink)),
+        Text(text, style: AppText.caption),
       ],
     ),
   );
 }
 
 /// A full-height column that still scrolls on small phones or when the
-/// keyboard is open, so Spacer() can push buttons to the bottom like Figma.
+/// keyboard is open, so Spacer() can push buttons to the bottom.
 class FillScroll extends StatelessWidget {
   final EdgeInsets padding;
   final List<Widget> children;
@@ -551,14 +569,14 @@ class LinkLine extends StatelessWidget {
     onPressed: onTap,
     child: Text.rich(
       TextSpan(
-        style: AppText.bodySmall.copyWith(color: AppColors.mutedOnLight),
+        style: AppText.bodySmall.copyWith(color: mutedOf(context)),
         children: [
           TextSpan(text: '$text '),
           TextSpan(
             text: link,
-            style: const TextStyle(
+            style: TextStyle(
               fontWeight: FontWeight.w700,
-              color: AppColors.ink,
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
         ],
@@ -575,29 +593,41 @@ void showError(BuildContext context, Object e, String Function(String) map) {
   ).showSnackBar(SnackBar(content: Text(map(code))));
 }
 
-/// Red error banner (Sign in – wrong password).
+/// Red error banner (e.g. wrong password). On ink the text stays `star`
+/// because `alert` is a fill/icon colour only. On paper the background is
+/// white: alertText on the soft red tint is only 4.0:1, on white 5.4:1.
 class ErrorBanner extends StatelessWidget {
   final String text;
   const ErrorBanner(this.text, {super.key});
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(12),
-    decoration: BoxDecoration(
-      color: AppColors.alertSoft,
-      borderRadius: BorderRadius.circular(16),
-    ),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const PhosphorIcon(PhosphorIconsDuotone.x, color: AppColors.alertText, size: 20),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            text,
-            style: AppText.bodySmall.copyWith(color: AppColors.alertText),
+  Widget build(BuildContext context) {
+    final ink = isInk(context);
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: ink ? AppColors.alertSoft : AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: ink ? AppColors.alert : AppColors.alertText),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          PhosphorIcon(
+            PhosphorIconsDuotone.x,
+            color: ink ? AppColors.alert : AppColors.alertText,
+            size: 20,
           ),
-        ),
-      ],
-    ),
-  );
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              text,
+              style: AppText.bodySmall.copyWith(
+                color: ink ? AppColors.star : AppColors.alertText,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
