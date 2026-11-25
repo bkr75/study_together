@@ -203,4 +203,31 @@ The ratios in "Actual result" come from the same WCAG formula, run on the token 
 | L2 | `Breathing` | Breathing runs with motion on, stops when the app is paused, restarts on resume | lifecycle paused / resumed | animating, not animating, animating | as expected | Pass |
 | L3 | `Breathing` | Phone "remove animations" stops breathing | `MediaQuery.disableAnimations` = true | nothing animating, no overflow | as expected | Pass |
 
-Source: `flutter test` run, 125/125 passed in total (5 pairing + 10 timer + 9 streak + 5 report + 12 history + 9 badges + 9 custom preset + 15 quick messages + 14 account validators + 4 reduce motion + 12 contrast + 8 glow + 8 ignition + 5 lamp widgets).
+## Phase 8: layout language
+
+| ID | Function/Feature | Test description | Input | Expected result | Actual result | Status |
+|---|---|---|---|---|---|---|
+| N1 | `PillNav` | 3 labelled tabs, fits 320 px, tap selects, tooltip | tap "Journey tab" | labels "Home/Journey/Profile tab", no overflow, index 1, tooltip "Journey" | as expected (first run found a 4 px overflow; fixed) | Pass |
+| D1 | `cycleDots` | Start of session | 0 min, 25/5 x 4 | current, upcoming x3 | same | Pass |
+| D2 | `cycleDots` | Break belongs to its cycle | 27 min | current, upcoming x3 | same | Pass |
+| D3 | `cycleDots` | Boundary into cycle 2 | 30 min | done, current, upcoming x2 | same | Pass |
+| D4 | `cycleDots` | Last cycle | 100 min | done x3, current | same | Pass |
+| D5 | `cycleDots` | Finished | 120 min; 9 h | done x4 | same | Pass |
+| D6 | `cycleDots` | Negative elapsed; cycles = 1 | -4 s; 10 min 25/5 x 1 | current, upcoming x3; [current] | same | Pass |
+| L4 | `CycleDots` | Screen-reader label, settles with Reduce motion | done, current, upcoming | "Cycle 2 of 3" | same | Pass |
+| C13 | Colour tokens | Text on grouped lists | ink on surfaceMuted | >= 4.5 | 13.8 | Pass |
+| C14 | Colour tokens | Secondary text on grouped lists | mutedOnLight on surfaceMuted | >= 4.5 | 5.5 | Pass |
+| C15 | Colour tokens | Success text on grouped lists | successText on surfaceMuted | >= 4.5 | 4.8 | Pass |
+| C16 | Colour tokens | Toggle on (lamp thumb on ink track) | lamp on ink | >= 4.5 | 8.5 | Pass |
+| J1 | Journey aggregation | Empty history | no entries; Thu 26 Nov 2026 | 0 sessions; 7 week bars, 30 month bars, all 0 | same | Pass |
+| J2 | `entriesIn`, `minutesPerDay` | Midnight boundary (Day) | 25 Nov 23:59:59 and 26 Nov 00:00; now 26 Nov 00:00:30 | 1 entry, [50] | same | Pass |
+| J3 | `rangeStart`, `minutesPerDay` | Week starts Monday | Sun 22 Nov 23:59, Mon 23 Nov 00:00, Sun 29 Nov 22:00 | start 23 Nov; [50,0,0,0,0,0,50]; a Monday starts its own week | same | Pass |
+| J4 | `rangeDays`, `minutesPerDay` | Month edges, leap year, year change | Feb 2028, Feb 2027, Jan 2027; 31 Dec 2026, 1 Jan, 31 Jan 2027 | 29, 28, 31 days; first 50, last 50, total 100 | same | Pass |
+| J5 | `rangeKeys` | Week across month and year end | Thu 31 Dec 2026 | 2026-12-28 .. 2027-01-03, 7 keys | same | Pass |
+| J6 | `dateKey`, `rangeKeys` | Zero padding; UTC converted to local; March keys unique | 5 Mar 2027; a UTC instant; March 2027 | "2027-03-05"; same as local; 31 unique, 28 then 29 Mar | same | Pass |
+| J7 | `entriesIn`, `minutesPerDay` | Counts include ended-early, minutes completed only | 1 completed + 1 ended early today | 2 entries, [50] | same | Pass |
+| J8 | `BarChart` | 31-day month fits 320 px | 31 bars | no overflow, "29" label shown | same | Pass |
+
+J6 runs in the computer's own time zone, so it checks that day keys are built by calendar date; it does not simulate a real daylight-saving change.
+
+Source: `flutter test` run, 145/145 passed in total (5 pairing + 10 timer + 9 streak + 5 report + 12 history + 9 badges + 9 custom preset + 15 quick messages + 14 account validators + 4 reduce motion + 16 contrast + 14 glow and cycle dots + 8 ignition + 6 lamp widgets + 1 nav + 7 Journey + 1 month chart).
