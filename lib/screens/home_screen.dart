@@ -8,6 +8,7 @@ import '../services/history_service.dart';
 import '../services/streak_logic.dart';
 import '../theme/app_theme.dart';
 import '../widgets/custom_preset_dialog.dart';
+import '../widgets/lamp.dart';
 import '../widgets/ui.dart';
 import 'history_screen.dart';
 import 'main_tabs.dart';
@@ -17,7 +18,8 @@ import 'waiting_screen.dart';
 void goHome(BuildContext context) => Navigator.pushAndRemoveUntil(
     context, MaterialPageRoute(builder: (_) => const MainTabs()), (_) => false);
 
-/// Figma frames 08 "Home" and 26 "Home – first launch".
+/// Home (DESIGN.md 6 and 11): greeting + streak, one lamp hero, duration
+/// pills, this week's strip, the last session, and ONE filled button.
 class HomeScreen extends StatefulWidget {
   final VoidCallback onOpenJourney; // switches to the Journey tab
   const HomeScreen({super.key, required this.onOpenJourney});
@@ -28,7 +30,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   Preset _selected = presets.first;
-  Preset? _custom; // last custom choice, shown as an extra card
+  Preset? _custom; // last custom choice, shown inside the "Custom" pill
   late final Stream<List<HistoryEntry>> _history =
       watchHistory(FirebaseAuth.instance.currentUser!.uid);
 
@@ -37,87 +39,96 @@ class _HomeScreenState extends State<HomeScreen> {
     return h < 12 ? 'Good morning' : (h < 18 ? 'Good afternoon' : 'Good evening');
   }
 
-  /// Preset card (selected = soft lamp tint, ink border, filled dot).
-  Widget _presetCard(Preset p) {
-    final on = p == _selected;
-    final custom = p.id.startsWith('c');
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Semantics(
-        selected: on,
-        button: true,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: () => setState(() => _selected = p),
-          child: Ink(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-            decoration: BoxDecoration(
-              color: on ? AppColors.lampSoft : AppColors.surface,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                  color: on ? AppColors.ink : AppColors.line,
-                  width: on ? 2 : 1.5),
-            ),
-            child: Row(children: [
-              IconTile(PhosphorIconsDuotone.clock,
-                  size: 44,
-                  radius: 12,
-                  background: on ? AppColors.ink : AppColors.lampSoft,
-                  color: on ? AppColors.star : AppColors.ink),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('${custom ? 'Custom ' : ''}${p.focusMin} / ${p.breakMin}',
-                      style: AppText.bodyLarge),
-                  Text(
-                      '${p.focusMin} min focus · ${p.breakMin} min break · '
-                      '${p.cycles} cycle${p.cycles == 1 ? '' : 's'}',
-                      style: AppText.bodySmall.copyWith(color: AppColors.mutedOnLight)),
-                ]),
-              ),
-              Container(
-                width: 22,
-                height: 22,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: on ? AppColors.ink : AppColors.surface,
-                  border: Border.all(
-                      // mutedOnLight, not line: the empty dot needs 3:1.
-                      color: on ? AppColors.ink : AppColors.mutedOnLight,
-                      width: 1.5),
-                ),
-              ),
-            ]),
-          ),
+  Future<void> _pickCustom() async {
+    final p = await showCustomPresetDialog(context);
+    if (p == null) return;
+    setState(() {
+      // Equal to a built-in preset? Then it is that preset.
+      if (!presets.contains(p)) _custom = p;
+      _selected = p;
+    });
+  }
+
+  /// The hero: an ink "night table" with my lamp, still unlit. The filled
+  /// button below lights it (= starts looking for a partner).
+  Widget _hero() {
+    final p = _selected;
+    return Theme(
+      data: inkTheme(),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+        decoration: BoxDecoration(
+          color: AppColors.ink,
+          borderRadius: BorderRadius.circular(28), // hero radius
         ),
+        child: Column(children: [
+          const LampWidget(
+              state: null, isMine: true, label: 'Your lamp', size: 88),
+          const SizedBox(height: 8),
+          Text(
+              '${p.focusMin} min focus · ${p.breakMin} min break · '
+              '${p.cycles} cycle${p.cycles == 1 ? '' : 's'}',
+              textAlign: TextAlign.center,
+              style: AppText.bodySmall.copyWith(color: AppColors.mutedOnDark)),
+        ]),
       ),
     );
   }
 
-  Widget _recent(List<HistoryEntry> history) {
-    final now = DateTime.now();
-    if (history.isEmpty) {
-      return Container(
-        padding: const EdgeInsets.all(14),
-        decoration: cardDecoration(context),
-        child: Row(children: [
-          const PhosphorIcon(PhosphorIconsDuotone.clock, color: AppColors.mutedOnLight),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text('No sessions yet. Your first one starts below.',
-                style: AppText.bodySmall.copyWith(color: AppColors.mutedOnLight)),
-          ),
-        ]),
-      );
-    }
-    return Column(children: [
-      for (final h in history.take(3))
-        Padding(
-          padding: const EdgeInsets.only(bottom: 10),
-          child: HistoryRow(h, day: dayLabel(h.startedAt, now)),
+  Widget _durations() {
+    final custom = _custom;
+    final customOn = custom != null && _selected == custom;
+    return Wrap(spacing: 8, runSpacing: 8, children: [
+      for (final p in presets)
+        _Pill(
+          label: '${p.focusMin}/${p.breakMin}',
+          spoken: '${p.focusMin} minutes focus, ${p.breakMin} minutes break',
+          selected: p == _selected,
+          onTap: () => setState(() => _selected = p),
         ),
+      _Pill(
+        icon: PhosphorIconsDuotone.pencilSimple,
+        label: customOn
+            ? '${custom.focusMin}/${custom.breakMin} ×${custom.cycles}'
+            : 'Custom',
+        spoken: customOn
+            ? 'Custom: ${custom.focusMin} minutes focus, '
+                '${custom.breakMin} minutes break, ${custom.cycles} cycles'
+            : 'Custom session length',
+        selected: customOn,
+        onTap: _pickCustom,
+      ),
     ]);
   }
+
+  Widget _week(List<HistoryEntry> history, DateTime now) {
+    final minutes = minutesPerDay(history, StatsRange.week, now);
+    final monday = rangeStart(StatsRange.week, now);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Row(children: [
+        const Expanded(child: SectionLabel('This week')),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Text('${formatMinutes(minutes.fold(0, (a, b) => a + b))} focused',
+              style: AppText.caption.copyWith(color: AppColors.mutedOnLight)),
+        ),
+      ]),
+      WeekChart(minutes,
+          today: DateTime(monday.year, monday.month, monday.day + 6),
+          highlight: now.weekday - 1,
+          showValues: false,
+          maxBar: 28),
+    ]);
+  }
+
+  /// ONE last-session row; tapping it opens Journey.
+  Widget _last(List<HistoryEntry> history, DateTime now) => history.isEmpty
+      ? const HairlineNote('No sessions yet')
+      : GroupedList(title: 'Last session', children: [
+          HistoryRow(history.first,
+              day: dayLabel(history.first.startedAt, now),
+              onTap: widget.onOpenJourney),
+        ]);
 
   @override
   Widget build(BuildContext context) {
@@ -127,55 +138,32 @@ class _HomeScreenState extends State<HomeScreen> {
           stream: _history,
           builder: (context, snap) {
             final history = snap.data ?? const <HistoryEntry>[];
-            final streak = streakFromHistory(history, DateTime.now());
+            final now = DateTime.now();
+            final streak = streakFromHistory(history, now);
             return Column(children: [
               Expanded(
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
                   children: [
-                    Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Expanded(
-                        child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(_greeting, style: AppText.h1),
-                              Text('Ready for a focus session?',
-                                  style: AppText.body
-                                      .copyWith(color: AppColors.mutedOnLight)),
-                            ]),
-                      ),
-                      StreakChip(streak == 0
-                          ? 'No streak yet'
-                          : '$streak day streak'),
+                    Row(children: [
+                      Expanded(child: Text(_greeting, style: AppText.h1)),
+                      StreakChip(
+                          streak == 0 ? 'No streak yet' : '$streak day streak'),
                     ]),
-                    const SizedBox(height: 16),
-                    const Text('Choose a session', style: AppText.h3),
-                    const SizedBox(height: 10),
-                    for (final p in presets) _presetCard(p),
-                    if (_custom != null) _presetCard(_custom!),
-                    OutlinedButton(
-                      style: OutlinedButton.styleFrom(
-                          minimumSize: const Size(0, 44)),
-                      onPressed: () async {
-                        final p = await showCustomPresetDialog(context);
-                        if (p == null) return;
-                        setState(() {
-                          // Equal to a built-in preset? Then it is that preset.
-                          if (!presets.contains(p)) _custom = p;
-                          _selected = p;
-                        });
-                      },
-                      child: const Text('Custom...'),
-                    ),
-                    const SizedBox(height: 16),
-                    const Text('Recent sessions', style: AppText.h3),
-                    const SizedBox(height: 10),
-                    _recent(history),
+                    const SizedBox(height: 20),
+                    _hero(),
+                    const SizedBox(height: 24),
+                    const SectionLabel('Session length'),
+                    _durations(),
+                    const SizedBox(height: 28),
+                    _week(history, now),
+                    const SizedBox(height: 28),
+                    _last(history, now),
                   ],
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 8),
                 child: SizedBox(
                   width: double.infinity,
                   child: FilledButton(
@@ -187,6 +175,55 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ]);
           },
+        ),
+      ),
+    );
+  }
+}
+
+/// Duration pill (DESIGN.md 11.4): selected = filled ink, others outlined.
+class _Pill extends StatelessWidget {
+  final String label;
+  final String spoken;
+  final bool selected;
+  final VoidCallback onTap;
+  final IconData? icon;
+  const _Pill({
+    required this.label,
+    required this.spoken,
+    required this.selected,
+    required this.onTap,
+    this.icon,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = selected ? AppColors.star : AppColors.ink;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: spoken,
+      excludeSemantics: true,
+      child: InkWell(
+        customBorder: const StadiumBorder(),
+        onTap: onTap,
+        child: Container(
+          height: 48,
+          padding: const EdgeInsets.symmetric(horizontal: 18),
+          decoration: ShapeDecoration(
+            color: selected ? AppColors.ink : AppColors.surface,
+            shape: StadiumBorder(
+              side: BorderSide(
+                  color: selected ? AppColors.ink : AppColors.mutedOnLight),
+            ),
+          ),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            if (icon != null) ...[
+              PhosphorIcon(icon!, size: 18, color: fg),
+              const SizedBox(width: 6),
+            ],
+            Text(label, style: AppText.label.copyWith(color: fg)),
+          ]),
         ),
       ),
     );
