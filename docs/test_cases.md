@@ -68,6 +68,20 @@ Source: `flutter test` run, 15/15 passed in total (5 pairing + 10 timer).
 | H11 | `focusMinutesByDay` | Month boundary | 25x4 on 30 Nov and 1 Dec | [0,0,0,0,100,100,0] | [0,0,0,0,100,100,0] | Pass |
 | H12 | `WeekChart` (widget, `test/week_chart_test.dart`) | Fits a 320 px phone; weekday letters end on today | minutes [0,25,100,0,200,50,400], today Wed 2 Dec | no overflow; T F S S M T W | no overflow; T F S S M T W | Pass |
 
+## Badges (`test/badge_logic_test.dart`; day(n) = n Nov 2026 10:00, sessions 25/5 x 4 unless stated)
+
+| ID | Function/Feature | Test description | Input | Expected result | Actual result | Status |
+|---|---|---|---|---|---|---|
+| B1 | `longestStreak` | Empty list; two sessions on the same day | [] ; 3 Nov 10:00 + 22:00 | 0 ; 1 | 0 ; 1 | Pass |
+| B2 | `longestStreak` | Best run kept after a gap, unsorted input | 10, 1, 3, 2, 11 Nov | 3 | 3 | Pass |
+| B3 | `longestStreak` | Run across a month end | 30 Nov, 1 Dec, 2 Dec | 3 | 3 | Pass |
+| B4 | `earnedBadges` | Nothing completed | [] ; one ended-early session | no badges | no badges | Pass |
+| B5 | `earnedBadges` | One completed 25/5 | day(1) | {first} | {first} | Pass |
+| B6 | `earnedBadges` | 3-day streak boundary | day 1-2 ; day 1-3 | no streak3 ; streak3 | as expected | Pass |
+| B7 | `earnedBadges` | 10 sessions boundary, ended early not counted | 9 done ; 9 done + 1 ended early ; 10 done | no ; no ; ten | as expected | Pass |
+| B8 | `earnedBadges` | Deep focus needs a COMPLETED 50/10 | 50/10 x2 done ; 50/10 x2 ended early | deep ; no deep | as expected | Pass |
+| B9 | `earnedBadges` | 5 hours boundary | 300 min ; 295 min | hours5 ; no hours5 | as expected | Pass |
+
 ## Custom presets (`test/preset_test.dart`)
 
 | ID | Function/Feature | Test description | Input | Expected result | Actual result | Status |
@@ -125,4 +139,4 @@ The banner itself, the toggle and the database rules are tested manually (see `d
 
 The Firebase calls themselves (link, sign in, reset, delete) and the `names/{uid}` rule are tested manually (see `docs/uat_checklist.md` and the Rules Playground list in `docs/report_notes.md`).
 
-Source: `flutter test` run, 79/79 passed in total (5 pairing + 10 timer + 9 streak + 5 report + 12 history + 9 custom preset + 15 quick messages + 14 account validators).
+Source: `flutter test` run, 88/88 passed in total (5 pairing + 10 timer + 9 streak + 5 report + 12 history + 9 badges + 9 custom preset + 15 quick messages + 14 account validators).

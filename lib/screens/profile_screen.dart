@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../models/history_entry.dart';
 import '../services/auth_service.dart';
+import '../services/badge_logic.dart';
 import '../services/history_logic.dart';
 import '../services/history_service.dart';
 import '../services/streak_logic.dart';
@@ -161,6 +162,33 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
       ]);
 
+  static const _badgeIcons = {
+    'first': Icons.flag_outlined,
+    'streak3': Icons.local_fire_department_outlined,
+    'ten': Icons.emoji_events_outlined,
+    'deep': Icons.psychology_outlined,
+    'hours5': Icons.timer_outlined,
+  };
+
+  Widget _badges(List<HistoryEntry> history) {
+    final earned = earnedBadges(history);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      SectionLabel('Badges · ${earned.length} of ${badges.length}'),
+      Wrap(spacing: 8, runSpacing: 8, children: [
+        for (final b in badges)
+          _BadgePill(
+            title: b.title,
+            icon: earned.contains(b.id) ? _badgeIcons[b.id]! : Icons.lock_outline,
+            earned: earned.contains(b.id),
+            onTap: () => ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                content: Text(earned.contains(b.id)
+                    ? 'Earned: ${b.title}'
+                    : 'To unlock: ${b.hint}'))),
+          ),
+      ]),
+    ]);
+  }
+
   @override
   Widget build(BuildContext context) {
     // userChanges() also fires after a nickname change or account upgrade.
@@ -234,7 +262,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ],
                 StreamBuilder<List<HistoryEntry>>(
                   stream: _history,
-                  builder: (context, snap) => _stats(snap.data ?? const []),
+                  builder: (context, snap) => Column(children: [
+                    _stats(snap.data ?? const []),
+                    const SizedBox(height: 14),
+                    _badges(snap.data ?? const []),
+                  ]),
                 ),
                 const SizedBox(height: 14),
                 if (!guest) ...[
@@ -274,4 +306,43 @@ class _ProfileScreenState extends State<ProfileScreen> {
       },
     );
   }
+}
+
+/// One badge: coloured when earned, greyed with a lock while locked.
+class _BadgePill extends StatelessWidget {
+  final String title;
+  final IconData icon;
+  final bool earned;
+  final VoidCallback onTap;
+  const _BadgePill(
+      {required this.title,
+      required this.icon,
+      required this.earned,
+      required this.onTap});
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        label: '$title, ${earned ? 'earned' : 'locked'}',
+        button: true,
+        excludeSemantics: true,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(999),
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: earned ? AppColors.honeySoft : AppColors.warm,
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(icon,
+                  size: 18, color: earned ? AppColors.honey : AppColors.muted),
+              const SizedBox(width: 6),
+              Text(title,
+                  style: AppText.caption.copyWith(
+                      color: earned ? AppColors.text : AppColors.muted)),
+            ]),
+          ),
+        ),
+      );
 }
