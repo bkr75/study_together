@@ -1,30 +1,53 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import '../models/history_entry.dart';
+import '../models/preset.dart';
+import '../models/session_model.dart';
 import '../services/history_service.dart';
+import '../services/streak_logic.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ui.dart';
 import 'create_account_screen.dart';
 import 'home_screen.dart';
+import 'main_tabs.dart';
+import 'waiting_screen.dart';
 
-/// Shown when all cycles are finished.
+/// Back to the tabs, then straight into the queue with the same settings.
+/// Uses the normal pairing flow (WaitingScreen), nothing new.
+void findNewPartner(BuildContext context, SessionModel s) {
+  final nav = Navigator.of(context);
+  nav.pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const MainTabs()), (_) => false);
+  nav.push(MaterialPageRoute(
+      builder: (_) =>
+          WaitingScreen(preset: Preset.custom(s.focusMin, s.breakMin, s.cycles))));
+}
+
+/// Figma frames 22 "Session complete" and 23 "Session ended early".
 class SummaryScreen extends StatefulWidget {
-  const SummaryScreen({super.key});
+  final SessionModel session;
+  final bool completed;
+  const SummaryScreen(
+      {super.key, required this.session, required this.completed});
 
   @override
   State<SummaryScreen> createState() => _SummaryScreenState();
 }
 
 class _SummaryScreenState extends State<SummaryScreen> {
+  final _uid = FirebaseAuth.instance.currentUser!.uid;
+  late final Stream<List<HistoryEntry>> _history = watchHistory(_uid);
+
   @override
   void initState() {
     super.initState();
     final user = FirebaseAuth.instance.currentUser;
-    if (user == null || !user.isAnonymous) return;
+    if (!widget.completed || user == null || !user.isAnonymous) return;
     // Guests only, after their FIRST completed session. The new history entry
     // may not be written yet, so "at most one completed" counts as first.
     // shortcut: a guest whose 2nd session is saved late may also see it once;
     // store a "sheet shown" flag if that ever matters.
-    watchHistory(user.uid).first.then((h) {
+    _history.first.then((h) {
       if (mounted && h.where((e) => e.completed).length <= 1) _showSaveSheet();
     }, onError: (Object e) => debugPrint('history not read: $e'));
   }
@@ -74,19 +97,114 @@ class _SummaryScreenState extends State<SummaryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final s = widget.session;
+    final done = widget.completed;
     return Scaffold(
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text('Session complete', style: TextStyle(fontSize: 28)),
-            const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: () => goHome(context),
-              child: const Text('Back to home'),
+      body: SafeArea(
+        child: FillScroll(children: [
+          const SizedBox(height: 24),
+          Center(
+            child: done
+                ? Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: const BoxDecoration(
+                        color: AppColors.honeySoft, shape: BoxShape.circle),
+                    child: const IconTile.circle(Icons.favorite_border,
+                        size: 76,
+                        background: AppColors.honey,
+                        color: AppColors.onBrand),
+                  )
+                : const IconTile.circle(Icons.outlined_flag,
+                    size: 96, background: AppColors.warm, color: AppColors.text),
+          ),
+          const SizedBox(height: 20),
+          Text(done ? 'Session complete!' : 'Session ended early',
+              textAlign: TextAlign.center, style: AppText.title),
+          const SizedBox(height: 12),
+          Text(
+              done
+                  ? 'You and your partner stayed focused together. Nice work.'
+                  : "That's okay. Every minute of focus counts, and you can "
+                      "start again whenever you're ready.",
+              textAlign: TextAlign.center,
+              style: AppText.body.copyWith(color: AppColors.muted)),
+          // Numbers only for a full session: they come straight from the
+          // session settings, nothing has to be estimated.
+          if (done) ...[
+            const SizedBox(height: 20),
+            Row(children: [
+              Expanded(
+                child: StatTile(
+                    icon: Icons.schedule,
+                    iconColor: AppColors.primary,
+                    iconBackground: AppColors.primarySoft,
+                    value: '${s.focusMin * s.cycles} min',
+                    label: 'Focused'),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: StatTile(
+                    icon: Icons.repeat,
+                    iconColor: AppColors.sage,
+                    iconBackground: AppColors.sageSoft,
+                    value: '${s.cycles} / ${s.cycles}',
+                    label: 'Cycles'),
+              ),
+            ]),
+            const SizedBox(height: 14),
+            StreamBuilder<List<HistoryEntry>>(
+              stream: _history,
+              builder: (context, snap) {
+                if (!snap.hasData) return const SizedBox.shrink();
+                final n = streakFromHistory(snap.data!, DateTime.now());
+                return Center(
+                    child: StreakChip('Streak: $n day${n == 1 ? '' : 's'}'));
+              },
             ),
           ],
-        ),
+          const Spacer(),
+          const SizedBox(height: 24),
+          FilledButton(
+            onPressed: () => findNewPartner(context, s),
+            child: Text(done ? 'Find another partner' : 'Find a partner'),
+          ),
+          const SizedBox(height: 8),
+          TextButton(
+              onPressed: () => goHome(context), child: const Text('Back to home')),
+        ]),
+      ),
+    );
+  }
+}
+
+/// Figma frame 21 "Report sent".
+class ReportSentScreen extends StatelessWidget {
+  const ReportSentScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: FillScroll(children: [
+          const SizedBox(height: 24),
+          const Center(
+            child: IconTile.circle(Icons.check,
+                size: 96, background: AppColors.sageSoft, color: AppColors.sage),
+          ),
+          const SizedBox(height: 20),
+          const Text('Thanks for letting us know',
+              textAlign: TextAlign.center, style: AppText.h1),
+          const SizedBox(height: 12),
+          Text(
+              "We've recorded your report and ended the session. You won't be "
+              'paired with this partner again in this session.',
+              textAlign: TextAlign.center,
+              style: AppText.body.copyWith(color: AppColors.muted)),
+          const Spacer(),
+          FilledButton(
+              onPressed: () => goHome(context),
+              child: const Text('Back to home')),
+        ]),
       ),
     );
   }

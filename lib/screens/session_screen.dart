@@ -12,6 +12,9 @@ import '../services/session_service.dart';
 import '../services/settings_service.dart';
 import '../services/timer_logic.dart';
 import '../services/validators.dart';
+import '../theme/app_theme.dart';
+import '../widgets/ui.dart';
+import 'main_tabs.dart';
 import 'home_screen.dart';
 import 'summary_screen.dart';
 
@@ -104,8 +107,10 @@ class _SessionScreenState extends State<SessionScreen> {
         markCompleted(widget.sessionId)
             .catchError((Object e) => debugPrint('status not saved: $e'));
       }
-      Navigator.pushReplacement(context,
-          MaterialPageRoute(builder: (_) => const SummaryScreen()));
+      Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+              builder: (_) => SummaryScreen(session: s, completed: true)));
       return;
     }
 
@@ -164,98 +169,212 @@ class _SessionScreenState extends State<SessionScreen> {
     final partnerOn = s?.quickEnabled[s.partnerOf(_uid)] == true;
     final canSend = canSendQuick(
         _quickOn, partnerOn, _lastSentMs, DateTime.now().millisecondsSinceEpoch);
+    final String hint;
+    if (!_quickOn) {
+      hint = 'Off · tap to allow preset messages';
+    } else if (!partnerOn) {
+      hint = 'Waiting for your partner to turn it on';
+    } else {
+      hint = 'On · one message every 10 seconds';
+    }
+    // Figma chip: small white pill with a thin border (greyed when disabled).
+    final chip = OutlinedButton.styleFrom(
+      minimumSize: const Size(0, 36),
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      side: const BorderSide(color: AppColors.border, width: 1.5),
+      foregroundColor: AppColors.text,
+      textStyle: AppText.bodySmall,
+    );
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text('Quick messages'),
-            Switch(value: _quickOn, onChanged: _toggleQuick),
-          ],
-        ),
-        if (_quickOn && !partnerOn)
-          const Text('Available when your partner turns it on too',
-              style: TextStyle(fontSize: 12)),
-        if (_quickOn && partnerOn)
+        Row(children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Text('Quick messages', style: AppText.h3),
+              Text(hint, style: AppText.caption.copyWith(color: AppColors.muted)),
+            ]),
+          ),
+          Switch(value: _quickOn, onChanged: _toggleQuick),
+        ]),
+        // Shown (greyed) while waiting for the partner, as in Figma frame 17.
+        if (_quickOn) ...[
+          const SizedBox(height: 10),
           Wrap(
-            alignment: WrapAlignment.center,
-            spacing: 6,
+            spacing: 8,
+            runSpacing: 8,
             children: [
               for (final e in quickMessages.entries)
                 OutlinedButton(
                   // Rebuilt every second by the ticker, so it re-enables after 10 s.
                   onPressed: canSend ? () => _send(e.key) : null,
-                  style: OutlinedButton.styleFrom(
-                      visualDensity: VisualDensity.compact),
-                  child: Text(e.value, style: const TextStyle(fontSize: 12)),
+                  style: chip,
+                  child: Text(e.value),
                 ),
             ],
           ),
+        ],
       ],
     );
   }
 
+  /// Figma frame 19. Nothing to undo here: history is already saved.
   void _showPartnerLeft() {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => AlertDialog(
-        title: const Text('Your partner left'),
-        actions: [
-          TextButton(
-            onPressed: () => goHome(context),
-            child: const Text('Back to home'),
-          ),
-        ],
-      ),
+    final s = _session!;
+    showFigmaDialog<void>(
+      context,
+      dismissible: false,
+      icon: Icons.person_off_outlined,
+      background: AppColors.honeySoft,
+      color: AppColors.text,
+      title: 'Your partner left',
+      body: 'They ended the session or lost their connection. You can finish '
+          'here or find a new partner.',
+      actions: (ctx) => [
+        FilledButton(
+            onPressed: () => findNewPartner(context, s),
+            child: const Text('Find a new partner')),
+        OutlinedButton(
+            onPressed: () => goHome(context), child: const Text('Back to home')),
+      ],
     );
   }
 
+  /// Figma frame 18: "Keep studying" is the main button on purpose.
   Future<void> _confirmEnd() async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: const Text('End session?'),
-        content: const Text('Your partner will be told you left.'),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Keep studying')),
-          TextButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('End')),
-        ],
-      ),
+    final ok = await showFigmaDialog<bool>(
+      context,
+      icon: Icons.logout,
+      title: 'End session early?',
+      body: 'Your partner will see that you left, and this session will count '
+          'as ended early.',
+      actions: (ctx) => [
+        FilledButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Keep studying')),
+        FilledButton(
+            style: dangerSoftStyle,
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('End session')),
+      ],
     );
     if (ok != true || !mounted) return;
     await _endEarly();
   }
 
-  /// Shared by "End session" and "Report partner": record it as ended early.
-  Future<void> _endEarly() async {
+  /// Shared by "End session" and "Report partner": record it as ended early,
+  /// then show the "ended early" summary or the "report sent" screen.
+  Future<void> _endEarly({bool reported = false}) async {
     _done = true;
     final s = _session;
     if (s != null) {
       await saveHistory(_uid, widget.sessionId, s, completed: false);
     }
     await endSession(widget.sessionId, _uid);
-    if (mounted) goHome(context);
+    if (!mounted) return;
+    if (reported || s == null) {
+      Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(
+              builder: (_) =>
+                  reported ? const ReportSentScreen() : const MainTabs()),
+          (_) => false);
+    } else {
+      Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+              builder: (_) => SummaryScreen(session: s, completed: false)));
+    }
+  }
+
+  // Display text for each stored reason (stored values stay unchanged).
+  static const _reasonLabels = {
+    'Inappropriate behaviour': 'Inappropriate behaviour',
+    'Not studying': 'Not studying / disruptive',
+    'Spam': 'Spam or advertising',
+    'Other': 'Something else',
+  };
+
+  /// Figma frame 20 "Report partner" sheet. Returns the chosen reason.
+  Future<String?> _pickReason() {
+    String? picked;
+    return showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      backgroundColor: AppColors.cream,
+      builder: (sheet) => StatefulBuilder(
+        builder: (context, setState) => Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text('Report your partner', style: AppText.h2),
+              const SizedBox(height: 6),
+              Text(
+                  'Reports are anonymous. The session ends for you right away.',
+                  style: AppText.bodySmall.copyWith(color: AppColors.muted)),
+              const SizedBox(height: 14),
+              for (final r in reportReasons)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Semantics(
+                    selected: picked == r,
+                    button: true,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(16),
+                      onTap: () => setState(() => picked = r),
+                      child: Ink(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 14),
+                        decoration: BoxDecoration(
+                          color: picked == r
+                              ? AppColors.dangerSoft
+                              : AppColors.surface,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                              color: picked == r
+                                  ? AppColors.danger
+                                  : AppColors.border,
+                              width: 1.5),
+                        ),
+                        child: Row(children: [
+                          Icon(
+                              picked == r
+                                  ? Icons.radio_button_checked
+                                  : Icons.radio_button_unchecked,
+                              color: picked == r
+                                  ? AppColors.danger
+                                  : AppColors.border),
+                          const SizedBox(width: 12),
+                          Text(_reasonLabels[r] ?? r, style: AppText.body),
+                        ]),
+                      ),
+                    ),
+                  ),
+                ),
+              const SizedBox(height: 8),
+              FilledButton(
+                style: dangerSoftStyle,
+                onPressed:
+                    picked == null ? null : () => Navigator.pop(sheet, picked),
+                child: const Text('Send report'),
+              ),
+              TextButton(
+                  onPressed: () => Navigator.pop(sheet),
+                  child: const Text('Cancel')),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> _report() async {
     final s = _session;
     if (s == null) return;
-    final reason = await showDialog<String>(
-      context: context,
-      builder: (_) => SimpleDialog(
-        title: const Text('Report partner'),
-        children: [
-          for (final r in reportReasons)
-            SimpleDialogOption(
-                onPressed: () => Navigator.pop(context, r), child: Text(r)),
-        ],
-      ),
-    );
+    final reason = await _pickReason();
     if (reason == null || !mounted) return;
     try {
       await submitReport(ReportModel(
@@ -270,7 +389,7 @@ class _SessionScreenState extends State<SessionScreen> {
           .showSnackBar(SnackBar(content: Text(e.toString())));
       return; // stay in the session if the report failed
     }
-    await _endEarly();
+    await _endEarly(reported: true);
   }
 
   String _mmss(Duration d) {
@@ -279,66 +398,129 @@ class _SessionScreenState extends State<SessionScreen> {
         '${(secs % 60).toString().padLeft(2, '0')}';
   }
 
-  String _partnerText(SessionModel s) {
-    final String status;
-    switch (s.states[s.partnerOf(_uid)]) {
-      case 'studying':
-        status = 'Studying';
-      case 'break':
-        status = 'On break';
-      default:
-        status = 'Left';
-    }
-    final streak = s.streaks[s.partnerOf(_uid)];
-    if (streak == null) return status;
-    return '$status, streak $streak day${streak == 1 ? '' : 's'}';
+  /// Partner card: avatar, nickname (or "Anonymous student"), status chip,
+  /// streak chip. Never shows an email or uid.
+  Widget _partnerCard(SessionModel? s) {
+    final partner = s?.partnerOf(_uid);
+    final streak = s?.streaks[partner];
+    final Widget status = switch (s?.states[partner]) {
+      'studying' => const StatusChip.studying(),
+      'break' => const StatusChip.onBreak(),
+      null when s == null => const SizedBox.shrink(),
+      _ => const StatusChip.ended(),
+    };
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: cardDecoration(),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          const IconTile.circle(Icons.person_outline, size: 40),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Text('Your partner', style: AppText.h3),
+              Text(s?.names[partner] ?? 'Anonymous student',
+                  style: AppText.caption.copyWith(color: AppColors.muted)),
+            ]),
+          ),
+          status,
+        ]),
+        if (streak != null) ...[
+          const SizedBox(height: 10),
+          StreakChip('Streak $streak day${streak == 1 ? '' : 's'}'),
+        ],
+      ]),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final s = _session, elapsed = _elapsed;
-    var phaseText = 'Starting...';
+    var focus = true;
     var cycleText = '';
     var clock = '--:--';
+    var progress = 0.0; // part of the current phase already done (ring)
     if (s != null && elapsed != null) {
       final phase = currentPhase(elapsed, s.focusMin, s.breakMin, s.cycles);
-      phaseText = phase == Phase.focus ? 'Focus' : 'Break';
+      focus = phase != Phase.rest;
       cycleText =
           'Cycle ${currentCycle(elapsed, s.focusMin, s.breakMin, s.cycles)} of ${s.cycles}';
-      clock = _mmss(remainingInPhase(elapsed, s.focusMin, s.breakMin, s.cycles));
+      final left = remainingInPhase(elapsed, s.focusMin, s.breakMin, s.cycles);
+      clock = _mmss(left);
+      final phaseMs = (focus ? s.focusMin : s.breakMin) * 60000;
+      progress = (1 - left.inMilliseconds / phaseMs).clamp(0.0, 1.0);
     }
+    final ringColor = focus ? AppColors.primary : AppColors.sage;
 
     return PopScope(
       canPop: false, // leaving must go through "End session"
       child: Scaffold(
-        body: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(16), // scrolls on small phones
-            child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(phaseText, style: const TextStyle(fontSize: 28)),
-              Text(cycleText),
-              Text(clock,
-                  style: const TextStyle(
-                      fontSize: 72, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 16),
-              Text(
-                  s == null
-                      ? 'Partner: ...'
-                      : '${s.names[s.partnerOf(_uid)] ?? 'Anonymous student'}: '
-                          '${_partnerText(s)}',
-                  style: const TextStyle(fontSize: 20)),
-              const SizedBox(height: 16),
-              _quickSection(s),
-              const SizedBox(height: 16),
-              ElevatedButton(
-                  onPressed: _confirmEnd, child: const Text('End session')),
-              TextButton(
-                  onPressed: _report, child: const Text('Report partner')),
-            ],
+        body: SafeArea(
+          child: Column(children: [
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
+                children: [
+                  Row(children: [
+                    StatusChip(focus ? 'FOCUS' : 'BREAK',
+                        color: ringColor,
+                        background:
+                            focus ? AppColors.primarySoft : AppColors.sageSoft),
+                    const Spacer(),
+                    Text(cycleText,
+                        style: AppText.caption.copyWith(color: AppColors.muted)),
+                  ]),
+                  const SizedBox(height: 12),
+                  Center(
+                    child: SizedBox.square(
+                      dimension: 230,
+                      child: Stack(fit: StackFit.expand, children: [
+                        CircularProgressIndicator(
+                          value: progress,
+                          strokeWidth: 12,
+                          strokeCap: StrokeCap.round,
+                          color: ringColor,
+                          backgroundColor:
+                              focus ? AppColors.border : AppColors.sageSoft,
+                        ),
+                        Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(clock, style: AppText.timer),
+                            Text(focus ? 'Focus time' : 'Break time',
+                                style:
+                                    AppText.body.copyWith(color: AppColors.muted)),
+                          ],
+                        ),
+                      ]),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  _partnerCard(s),
+                  const SizedBox(height: 16),
+                  _quickSection(s),
+                ],
+              ),
             ),
-          ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+              child: Row(children: [
+                Expanded(
+                  flex: 3,
+                  child: OutlinedButton(
+                      onPressed: _confirmEnd, child: const Text('End session')),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  flex: 2,
+                  child: FilledButton(
+                      style: dangerSoftStyle,
+                      onPressed: _report,
+                      child: const Text('Report')),
+                ),
+              ]),
+            ),
+          ]),
         ),
       ),
     );

@@ -67,3 +67,18 @@ Open questions:
 4. The app has no chat. An optional set of preset quick messages (for example "Good luck!") could be added. Would you want this?
 
    
+
+## 4. Account tasks (optional account, added in the redesign)
+
+Use a test email address you can open. The Email/Password sign-in method must be enabled in the Firebase console.
+
+| # | Task | What should happen | Pass/Fail | Comments |
+|---|---|---|---|---|
+| 13 | Guest save-progress prompt | As a guest, finish one full session. A "Keep your streak safe" sheet appears; "Not now" closes it. The History tab shows the "History stays on this device" banner | | |
+| 14 | Create an account (upgrade the guest) | Profile → Create account: enter nickname, email, password (8+ characters), tick the box. "You're all set!" appears. History and streak from the guest are still there | | |
+| 15 | Edit nickname | Profile → Display name → change it → Save. The new name shows on Profile. In the next session the partner sees this nickname (never the email) | | |
+| 16 | Sign out and sign in | Settings → Sign out → confirm. The Welcome screen appears. Sign in with the same email and password (on the same or another device): the same history and streak appear | | |
+| 17 | Wrong password | Sign in with a wrong password. A red message appears and the tester stays on the Sign in screen | | |
+| 18 | Reset password | Sign in → Forgot password? → enter the email → Send reset link. "Check your email" appears and the email arrives | | |
+| 19 | Sign in over a guest with history | As a new guest, finish a session, then Profile → I already have an account → sign in. A warning dialog appears before the guest is replaced | | |
+| 20 | Delete my data | Settings → Privacy & data → Delete my data → confirm. An account user must enter the password; a guest does not. The Welcome screen appears and signing in with the old account no longer works | | |

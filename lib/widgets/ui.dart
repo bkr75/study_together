@@ -6,7 +6,8 @@ import '../theme/app_theme.dart';
 // reader can see every building block at once.
 
 /// White card with the default border (Figma: radius/md 16, 1.5 px border).
-BoxDecoration cardDecoration({Color color = AppColors.surface}) => BoxDecoration(
+BoxDecoration cardDecoration({Color color = AppColors.surface}) =>
+    BoxDecoration(
       color: color,
       borderRadius: BorderRadius.circular(16),
       border: Border.all(color: AppColors.border, width: 1.5),
@@ -19,64 +20,69 @@ class IconTile extends StatelessWidget {
   final Color color;
   final double size;
   final double radius;
-  const IconTile(this.icon,
-      {super.key,
-      this.background = AppColors.primarySoft,
-      this.color = AppColors.primaryDark,
-      this.size = 40,
-      this.radius = 10});
+  const IconTile(
+    this.icon, {
+    super.key,
+    this.background = AppColors.primarySoft,
+    this.color = AppColors.primaryDark,
+    this.size = 40,
+    this.radius = 10,
+  });
 
   /// Round version used for empty states and dialogs.
-  const IconTile.circle(this.icon,
-      {super.key,
-      this.background = AppColors.primarySoft,
-      this.color = AppColors.primaryDark,
-      this.size = 64})
-      : radius = 999;
+  const IconTile.circle(
+    this.icon, {
+    super.key,
+    this.background = AppColors.primarySoft,
+    this.color = AppColors.primaryDark,
+    this.size = 64,
+  }) : radius = 999;
 
   @override
   Widget build(BuildContext context) => Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-            color: background, borderRadius: BorderRadius.circular(radius)),
-        child: Icon(icon, color: color, size: size * 0.5),
-      );
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      color: background,
+      borderRadius: BorderRadius.circular(radius),
+    ),
+    child: Icon(icon, color: color, size: size * 0.5),
+  );
 }
 
 /// Top Bar component: square back button + H2 title.
 PreferredSizeWidget topBar(BuildContext context, String title) => AppBar(
-      centerTitle: false,
-      titleSpacing: 12,
-      toolbarHeight: 64,
-      leadingWidth: 60, // 20 px margin + 40 px button, as in Figma
-      // In `leading` (not inside the title) so screen readers see a separate
-      // "Back" button.
-      leading: Padding(
-        padding: const EdgeInsets.only(left: 20),
-        child: Center(
-          child: Semantics(
-            button: true,
-            label: 'Back',
-            child: InkWell(
+  centerTitle: false,
+  titleSpacing: 12,
+  toolbarHeight: 64,
+  leadingWidth: 60, // 20 px margin + 40 px button, as in Figma
+  // In `leading` (not inside the title) so screen readers see a separate
+  // "Back" button.
+  leading: Padding(
+    padding: const EdgeInsets.only(left: 20),
+    child: Center(
+      child: Semantics(
+        button: true,
+        label: 'Back',
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: () => Navigator.maybePop(context),
+          child: Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: AppColors.surface,
               borderRadius: BorderRadius.circular(14),
-              onTap: () => Navigator.maybePop(context),
-              child: Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.border),
-                ),
-                child: const Icon(Icons.arrow_back, size: 20),
-              ),
+              border: Border.all(color: AppColors.border),
             ),
+            child: const Icon(Icons.arrow_back, size: 20),
           ),
         ),
       ),
-      title: Text(title, style: AppText.h2.copyWith(color: AppColors.text)),
-    );
+    ),
+  ),
+  title: Text(title, style: AppText.h2.copyWith(color: AppColors.text)),
+);
 
 /// Settings Row component: icon tile, title, optional value, chevron or a
 /// custom trailing widget (e.g. a Switch).
@@ -86,43 +92,48 @@ class SettingsRow extends StatelessWidget {
   final String? value;
   final Widget? trailing;
   final VoidCallback? onTap;
-  const SettingsRow(
-      {super.key,
-      required this.icon,
-      required this.title,
-      this.value,
-      this.trailing,
-      this.onTap});
+  const SettingsRow({
+    super.key,
+    required this.icon,
+    required this.title,
+    this.value,
+    this.trailing,
+    this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) => Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: onTap,
-          child: Ink(
-            height: 64,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            decoration: cardDecoration(),
-            child: Row(children: [
-              IconTile(icon),
-              const SizedBox(width: 14),
-              Expanded(child: Text(title, style: AppText.body)),
-              if (value != null)
-                Flexible(
-                  child: Text(value!,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppText.bodySmall.copyWith(color: AppColors.muted)),
+    color: Colors.transparent,
+    child: InkWell(
+      borderRadius: BorderRadius.circular(16),
+      onTap: onTap,
+      child: Ink(
+        height: 64,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        decoration: cardDecoration(),
+        child: Row(
+          children: [
+            IconTile(icon),
+            const SizedBox(width: 14),
+            Expanded(child: Text(title, style: AppText.body)),
+            if (value != null)
+              Flexible(
+                child: Text(
+                  value!,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.bodySmall.copyWith(color: AppColors.muted),
                 ),
-              ?trailing,
-              if (trailing == null && onTap != null) ...[
-                const SizedBox(width: 8),
-                const Icon(Icons.chevron_right, color: AppColors.muted),
-              ],
-            ]),
-          ),
+              ),
+            ?trailing,
+            if (trailing == null && onTap != null) ...[
+              const SizedBox(width: 8),
+              const Icon(Icons.chevron_right, color: AppColors.muted),
+            ],
+          ],
         ),
-      );
+      ),
+    ),
+  );
 }
 
 /// Section caption above a group of rows ("ACCOUNT", "SESSIONS"...).
@@ -131,10 +142,12 @@ class SectionLabel extends StatelessWidget {
   const SectionLabel(this.text, {super.key});
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: Text(text.toUpperCase(),
-            style: AppText.caption.copyWith(color: AppColors.muted)),
-      );
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Text(
+      text.toUpperCase(),
+      style: AppText.caption.copyWith(color: AppColors.muted),
+    ),
+  );
 }
 
 /// Stat Tile component: icon, big value, small label.
@@ -144,28 +157,36 @@ class StatTile extends StatelessWidget {
   final Color? iconBackground; // History uses a round tile, Profile a bare icon
   final String value;
   final String label;
-  const StatTile(
-      {super.key,
-      required this.icon,
-      required this.value,
-      required this.label,
-      this.iconColor = AppColors.primaryDark,
-      this.iconBackground});
+  const StatTile({
+    super.key,
+    required this.icon,
+    required this.value,
+    required this.label,
+    this.iconColor = AppColors.primaryDark,
+    this.iconBackground,
+  });
 
   @override
   Widget build(BuildContext context) => Container(
-        height: 96,
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        decoration: cardDecoration(),
-        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          iconBackground == null
-              ? Icon(icon, color: iconColor, size: 24)
-              : IconTile.circle(icon,
-                  size: 28, background: iconBackground!, color: iconColor),
-          FittedBox(child: Text(value, style: AppText.h2)),
-          Text(label, style: AppText.caption.copyWith(color: AppColors.muted)),
-        ]),
-      );
+    height: 96,
+    padding: const EdgeInsets.symmetric(horizontal: 8),
+    decoration: cardDecoration(),
+    child: Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        iconBackground == null
+            ? Icon(icon, color: iconColor, size: 24)
+            : IconTile.circle(
+                icon,
+                size: 28,
+                background: iconBackground!,
+                color: iconColor,
+              ),
+        FittedBox(child: Text(value, style: AppText.h2)),
+        Text(label, style: AppText.caption.copyWith(color: AppColors.muted)),
+      ],
+    ),
+  );
 }
 
 /// Avatar component: guest (person icon on sage) or the nickname's initial.
@@ -177,17 +198,25 @@ class Avatar extends StatelessWidget {
   Widget build(BuildContext context) {
     final n = name?.trim() ?? '';
     if (n.isEmpty) {
-      return const IconTile.circle(Icons.person_outline,
-          size: 96, background: AppColors.sageSoft, color: AppColors.sage);
+      return const IconTile.circle(
+        Icons.person_outline,
+        size: 96,
+        background: AppColors.sageSoft,
+        color: AppColors.sage,
+      );
     }
     return Container(
       width: 96,
       height: 96,
       alignment: Alignment.center,
       decoration: const BoxDecoration(
-          color: AppColors.primarySoft, shape: BoxShape.circle),
-      child: Text(n.characters.first.toUpperCase(),
-          style: AppText.title.copyWith(color: AppColors.primaryDark)),
+        color: AppColors.primarySoft,
+        shape: BoxShape.circle,
+      ),
+      child: Text(
+        n.characters.first.toUpperCase(),
+        style: AppText.title.copyWith(color: AppColors.primaryDark),
+      ),
     );
   }
 }
@@ -197,39 +226,57 @@ class SaveBanner extends StatelessWidget {
   final String title;
   final String body;
   final VoidCallback? onCreate; // null = no button (History variant)
-  const SaveBanner(
-      {super.key, required this.title, required this.body, this.onCreate});
+  const SaveBanner({
+    super.key,
+    required this.title,
+    required this.body,
+    this.onCreate,
+  });
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: AppColors.honeySoft,
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const IconTile(Icons.cloud_outlined,
-                background: AppColors.surface, color: AppColors.primary),
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      color: AppColors.honeySoft,
+      borderRadius: BorderRadius.circular(16),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const IconTile(
+              Icons.cloud_outlined,
+              background: AppColors.surface,
+              color: AppColors.primary,
+            ),
             const SizedBox(width: 12),
             Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(title, style: AppText.h3),
-                Text(body,
-                    style: AppText.bodySmall.copyWith(color: AppColors.muted)),
-              ]),
-            ),
-          ]),
-          if (onCreate != null) ...[
-            const SizedBox(height: 12),
-            FilledButton(
-              onPressed: onCreate,
-              style: FilledButton.styleFrom(minimumSize: const Size(0, 42)),
-              child: const Text('Create account'),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: AppText.h3),
+                  Text(
+                    body,
+                    style: AppText.bodySmall.copyWith(color: AppColors.muted),
+                  ),
+                ],
+              ),
             ),
           ],
-        ]),
-      );
+        ),
+        if (onCreate != null) ...[
+          const SizedBox(height: 12),
+          FilledButton(
+            onPressed: onCreate,
+            style: FilledButton.styleFrom(minimumSize: const Size(0, 42)),
+            child: const Text('Create account'),
+          ),
+        ],
+      ],
+    ),
+  );
 }
 
 /// Labelled text field (Input Field component): label, icon, optional
@@ -243,16 +290,17 @@ class AppTextField extends StatefulWidget {
   final String? Function(String?)? validator;
   final bool password;
   final TextInputType? keyboardType;
-  const AppTextField(
-      {super.key,
-      required this.label,
-      required this.icon,
-      required this.controller,
-      this.hint,
-      this.helper,
-      this.validator,
-      this.password = false,
-      this.keyboardType});
+  const AppTextField({
+    super.key,
+    required this.label,
+    required this.icon,
+    required this.controller,
+    this.hint,
+    this.helper,
+    this.validator,
+    this.password = false,
+    this.keyboardType,
+  });
 
   @override
   State<AppTextField> createState() => _AppTextFieldState();
@@ -263,39 +311,102 @@ class _AppTextFieldState extends State<AppTextField> {
 
   @override
   Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(widget.label,
-              style: AppText.bodySmall.copyWith(fontWeight: FontWeight.w600)),
-          const SizedBox(height: 6),
-          TextFormField(
-            controller: widget.controller,
-            validator: widget.validator,
-            obscureText: _hidden,
-            keyboardType: widget.keyboardType,
-            autocorrect: !widget.password,
-            style: AppText.body,
-            decoration: InputDecoration(
-              hintText: widget.hint,
-              helperText: widget.helper,
-              prefixIcon: Icon(widget.icon),
-              suffixIcon: widget.password
-                  ? IconButton(
-                      tooltip: _hidden ? 'Show password' : 'Hide password',
-                      icon: Icon(_hidden
-                          ? Icons.visibility_outlined
-                          : Icons.visibility_off_outlined),
-                      onPressed: () => setState(() => _hidden = !_hidden),
-                    )
-                  : null,
-            ),
-          ),
-        ],
-      );
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        widget.label,
+        style: AppText.bodySmall.copyWith(fontWeight: FontWeight.w600),
+      ),
+      const SizedBox(height: 6),
+      TextFormField(
+        controller: widget.controller,
+        validator: widget.validator,
+        obscureText: _hidden,
+        keyboardType: widget.keyboardType,
+        autocorrect: !widget.password,
+        style: AppText.body,
+        decoration: InputDecoration(
+          hintText: widget.hint,
+          helperText: widget.helper,
+          prefixIcon: Icon(widget.icon),
+          suffixIcon: widget.password
+              ? IconButton(
+                  tooltip: _hidden ? 'Show password' : 'Hide password',
+                  icon: Icon(
+                    _hidden
+                        ? Icons.visibility_outlined
+                        : Icons.visibility_off_outlined,
+                  ),
+                  onPressed: () => setState(() => _hidden = !_hidden),
+                )
+              : null,
+        ),
+      ),
+    ],
+  );
 }
 
-/// Figma dialog style: round icon, title, body, full-width main button, Cancel.
-/// Returns true when the main button was pressed.
+/// "Danger" button from Figma: soft red background, red text.
+final dangerSoftStyle = FilledButton.styleFrom(
+  backgroundColor: AppColors.dangerSoft,
+  foregroundColor: AppColors.danger,
+);
+
+/// Figma dialog layout: round icon, title, body, then full-width buttons.
+/// [actions] gets the dialog's own context, so buttons can pop a value.
+Future<T?> showFigmaDialog<T>(
+  BuildContext context, {
+  required IconData icon,
+  Color background = AppColors.primarySoft,
+  Color color = AppColors.primaryDark,
+  required String title,
+  required String body,
+  required List<Widget> Function(BuildContext dialogContext) actions,
+  bool dismissible = true,
+}) => showDialog<T>(
+  context: context,
+  barrierDismissible: dismissible,
+  builder: (ctx) => Dialog(
+    // A semantics container that names the dialog, so screen readers announce
+    // the title and message (the texts merge into it), not only the buttons.
+    child: Semantics(
+      container: true,
+      namesRoute: true,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(
+              child: IconTile.circle(
+                icon,
+                size: 56,
+                background: background,
+                color: color,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(title, style: AppText.h2, textAlign: TextAlign.center),
+            const SizedBox(height: 8),
+            Text(
+              body,
+              textAlign: TextAlign.center,
+              style: AppText.bodySmall.copyWith(color: AppColors.muted),
+            ),
+            const SizedBox(height: 20),
+            for (final (i, a) in actions(ctx).indexed) ...[
+              if (i > 0) const SizedBox(height: 8),
+              a,
+            ],
+          ],
+        ),
+      ),
+    ),
+  ),
+);
+
+/// Yes/Cancel version of [showFigmaDialog]. True when confirmed.
 Future<bool> showConfirmDialog(
   BuildContext context, {
   required IconData icon,
@@ -303,44 +414,99 @@ Future<bool> showConfirmDialog(
   required String body,
   required String confirmLabel,
   bool danger = false,
-}) async {
-  final ok = await showDialog<bool>(
-    context: context,
-    builder: (ctx) => Dialog(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 24, 24, 12),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          IconTile.circle(icon,
-              size: 56,
-              background: danger ? AppColors.dangerSoft : AppColors.primarySoft,
-              color: danger ? AppColors.danger : AppColors.primaryDark),
-          const SizedBox(height: 16),
-          Text(title, style: AppText.h2, textAlign: TextAlign.center),
-          const SizedBox(height: 8),
-          Text(body,
-              textAlign: TextAlign.center,
-              style: AppText.bodySmall.copyWith(color: AppColors.muted)),
-          const SizedBox(height: 20),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton(
-              style: danger
-                  ? FilledButton.styleFrom(
-                      backgroundColor: AppColors.dangerSoft,
-                      foregroundColor: AppColors.danger)
-                  : null,
-              onPressed: () => Navigator.pop(ctx, true),
-              child: Text(confirmLabel),
-            ),
-          ),
-          TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancel')),
-        ]),
-      ),
+}) async =>
+    await showFigmaDialog<bool>(
+      context,
+      icon: icon,
+      background: danger ? AppColors.dangerSoft : AppColors.primarySoft,
+      color: danger ? AppColors.danger : AppColors.primaryDark,
+      title: title,
+      body: body,
+      actions: (ctx) => [
+        FilledButton(
+          style: danger ? dangerSoftStyle : null,
+          onPressed: () => Navigator.pop(ctx, true),
+          child: Text(confirmLabel),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, false),
+          child: const Text('Cancel'),
+        ),
+      ],
+    ) ==
+    true;
+
+/// Status Chip component: coloured dot + label (Studying / On Break / ...).
+class StatusChip extends StatelessWidget {
+  final String label;
+  final Color color; // dot colour
+  final Color background;
+  const StatusChip(
+    this.label, {
+    super.key,
+    required this.color,
+    required this.background,
+  });
+
+  const StatusChip.studying({super.key})
+    : label = 'Studying',
+      color = AppColors.sage,
+      background = AppColors.sageSoft;
+  const StatusChip.onBreak({super.key})
+    : label = 'On Break',
+      color = AppColors.honey,
+      background = AppColors.honeySoft;
+  const StatusChip.ended({super.key})
+    : label = 'Left',
+      color = AppColors.muted,
+      background = AppColors.warm;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+    decoration: BoxDecoration(
+      color: background,
+      borderRadius: BorderRadius.circular(999),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 8,
+          height: 8,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: 6),
+        Text(label, style: AppText.caption.copyWith(color: AppColors.text)),
+      ],
     ),
   );
-  return ok == true;
+}
+
+/// Streak Badge component: flame + text on honey.
+class StreakChip extends StatelessWidget {
+  final String text;
+  const StreakChip(this.text, {super.key});
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+    decoration: BoxDecoration(
+      color: AppColors.honeySoft,
+      borderRadius: BorderRadius.circular(999),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Icon(
+          Icons.local_fire_department_outlined,
+          size: 16,
+          color: AppColors.honey,
+        ),
+        const SizedBox(width: 6),
+        Text(text, style: AppText.caption.copyWith(color: AppColors.text)),
+      ],
+    ),
+  );
 }
 
 /// A full-height column that still scrolls on small phones or when the
@@ -348,26 +514,29 @@ Future<bool> showConfirmDialog(
 class FillScroll extends StatelessWidget {
   final EdgeInsets padding;
   final List<Widget> children;
-  const FillScroll(
-      {super.key,
-      this.padding = const EdgeInsets.fromLTRB(24, 8, 24, 20),
-      required this.children});
+  const FillScroll({
+    super.key,
+    this.padding = const EdgeInsets.fromLTRB(24, 8, 24, 20),
+    required this.children,
+  });
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-        builder: (context, box) => SingleChildScrollView(
-          padding: padding,
-          child: ConstrainedBox(
-            constraints:
-                BoxConstraints(minHeight: box.maxHeight - padding.vertical),
-            child: IntrinsicHeight(
-              child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: children),
-            ),
+    builder: (context, box) => SingleChildScrollView(
+      padding: padding,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          minHeight: box.maxHeight - padding.vertical,
+        ),
+        child: IntrinsicHeight(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: children,
           ),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 /// "Already have an account? Sign in" style line with a bold tappable link.
@@ -378,25 +547,31 @@ class LinkLine extends StatelessWidget {
   const LinkLine(this.text, this.link, {super.key, required this.onTap});
   @override
   Widget build(BuildContext context) => TextButton(
-        onPressed: onTap,
-        child: Text.rich(TextSpan(
-          style: AppText.bodySmall.copyWith(color: AppColors.muted),
-          children: [
-            TextSpan(text: '$text '),
-            TextSpan(
-                text: link,
-                style: const TextStyle(
-                    fontWeight: FontWeight.w700, color: AppColors.primaryDark)),
-          ],
-        )),
-      );
+    onPressed: onTap,
+    child: Text.rich(
+      TextSpan(
+        style: AppText.bodySmall.copyWith(color: AppColors.muted),
+        children: [
+          TextSpan(text: '$text '),
+          TextSpan(
+            text: link,
+            style: const TextStyle(
+              fontWeight: FontWeight.w700,
+              color: AppColors.primaryDark,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 /// Shows a snackbar with a friendly message for any auth/database error.
 void showError(BuildContext context, Object e, String Function(String) map) {
   final code = (e is FirebaseException) ? e.code : '';
-  ScaffoldMessenger.of(context)
-      .showSnackBar(SnackBar(content: Text(map(code))));
+  ScaffoldMessenger.of(
+    context,
+  ).showSnackBar(SnackBar(content: Text(map(code))));
 }
 
 /// Red error banner (Sign in – wrong password).
@@ -405,15 +580,23 @@ class ErrorBanner extends StatelessWidget {
   const ErrorBanner(this.text, {super.key});
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-            color: AppColors.dangerSoft, borderRadius: BorderRadius.circular(16)),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Icon(Icons.close, color: AppColors.danger, size: 20),
-          const SizedBox(width: 8),
-          Expanded(
-              child: Text(text,
-                  style: AppText.bodySmall.copyWith(color: AppColors.danger))),
-        ]),
-      );
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(
+      color: AppColors.dangerSoft,
+      borderRadius: BorderRadius.circular(16),
+    ),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Icon(Icons.close, color: AppColors.danger, size: 20),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            text,
+            style: AppText.bodySmall.copyWith(color: AppColors.danger),
+          ),
+        ),
+      ],
+    ),
+  );
 }

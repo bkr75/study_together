@@ -2,9 +2,13 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../models/history_entry.dart';
 import '../models/preset.dart';
+import '../services/history_logic.dart';
 import '../services/history_service.dart';
 import '../services/streak_logic.dart';
+import '../theme/app_theme.dart';
 import '../widgets/custom_preset_dialog.dart';
+import '../widgets/ui.dart';
+import 'history_screen.dart';
 import 'main_tabs.dart';
 import 'waiting_screen.dart';
 
@@ -12,6 +16,7 @@ import 'waiting_screen.dart';
 void goHome(BuildContext context) => Navigator.pushAndRemoveUntil(
     context, MaterialPageRoute(builder: (_) => const MainTabs()), (_) => false);
 
+/// Figma frames 08 "Home" and 26 "Home – first launch".
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -21,100 +26,168 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   Preset _selected = presets.first;
-  Preset? _custom; // last custom choice, shown as an extra row
+  Preset? _custom; // last custom choice, shown as an extra card
   late final Stream<List<HistoryEntry>> _history =
       watchHistory(FirebaseAuth.instance.currentUser!.uid);
 
-  String _two(int n) => n.toString().padLeft(2, '0');
+  String get _greeting {
+    final h = DateTime.now().hour;
+    return h < 12 ? 'Good morning' : (h < 18 ? 'Good afternoon' : 'Good evening');
+  }
 
-  Widget _historySection(List<HistoryEntry> history) {
-    final streak = streakFromHistory(history, DateTime.now());
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.all(16),
-          child: Text('Streak: $streak day${streak == 1 ? '' : 's'}',
-              style: const TextStyle(fontSize: 22)),
-        ),
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16),
-          child: Text('Recent sessions'),
-        ),
-        if (history.isEmpty)
-          const Padding(
-              padding: EdgeInsets.all(16), child: Text('No sessions yet')),
-        for (final h in history.take(5))
-          ListTile(
-            dense: true,
-            title: Text('${h.startedAt.year}-${_two(h.startedAt.month)}-'
-                '${_two(h.startedAt.day)} ${_two(h.startedAt.hour)}:'
-                '${_two(h.startedAt.minute)}  ·  ${h.presetId}'),
-            trailing: Text(h.completed ? 'Completed' : 'Ended early'),
+  /// Preset Card component (selected = soft terracotta with a filled dot).
+  Widget _presetCard(Preset p) {
+    final on = p == _selected;
+    final custom = p.id.startsWith('c');
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Semantics(
+        selected: on,
+        button: true,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: () => setState(() => _selected = p),
+          child: Ink(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            decoration: BoxDecoration(
+              color: on ? AppColors.primarySoft : AppColors.surface,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                  color: on ? AppColors.primary : AppColors.border,
+                  width: on ? 2 : 1.5),
+            ),
+            child: Row(children: [
+              IconTile(Icons.schedule,
+                  size: 44,
+                  radius: 12,
+                  background: on ? AppColors.primary : AppColors.primarySoft,
+                  color: on ? AppColors.onBrand : AppColors.primaryDark),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('${custom ? 'Custom ' : ''}${p.focusMin} / ${p.breakMin}',
+                      style: AppText.bodyLarge),
+                  Text(
+                      '${p.focusMin} min focus · ${p.breakMin} min break · '
+                      '${p.cycles} cycle${p.cycles == 1 ? '' : 's'}',
+                      style: AppText.bodySmall.copyWith(color: AppColors.muted)),
+                ]),
+              ),
+              Container(
+                width: 22,
+                height: 22,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: on ? AppColors.primary : AppColors.surface,
+                  border: Border.all(
+                      color: on ? AppColors.primary : AppColors.border, width: 1.5),
+                ),
+              ),
+            ]),
           ),
-        const Divider(),
-      ],
+        ),
+      ),
     );
+  }
+
+  Widget _recent(List<HistoryEntry> history) {
+    final now = DateTime.now();
+    if (history.isEmpty) {
+      return Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+            color: AppColors.warm, borderRadius: BorderRadius.circular(16)),
+        child: Row(children: [
+          const Icon(Icons.schedule, color: AppColors.muted),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text('No sessions yet. Your first one starts below.',
+                style: AppText.bodySmall.copyWith(color: AppColors.muted)),
+          ),
+        ]),
+      );
+    }
+    return Column(children: [
+      for (final h in history.take(3))
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: HistoryRow(h, day: dayLabel(h.startedAt, now)),
+        ),
+    ]);
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Choose a session')),
-      body: Column(
-        children: [
-          Expanded(
-            child: RadioGroup<Preset>(
-              groupValue: _selected,
-              onChanged: (p) => setState(() => _selected = p!),
-              child: ListView(
-                children: [
-                  StreamBuilder<List<HistoryEntry>>(
-                    stream: _history,
-                    builder: (context, snap) =>
-                        _historySection(snap.data ?? const []),
-                  ),
-                  for (final p in presets)
-                    RadioListTile<Preset>(
-                      value: p,
-                      title: Text(p.id),
-                      subtitle: Text(p.label),
+      body: SafeArea(
+        child: StreamBuilder<List<HistoryEntry>>(
+          stream: _history,
+          builder: (context, snap) {
+            final history = snap.data ?? const <HistoryEntry>[];
+            final streak = streakFromHistory(history, DateTime.now());
+            return Column(children: [
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
+                  children: [
+                    Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Expanded(
+                        child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(_greeting, style: AppText.h1),
+                              Text('Ready for a focus session?',
+                                  style: AppText.body
+                                      .copyWith(color: AppColors.muted)),
+                            ]),
+                      ),
+                      StreakChip(streak == 0
+                          ? 'No streak yet'
+                          : '$streak day streak'),
+                    ]),
+                    const SizedBox(height: 16),
+                    const Text('Choose a session', style: AppText.h3),
+                    const SizedBox(height: 10),
+                    for (final p in presets) _presetCard(p),
+                    if (_custom != null) _presetCard(_custom!),
+                    OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(0, 44)),
+                      onPressed: () async {
+                        final p = await showCustomPresetDialog(context);
+                        if (p == null) return;
+                        setState(() {
+                          // Equal to a built-in preset? Then it is that preset.
+                          if (!presets.contains(p)) _custom = p;
+                          _selected = p;
+                        });
+                      },
+                      child: const Text('Custom...'),
                     ),
-                  if (_custom != null)
-                    RadioListTile<Preset>(
-                      value: _custom!,
-                      title: Text(_custom!.id),
-                      subtitle: Text(_custom!.label),
+                    const SizedBox(height: 16),
+                    const Text('Recent sessions', style: AppText.h3),
+                    const SizedBox(height: 10),
+                    _recent(history),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) => WaitingScreen(preset: _selected)),
                     ),
-                  ListTile(
-                    leading: const Icon(Icons.tune),
-                    title: const Text('Custom...'),
-                    onTap: () async {
-                      final p = await showCustomPresetDialog(context);
-                      if (p == null) return;
-                      setState(() {
-                        // Equal to a built-in preset? Then it is that preset.
-                        if (!presets.contains(p)) _custom = p;
-                        _selected = p;
-                      });
-                    },
+                    child: const Text('Find a partner'),
                   ),
-                ],
+                ),
               ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: ElevatedButton(
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                    builder: (_) => WaitingScreen(preset: _selected)),
-              ),
-              child: const Text('Find a partner'),
-            ),
-          ),
-        ],
+            ]);
+          },
+        ),
       ),
     );
   }
