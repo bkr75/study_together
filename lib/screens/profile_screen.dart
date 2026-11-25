@@ -136,31 +136,35 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void _open(Widget screen) =>
       Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
 
-  Widget _stats(List<HistoryEntry> history) => Row(children: [
-        Expanded(
-          child: StatTile(
-              icon: PhosphorIconsDuotone.check,
-              iconColor: AppColors.ink,
-              value: '${history.length}',
-              label: 'Sessions'),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: StatTile(
-              icon: PhosphorIconsDuotone.lamp,
-              iconColor: AppColors.ink,
-              value: '${streakFromHistory(history, DateTime.now())}',
-              label: 'Day streak'),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: StatTile(
-              icon: PhosphorIconsDuotone.timer,
-              iconColor: AppColors.ink,
-              value: formatMinutes(focusedMinutes(history)),
-              label: 'Focused'),
-        ),
-      ]);
+  /// DESIGN.md 11.10: total focus, together, best streak. Every session is
+  /// with a partner, so "together" is shown as the number of sessions (a
+  /// separate "together minutes" would only repeat total focus).
+  Widget _stats(List<HistoryEntry> history) {
+    final best = longestStreak(
+        history.where((h) => h.completed).map((h) => h.startedAt).toList());
+    return Row(children: [
+      Expanded(
+        child: StatTile(
+            icon: PhosphorIconsDuotone.timer,
+            value: formatMinutes(focusedMinutes(history)),
+            label: 'Total focus'),
+      ),
+      const SizedBox(width: 10),
+      Expanded(
+        child: StatTile(
+            icon: PhosphorIconsDuotone.users,
+            value: '${history.length}',
+            label: 'Together'),
+      ),
+      const SizedBox(width: 10),
+      Expanded(
+        child: StatTile(
+            icon: PhosphorIconsDuotone.lamp,
+            value: '$best day${best == 1 ? '' : 's'}',
+            label: 'Best streak'),
+      ),
+    ]);
+  }
 
   static const _badgeIcons = {
     'first': PhosphorIconsDuotone.flag,
@@ -265,37 +269,34 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     _badges(snap.data ?? const []),
                   ]),
                 ),
-                const SizedBox(height: 14),
-                if (!guest) ...[
-                  SettingsRow(
-                    icon: PhosphorIconsDuotone.pencilSimple,
-                    title: 'Display name',
-                    value: name.isEmpty ? 'Add' : name,
-                    onTap: () => showEditNameSheet(context),
-                  ),
-                  const SizedBox(height: 14),
-                  if (!verified) ...[
+                const SizedBox(height: 24),
+                GroupedList(children: [
+                  if (!guest) ...[
                     SettingsRow(
-                      icon: PhosphorIconsDuotone.envelopeOpen,
-                      title: 'Resend verification email',
-                      onTap: () => _resendVerification(user?.email ?? ''),
+                      icon: PhosphorIconsDuotone.pencilSimple,
+                      title: 'Display name',
+                      value: name.isEmpty ? 'Add' : name,
+                      onTap: () => showEditNameSheet(context),
                     ),
-                    const SizedBox(height: 14),
+                    if (!verified)
+                      SettingsRow(
+                        icon: PhosphorIconsDuotone.envelopeOpen,
+                        title: 'Resend verification email',
+                        onTap: () => _resendVerification(user?.email ?? ''),
+                      ),
                   ],
-                ],
-                SettingsRow(
-                  icon: PhosphorIconsDuotone.gearSix,
-                  title: 'Settings',
-                  onTap: () => _open(const SettingsScreen()),
-                ),
-                if (guest) ...[
-                  const SizedBox(height: 14),
+                  if (guest)
+                    SettingsRow(
+                      icon: PhosphorIconsDuotone.signIn,
+                      title: 'I already have an account',
+                      onTap: () => _open(const SignInScreen()),
+                    ),
                   SettingsRow(
-                    icon: PhosphorIconsDuotone.signIn,
-                    title: 'I already have an account',
-                    onTap: () => _open(const SignInScreen()),
+                    icon: PhosphorIconsDuotone.gearSix,
+                    title: 'Settings',
+                    onTap: () => _open(const SettingsScreen()),
                   ),
-                ],
+                ]),
               ],
             ),
           ),

@@ -32,6 +32,11 @@ void main() {
       'C10 alertText on paper': (AppColors.alertText, AppColors.paper),
       'C11 white on alertText (danger button)':
           (AppColors.surface, AppColors.alertText),
+      'C13 ink on surfaceMuted (grouped lists)':
+          (AppColors.ink, AppColors.surfaceMuted),
+      'C14 mutedOnLight on surfaceMuted': (AppColors.mutedOnLight, AppColors.surfaceMuted),
+      'C15 successText on surfaceMuted': (AppColors.successText, AppColors.surfaceMuted),
+      'C16 lamp thumb on ink track (toggle on)': (AppColors.lamp, AppColors.ink),
     };
     text.forEach((name, pair) {
       test('$name >= 4.5', () {

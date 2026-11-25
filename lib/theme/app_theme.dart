@@ -7,6 +7,7 @@ class AppColors {
   static const inkRaised = Color(0xFF2A3156); // cards on ink
   static const paper = Color(0xFFEEF0F6); // tab screens background
   static const surface = Color(0xFFFFFFFF); // cards on paper
+  static const surfaceMuted = Color(0xFFF3F4F8); // grouped lists (DESIGN.md 11.5)
   static const lamp = Color(0xFFFFB23F); // YOUR lamp, streak, highlights
   static const seaglass = Color(0xFF8FD6C8); // PARTNER's lamp
   static const star = Color(0xFFF2EFE8); // text on ink
@@ -178,9 +179,13 @@ ThemeData _theme({required bool dark}) {
       errorBorder: field(error),
       focusedErrorBorder: field(error, 2),
     ),
+    // Lamp/ink toggles (DESIGN.md 11.5): on paper an ink track with a lit
+    // lamp-amber thumb (8.5:1); on ink a lamp track with an ink thumb.
     switchTheme: SwitchThemeData(
-      thumbColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected) ? onFill : muted),
+      thumbColor: WidgetStateProperty.resolveWith((s) =>
+          s.contains(WidgetState.selected)
+              ? (dark ? AppColors.ink : AppColors.lamp)
+              : muted),
       trackColor: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.selected) ? fill : card),
       trackOutlineColor: WidgetStateProperty.resolveWith(

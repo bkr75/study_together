@@ -101,8 +101,42 @@ PreferredSizeWidget topBar(BuildContext context, String title) => AppBar(
   title: Text(title, style: AppText.h2),
 );
 
-/// Settings row: icon tile, title, optional value, chevron or a custom
-/// trailing widget (e.g. a Switch).
+/// Grouped list (DESIGN.md 11.5): optional group title, then rows on
+/// `surfaceMuted` with radius 20 and hairline dividers. Calmer than a stack
+/// of separate cards.
+class GroupedList extends StatelessWidget {
+  final String? title;
+  final List<Widget> children;
+  const GroupedList({super.key, this.title, required this.children});
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      if (title != null) SectionLabel(title!),
+      Material(
+        color: AppColors.surfaceMuted,
+        clipBehavior: Clip.antiAlias, // keeps tap ripples inside the corners
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: const BorderSide(color: AppColors.line, width: 0.5),
+        ),
+        child: Column(
+          children: [
+            for (final (i, row) in children.indexed) ...[
+              if (i > 0)
+                const Divider(height: 1, thickness: 0.5, indent: 54),
+              row,
+            ],
+          ],
+        ),
+      ),
+    ],
+  );
+}
+
+/// One row of a [GroupedList]: icon, title, optional value, chevron or a
+/// custom trailing widget (e.g. a Switch). At least 56 dp tall.
 class SettingsRow extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -119,19 +153,16 @@ class SettingsRow extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: Colors.transparent,
-    child: InkWell(
-      borderRadius: BorderRadius.circular(16),
-      onTap: onTap,
-      child: Ink(
-        height: 64,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        decoration: cardDecoration(context),
+  Widget build(BuildContext context) => InkWell(
+    onTap: onTap,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 56),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
         child: Row(
           children: [
-            IconTile(icon),
-            const SizedBox(width: 14),
+            PhosphorIcon(icon, size: 22),
+            const SizedBox(width: 16),
             Expanded(child: Text(title, style: AppText.body)),
             if (value != null)
               Flexible(

@@ -18,21 +18,23 @@ class PrivacyScreen extends StatefulWidget {
 class _PrivacyScreenState extends State<PrivacyScreen> {
   bool _busy = false;
 
-  Widget _card(List<String> lines) => Container(
-        padding: const EdgeInsets.all(14),
-        decoration: cardDecoration(context),
-        child: Column(children: [
-          for (final l in lines)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const PhosphorIcon(PhosphorIconsDuotone.check, size: 18, color: AppColors.successText),
-                const SizedBox(width: 10),
+  /// A grouped list of plain statements (one hairline-separated row each).
+  Widget _group(String title, List<String> lines,
+          {IconData icon = PhosphorIconsDuotone.check}) =>
+      GroupedList(title: title, children: [
+        for (final l in lines)
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 56),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: Row(children: [
+                PhosphorIcon(icon, size: 20, color: AppColors.successText),
+                const SizedBox(width: 18),
                 Expanded(child: Text(l, style: AppText.bodySmall)),
               ]),
             ),
-        ]),
-      );
+          ),
+      ]);
 
   /// Account users type their password again (Firebase needs a recent
   /// sign-in to delete an account). Returns null if cancelled.
@@ -97,31 +99,17 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
     return Scaffold(
       appBar: topBar(context, 'Privacy & data'),
       body: FillScroll(children: [
-        Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-              color: AppColors.seaglassSoft, borderRadius: BorderRadius.circular(16)),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const PhosphorIcon(PhosphorIconsDuotone.shieldCheck, color: AppColors.successText),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                  'Your partner never sees your email or full name. '
-                  'Only a nickname.',
-                  style: AppText.bodySmall),
-            ),
-          ]),
-        ),
-        const SizedBox(height: 16),
-        const SectionLabel('What we keep'),
-        _card(const [
+        _group('In short', const [
+          'Your partner never sees your email or full name. Only a nickname.',
+        ], icon: PhosphorIconsDuotone.shieldCheck),
+        const SizedBox(height: 24),
+        _group('What we keep', const [
           'Account: email and nickname (only if you create one).',
           'Study history: sessions, streak and focused time.',
           'Reports you send about a partner.',
         ]),
-        const SizedBox(height: 16),
-        const SectionLabel('What your partner sees'),
-        _card(const [
+        const SizedBox(height: 24),
+        _group('What your partner sees', const [
           'Your nickname, or "Anonymous student" if you are a guest.',
           'Your timer state and streak during the session.',
         ]),

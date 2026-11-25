@@ -5,7 +5,6 @@ import '../services/auth_service.dart';
 import '../services/motion_settings.dart';
 import '../services/settings_service.dart';
 import '../services/validators.dart';
-import '../theme/app_theme.dart';
 import '../widgets/ui.dart';
 import 'create_account_screen.dart';
 import 'privacy_screen.dart';
@@ -72,79 +71,84 @@ class _SettingsScreenState extends State<SettingsScreen> {
         final user = snap.data;
         final guest = user?.isAnonymous ?? true;
         final name = user?.displayName?.trim() ?? '';
-        const gap = SizedBox(height: 8);
+        const gap = SizedBox(height: 24);
+        // Grouped lists with the DESIGN.md 11.5 titles.
         return Scaffold(
           appBar: topBar(context, 'Settings'),
-          body: FillScroll(children: [
-            const SectionLabel('Account'),
-            if (guest) ...[
-              SettingsRow(
-                  icon: PhosphorIconsDuotone.user,
-                  title: 'Create account',
-                  onTap: () => _open(const CreateAccountScreen())),
+          body: ListView(
+            padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+            children: [
+              GroupedList(title: 'Session', children: [
+                SettingsRow(
+                  icon: PhosphorIconsDuotone.chatCircle,
+                  title: 'Allow quick messages',
+                  trailing: Switch(
+                    value: _quick ?? false,
+                    onChanged: _quick == null ? null : _setQuick,
+                  ),
+                ),
+              ]),
               gap,
-              SettingsRow(
-                  icon: PhosphorIconsDuotone.signIn,
-                  title: 'Sign in',
-                  onTap: () => _open(const SignInScreen())),
-            ] else ...[
-              SettingsRow(
-                  icon: PhosphorIconsDuotone.pencilSimple,
-                  title: 'Display name',
-                  value: name.isEmpty ? 'Add' : name,
-                  onTap: () => showEditNameSheet(context)),
+              GroupedList(title: 'General', children: [
+                // Local only. The phone's own "remove animations" setting is
+                // honoured as well, even when this is off.
+                ValueListenableBuilder<bool>(
+                  valueListenable: reduceMotion,
+                  builder: (context, on, _) => SettingsRow(
+                    icon: PhosphorIconsDuotone.sparkle,
+                    title: 'Reduce motion',
+                    trailing: Switch(value: on, onChanged: setReduceMotion),
+                  ),
+                ),
+              ]),
               gap,
-              // Read-only: changing the email needs email verification (out of scope).
-              SettingsRow(
-                  icon: PhosphorIconsDuotone.envelopeSimple,
-                  title: 'Email',
-                  value: user?.email ?? ''),
+              GroupedList(title: 'Account and privacy', children: [
+                if (guest) ...[
+                  SettingsRow(
+                      icon: PhosphorIconsDuotone.user,
+                      title: 'Create account',
+                      onTap: () => _open(const CreateAccountScreen())),
+                  SettingsRow(
+                      icon: PhosphorIconsDuotone.signIn,
+                      title: 'Sign in',
+                      onTap: () => _open(const SignInScreen())),
+                ] else ...[
+                  SettingsRow(
+                      icon: PhosphorIconsDuotone.pencilSimple,
+                      title: 'Display name',
+                      value: name.isEmpty ? 'Add' : name,
+                      onTap: () => showEditNameSheet(context)),
+                  // Read-only: changing the email needs email verification (out of scope).
+                  SettingsRow(
+                      icon: PhosphorIconsDuotone.envelopeSimple,
+                      title: 'Email',
+                      value: user?.email ?? ''),
+                ],
+                SettingsRow(
+                    icon: PhosphorIconsDuotone.shieldCheck,
+                    title: 'Privacy & data',
+                    onTap: () => _open(const PrivacyScreen())),
+                if (!guest)
+                  SettingsRow(
+                      icon: PhosphorIconsDuotone.signOut,
+                      title: 'Sign out',
+                      onTap: _signOut),
+              ]),
+              gap,
+              const GroupedList(title: 'About', children: [
+                SettingsRow(
+                    icon: PhosphorIconsDuotone.info,
+                    title: 'Study Together',
+                    value: 'v1.0'),
+                SettingsRow(
+                    icon: PhosphorIconsDuotone.lamp,
+                    title: 'Final Year Project prototype'),
+                SettingsRow(
+                    icon: PhosphorIconsDuotone.handHeart,
+                    title: 'Supports UN SDG 4: Quality Education'),
+              ]),
             ],
-            const SizedBox(height: 16),
-            const SectionLabel('Sessions'),
-            SettingsRow(
-              icon: PhosphorIconsDuotone.chatCircle,
-              title: 'Allow quick messages',
-              trailing: Switch(
-                value: _quick ?? false,
-                onChanged: _quick == null ? null : _setQuick,
-              ),
-            ),
-            const SizedBox(height: 16),
-            const SectionLabel('General'),
-            // Local only. The phone's own "remove animations" setting is
-            // honoured as well, even when this is off.
-            ValueListenableBuilder<bool>(
-              valueListenable: reduceMotion,
-              builder: (context, on, _) => SettingsRow(
-                icon: PhosphorIconsDuotone.sparkle,
-                title: 'Reduce motion',
-                trailing: Switch(value: on, onChanged: setReduceMotion),
-              ),
-            ),
-            gap,
-            SettingsRow(
-                icon: PhosphorIconsDuotone.shieldCheck,
-                title: 'Privacy & data',
-                onTap: () => _open(const PrivacyScreen())),
-            if (!guest) ...[
-              gap,
-              SettingsRow(
-                  icon: PhosphorIconsDuotone.signOut, title: 'Sign out', onTap: _signOut),
-            ],
-            const Spacer(),
-            const SizedBox(height: 24),
-            for (final line in const [
-              'Study Together · v1.0 · Final Year Project prototype',
-              'Supports UN SDG 4: Quality Education.',
-            ])
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text(line,
-                    textAlign: TextAlign.center,
-                    style: AppText.caption.copyWith(color: AppColors.mutedOnLight)),
-              ),
-          ]),
+          ),
         );
       },
     );
