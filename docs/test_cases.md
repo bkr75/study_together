@@ -62,6 +62,11 @@ Source: `flutter test` run, 15/15 passed in total (5 pairing + 10 timer).
 | H5 | `focusedMinutes` | Only completed sessions count | [] ; 25x4 done, 50x2 done, 25x4 ended early | 0 ; 200 | 0 ; 200 | Pass |
 | H6 | `formatMinutes` | Format used on History/Profile tiles | 0, 59, 60, 400 | "0m", "59m", "1h 0m", "6h 40m" | as expected | Pass |
 | H7 | `dayLabel` | History group heading | now = 1 Dec 09:00; 1 Dec 23:59, 30 Nov 00:01, 29 Nov | "Today", "Yesterday", "29 Nov" | as expected | Pass |
+| H8 | `focusMinutesByDay` | No history | [], now = Wed 2 Dec 20:00 | [0,0,0,0,0,0,0] | [0,0,0,0,0,0,0] | Pass |
+| H9 | `focusMinutesByDay` | Today is the last bar, 6 days ago the first; same day adds up | 25x4 at 2 Dec 08:00 and 23:59, 25x4 at 26 Nov 00:01 | [100,0,0,0,0,0,200] | [100,0,0,0,0,0,200] | Pass |
+| H10 | `focusMinutesByDay` | Ended-early and 7-days-old sessions ignored | 1 Dec ended early; 25 Nov 23:59 completed | all zeros | all zeros | Pass |
+| H11 | `focusMinutesByDay` | Month boundary | 25x4 on 30 Nov and 1 Dec | [0,0,0,0,100,100,0] | [0,0,0,0,100,100,0] | Pass |
+| H12 | `WeekChart` (widget, `test/week_chart_test.dart`) | Fits a 320 px phone; weekday letters end on today | minutes [0,25,100,0,200,50,400], today Wed 2 Dec | no overflow; T F S S M T W | no overflow; T F S S M T W | Pass |
 
 ## Custom presets (`test/preset_test.dart`)
 
@@ -120,4 +125,4 @@ The banner itself, the toggle and the database rules are tested manually (see `d
 
 The Firebase calls themselves (link, sign in, reset, delete) and the `names/{uid}` rule are tested manually (see `docs/uat_checklist.md` and the Rules Playground list in `docs/report_notes.md`).
 
-Source: `flutter test` run, 74/74 passed in total (5 pairing + 10 timer + 9 streak + 5 report + 7 history + 9 custom preset + 15 quick messages + 14 account validators).
+Source: `flutter test` run, 79/79 passed in total (5 pairing + 10 timer + 9 streak + 5 report + 12 history + 9 custom preset + 15 quick messages + 14 account validators).

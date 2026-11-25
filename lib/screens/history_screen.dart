@@ -108,6 +108,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 label: 'Focused'),
           ),
         ]),
+        const SizedBox(height: 14),
+        WeekChart(focusMinutesByDay(history, now), today: now),
         ...rows,
       ],
     );
@@ -127,6 +129,66 @@ class _HistoryScreenState extends State<HistoryScreen> {
           },
         ),
       ),
+    );
+  }
+}
+
+/// "Last 7 days" bar chart drawn with plain Containers (no chart package).
+/// Each bar's height is its minutes relative to the busiest day.
+class WeekChart extends StatelessWidget {
+  final List<int> minutes; // 7 values, oldest first (focusMinutesByDay)
+  final DateTime today;
+  const WeekChart(this.minutes, {super.key, required this.today});
+
+  static const _maxBar = 80.0;
+  static const _letters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+
+  @override
+  Widget build(BuildContext context) {
+    final top = minutes.reduce((a, b) => a > b ? a : b);
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: cardDecoration(),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('Last 7 days', style: AppText.h3),
+        Text('${formatMinutes(minutes.fold(0, (a, b) => a + b))} focused',
+            style: AppText.bodySmall.copyWith(color: AppColors.muted)),
+        const SizedBox(height: 12),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            for (var i = 0; i < 7; i++)
+              Expanded(
+                child: Semantics(
+                  label: '${minutes[i]} minutes',
+                  child: Column(children: [
+                    Text(minutes[i] == 0 ? '' : '${minutes[i]}',
+                        style: AppText.caption.copyWith(color: AppColors.muted)),
+                    const SizedBox(height: 4),
+                    Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 6),
+                      // A 4px stub keeps empty days visible as a baseline.
+                      height: top == 0 ? 4 : 4 + (_maxBar - 4) * minutes[i] / top,
+                      decoration: BoxDecoration(
+                        color: i == 6 ? AppColors.primary : AppColors.primarySoft,
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    // weekday of the bar's date: today minus (6 - i) days
+                    Text(
+                        _letters[DateTime(today.year, today.month,
+                                    today.day - (6 - i))
+                                .weekday -
+                            1],
+                        style: AppText.caption.copyWith(
+                            color: i == 6 ? AppColors.text : AppColors.muted)),
+                  ]),
+                ),
+              ),
+          ],
+        ),
+      ]),
     );
   }
 }

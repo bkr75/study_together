@@ -13,6 +13,21 @@ int focusedMinutes(List<HistoryEntry> history) => history
     .where((h) => h.completed)
     .fold(0, (sum, h) => sum + h.focusMin * h.cycles);
 
+/// Focus minutes per day for the last 7 calendar days (local time):
+/// index 0 = six days ago, index 6 = today. Same rule as [focusedMinutes]:
+/// completed sessions only, counted on the day they started.
+List<int> focusMinutesByDay(List<HistoryEntry> history, DateTime now) {
+  final today = DateTime(now.year, now.month, now.day);
+  final minutes = List.filled(7, 0);
+  for (final h in history.where((h) => h.completed)) {
+    final day = DateTime(h.startedAt.year, h.startedAt.month, h.startedAt.day);
+    // Calendar-day difference; rounding absorbs the 1-hour DST shift.
+    final ago = (today.difference(day).inHours / 24).round();
+    if (ago >= 0 && ago < 7) minutes[6 - ago] += h.focusMin * h.cycles;
+  }
+  return minutes;
+}
+
 /// 400 -> "6h 40m", 25 -> "25m", 120 -> "2h 0m".
 String formatMinutes(int minutes) =>
     minutes < 60 ? '${minutes}m' : '${minutes ~/ 60}h ${minutes % 60}m';
