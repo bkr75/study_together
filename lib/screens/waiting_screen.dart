@@ -1,10 +1,10 @@
 import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 import '../models/preset.dart';
 import '../services/pairing_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/lamp.dart';
 import '../widgets/ui.dart';
 import 'session_screen.dart';
 
@@ -64,28 +64,33 @@ class _WaitingScreenState extends State<WaitingScreen> {
     super.dispose();
   }
 
-  /// Your lamp, lit: soft glow rings around a lamp icon. Static for now;
-  /// the breathing glow and the partner's unlit lamp come with the lamps.
-  Widget _glow() => SizedBox.square(
-        dimension: 230,
-        child: Stack(alignment: Alignment.center, children: [
-          for (final (size, alpha) in const [
-            (230.0, 0.10),
-            (170.0, 0.18),
-            (108.0, 0.30),
-          ])
-            Container(
-              width: size,
-              height: size,
-              decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColors.lamp.withValues(alpha: alpha)),
+  /// Your lamp lit (breathing), the empty seat's lamp still dark.
+  Widget _lamps() => Breathing(
+        builder: (context, breath) => Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: 120,
+              child: LampWidget(
+                  state: 'studying',
+                  isMine: true,
+                  label: 'You',
+                  size: 112,
+                  breath: breath),
             ),
-          const PhosphorIcon(PhosphorIconsDuotone.lamp,
-              size: 56,
-              color: AppColors.lamp,
-              duotoneSecondaryOpacity: 0.5),
-        ]),
+            const SizedBox(width: 16),
+            SizedBox(
+              width: 120,
+              child: LampWidget(
+                  state: null, // unlit until someone sits down
+                  isMine: false,
+                  label: 'Not here yet',
+                  size: 112,
+                  breath: breath),
+            ),
+          ],
+        ),
       );
 
   @override
@@ -104,7 +109,7 @@ class _WaitingScreenState extends State<WaitingScreen> {
         body: SafeArea(
           child: FillScroll(children: [
             const Spacer(),
-            Center(child: _glow()),
+            _lamps(),
             const SizedBox(height: 24),
             Text(
                 still
