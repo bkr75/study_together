@@ -29,12 +29,12 @@ Tester performs each task. Observer marks Pass or Fail and writes any comment.
 |---|---|---|---|---|
 | 1 | Sign in | The tester signs in anonymously and reaches the home screen | | |
 | 2 | Choose a session length | The tester picks one of the presets | | |
-| 3 | Find a partner | The waiting screen appears and the tester is paired with the partner who chose the same preset | | |
+| 3 | Find a partner ("Light your lamp") | The waiting screen ("Looking for someone to study beside you...") appears and the tester is paired with the partner who chose the same preset | | |
 | 4 | See the synchronized timer on both devices | Both devices show (almost) the same remaining time | | |
 | 5 | See the partner's status change | When the focus phase changes to a break (or the partner leaves), the status updates on the other device | | |
 | 6 | Finish or end a session | The session finishes at the end of the timer, or the tester ends it with "End session" and returns home | | |
 | 7 | See the session in history | The session appears in "Recent sessions" (Completed or Ended early) and the streak is shown | | |
-| 8 | Report a partner (use a test account) | The tester picks a reason, the report is sent, and the session ends | | |
+| 8 | Report a partner ("Report a problem", use a test account) | The tester picks a reason, the report is sent, and the session ends | | |
 | 9 | Cancel while waiting | The tester taps cancel on the waiting screen and returns home without being matched | | |
 | 10 | Turn quick messages on | The "Quick messages" switch is off at the start. After the tester turns it on, the message buttons appear only once the partner has turned it on too | | |
 | 11 | Send a quick message | The tester taps one message. A second tap within 10 seconds is not possible (buttons are disabled) | | |
@@ -91,6 +91,19 @@ Use a test email address you can open. The Email/Password sign-in method must be
 | 22 | Verify and refresh | Open the link in the email, return to the app. Profile shows "Verified" (switch to another tab and back if needed) and the resend row disappears | | |
 | 23 | Resend cooldown | Tap "Resend verification email" twice quickly. The first shows "Verification email sent"; the second asks you to wait some seconds | | |
 | 24 | No stretch when scrolling | On Profile, History, Home and the Session screen, pull past the top and bottom. The content never stretches; it simply stops | | |
-| 25 | Session polish | During a session the ring moves smoothly. When focus turns into break (and back) the phone vibrates. "Session complete" says "You studied together for X min" | | |
+| 25 | Session polish | During a session the progress line under the timer moves smoothly. When focus turns into break (and back) the phone vibrates. The summary says "You kept your lamp lit for X min" (or "You and <nickname> kept your lamps lit...") | | |
 | 26 | 7-day chart | After a completed session, History shows "Last 7 days" with today's bar (the rightmost, darker) showing the minutes | | |
 | 27 | Badges | Profile shows "Badges" with locked ones in grey. After the first completed session "First session" is coloured. Tapping a locked badge says how to unlock it | | |
+
+## 6. Visual identity "Two Lamps" (Phase 6, use a real Android phone)
+
+| # | Task | What should happen | Pass/Fail | Comments |
+|---|---|---|---|---|
+| 28 | Paper screens | Welcome, Home, History, Profile, Settings, Privacy, Create account and Sign in have a cool light-grey background with dark navy text. Each screen has at most one filled (dark navy) button | | |
+| 29 | Ink screens | After "Light your lamp", the Waiting, Session and Summary screens are dark navy, full screen, with no tab bar. The phone's status-bar icons are light and readable. The End-session dialog and the Report sheet are dark too | | |
+| 30 | Still looking | Wait 45 seconds without a partner. The text changes to "Still looking..." with "Keep waiting" and "Change session" | | |
+| 31 | Partner left | Partner ends the session. The dialog says "<nickname or Anonymous student>'s lamp went out. Yours is still lit." | | |
+| 32 | Timer | The countdown is large and the digits do not shift sideways as they change. A thin line under it fills up during each phase | | |
+| 33 | Reduce motion | Settings → Reduce motion on. In a session the progress line jumps once a second instead of gliding. Close and reopen the app: the switch is still on | | |
+| 34 | Phone setting | Switch Reduce motion off, then turn on the phone's "Remove animations" (Android Settings → Accessibility). The progress line again jumps instead of gliding | | |
+| 35 | Readability | Testers can read every text, including small grey text, in normal room light and outside | | |

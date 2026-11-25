@@ -172,3 +172,54 @@
 
 ## Checks after Phase 4/5 fixes
 - `flutter analyze`: no issues. `flutter test`: 88/88 passed (V12-V14, H8-H12, B1-B9 added). `flutter build apk` succeeded (`build/app/outputs/flutter-apk/app-release.apk`, 47.8 MB). Not yet tested on a real phone (UAT tasks 21-27).
+
+## Phase 6: visual identity change "Two Lamps" (post-design refinement, approved 26 Nov 2026)
+- **Requirement:** none new. This refines the design after Phases 2-5; it is not a new feature. The rules are in `DESIGN.md`, which overrides the Figma colours and fonts. No data-model, pairing, queue, timer or history logic changed in this phase.
+- **Why it changed (for the report):** the Figma palette (cream #FFF6EC, coral #E8704F) gave coral buttons with white text at only 2.9:1 contrast, below the WCAG 4.5:1 minimum, and it looked like a generic template. The new identity uses one metaphor: two desk lamps on a library table at night. You see only your partner's light, never the person, which matches the anonymous body-doubling idea.
+- **Files:** `lib/theme/app_theme.dart` (`AppColors`, `AppText`, `appTheme`, `inkTheme`, `mutedOf`, `isInk`), `lib/widgets/ui.dart` (`inkRoute`, theme-aware shared widgets, `ChipTone`, `dangerStyle`), `lib/widgets/app_logo.dart`, every screen in `lib/screens/`, `lib/services/motion_settings.dart` (`motionAllowed`, `animationsOn`, `loadReduceMotion`, `setReduceMotion`), `pubspec.yaml`, `assets/fonts/`.
+- **How it works:** All colours live in `AppColors` (the DESIGN.md tokens); no screen hard-codes a colour. One private function `_theme(dark:)` builds two `ThemeData`s from those tokens: `appTheme()` (paper background, ink text, ink buttons) for the tabs, auth screens, Settings and Privacy, and `inkTheme()` (ink background, star text, lamp buttons) for the session flow. The session flow is opened with `inkRoute(screen)`, which puts the ink `Theme` above the screen. This matters: if a screen wrapped its own Scaffold in a Theme, its `State.context` would sit above that Theme, so its dialogs, bottom sheets and `mutedOf(context)` would still get the paper colours. Shared widgets (cards, chips, stat tiles, dialogs) read colours from `Theme.of(context)`, so the same widget is correct on paper and on ink. Waiting, Session and Summary are immersive (no app bar, no bottom nav). On the Session screen the progress ring is replaced by the Fraunces 72 countdown and a thin linear progress line, computed from the same `remainingInPhase` value as before.
+- **Type:** Fraunces (display: timer, titles, big numbers) and DM Sans (body, buttons, labels) are bundled as static TTF files with their SIL Open Font Licences (`assets/fonts/OFL-Fraunces.txt`, `OFL-DMSans.txt`), the same way Nunito was. Static files, one per weight, because Flutter's `fontWeight` does not drive the weight axis of a variable font. No `google_fonts` package, so the fonts work offline. The countdown uses `FontFeature.tabularFigures()` so every digit has the same width and the time does not jiggle sideways each second. Nunito was removed after every screen had moved.
+- **Copy (DESIGN.md section 8):** "Find a partner" became "Light your lamp"; "Waiting for partner..." became "Looking for someone to study beside you..." (after 45 s: "Still looking... Students are usually around in the evening."); "Your partner left" became "<name>'s lamp went out. Yours is still lit."; "Session complete!" became "You kept your lamp lit for X min." (or "You and <nickname> kept your lamps lit for X min." when the partner has a nickname); "Report partner" became "Report a problem". The partner is still shown only as a nickname or "Anonymous student".
+- **One filled button per screen:** the main action is the only filled button; the rest are outlined or text buttons. On the Session screen "End session" and "Report a problem" are low-emphasis text buttons, and in the "End session early?" dialog "Keep studying" is the filled one.
+- **Screenshots:** Welcome, Home, Waiting (ink), Session focus and break (ink), Partner-left dialog, Report a problem sheet, Summary (ink), History, Profile, Settings with "Reduce motion".
+
+### New dependencies (and why)
+- **`phosphor_flutter` (MIT licence):** replaces the Material icons with the Phosphor duotone set. Duotone icons have an outline plus a soft filled layer, which suits the lamp/glow look (e.g. the streak lamp: ink outline, amber glow) and is less generic than Material icons. It is a font-based icon set, so it adds no images. The `PhosphorIcon` widget is used instead of `Icon`, because a plain `Icon` only paints the outline layer of a duotone icon.
+- **`shared_preferences` (Flutter team, BSD licence):** stores the "Reduce motion" switch on the device. DESIGN.md allowed only one new dependency, but nothing already installed could store a local setting (the other settings live in Firebase, but this one is a display preference of this phone, not user data). The student approved the exception on 26 Nov 2026.
+
+### Reduce motion (accessibility)
+- **How it works:** Settings has a "Reduce motion" switch. Its value is stored locally with `shared_preferences` (never in Firebase) and loaded once in `main()` before the app starts. `motionAllowed(systemDisabled, userReduced)` is a pure function: animations may run only when neither the phone's own "remove animations" accessibility setting (`MediaQuery.disableAnimations`) nor the app's switch turned them off. Widgets call `animationsOn(context)`, which passes those two values to it. Right now the only custom animation is the session progress line gliding between seconds; with motion off it jumps once a second. The lamp glow and star animations planned in DESIGN.md section 7 will use the same check.
+- **Tests:** M1-M4 (unit).
+
+### Colour contrast (WCAG 2.x, measured)
+Computed with the WCAG relative-luminance formula from the real token values. `test/contrast_test.dart` (C1-C12) re-checks the text pairs on every `flutter test` run, so a colour change that breaks one fails the tests. Tints (e.g. `lampSoft`) are a token at lower alpha, measured after blending over the background they sit on.
+
+| Pair (text / background) | Ratio | Used for | Result |
+|---|---|---|---|
+| star / ink | 13.2 | text on session screens; filled button text on paper | AA pass |
+| star / inkRaised | 10.9 | text on cards on ink | AA pass |
+| ink / lamp | 8.5 | filled button text on ink | AA pass |
+| seaglass / ink | 9.1 | partner's colour on ink | AA pass |
+| mutedOnDark / ink | 6.9 | secondary text on ink | AA pass |
+| mutedOnDark / inkRaised | 5.7 | secondary text on ink cards | AA pass |
+| ink / paper | 13.3 | text on tab screens | AA pass |
+| mutedOnLight / paper | 5.3 | secondary text on paper | AA pass |
+| successText / paper | 4.6 | "Completed", "Account saved" | AA pass |
+| alertText / paper | 4.8 | error text | AA pass |
+| white / alertText | 5.4 | destructive buttons | AA pass |
+| ink / lampSoft (over paper) | 12.0 | selected preset, badges, banners | AA pass |
+| success / ink | 6.0 | success icon on ink (non-text, needs 3:1) | pass |
+| alert / ink | 3.9 | alert icon on ink (non-text, needs 3:1) | pass |
+| success / paper | 2.2 | banned as text | fail |
+| alert / paper | 3.4 | banned as text | fail |
+| lamp / paper | 1.6 | banned as text or button fill on light | fail |
+| successText / seaglassSoft (over paper) | 4.1 | first draft of the "Account saved" pill | fail, so the pill is white |
+| alertText / alertSoft (over paper) | 4.0 | first draft of the error banner | fail, so the banner is white on paper |
+
+The last two rows were found by measuring during this phase and fixed before committing. They show why the values were measured instead of assumed.
+
+### Not part of this phase (planned next, DESIGN.md sections 6, 7 and 9)
+The lamp illustrations (two lamps and the shrinking pool of light on Session), the Home lamp hero with preset chips and the "What are you working on?" intent chips, the Summary check-in and kudos, the night-sky constellation and the uid-hash lamp avatar on Profile, the breathing-glow / ignition / star-birth animations, and the intents/outcomes/kudos data and rules. Until then Home keeps the restyled preset cards and the recent-sessions list.
+
+### Checks after Phase 6
+- `flutter analyze`: no issues. `flutter test`: 104/104 passed (M1-M4 and C1-C12 added). `flutter build apk` succeeded (`build/app/outputs/flutter-apk/app-release.apk`, 49.3 MB). Not yet checked on a real phone (UAT tasks 28-35).

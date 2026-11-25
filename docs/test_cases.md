@@ -139,4 +139,32 @@ The banner itself, the toggle and the database rules are tested manually (see `d
 
 The Firebase calls themselves (link, sign in, reset, delete) and the `names/{uid}` rule are tested manually (see `docs/uat_checklist.md` and the Rules Playground list in `docs/report_notes.md`).
 
-Source: `flutter test` run, 88/88 passed in total (5 pairing + 10 timer + 9 streak + 5 report + 12 history + 9 badges + 9 custom preset + 15 quick messages + 14 account validators).
+## Reduce motion (`test/motion_settings_test.dart`)
+
+| ID | Function/Feature | Test description | Input | Expected result | Actual result | Status |
+|---|---|---|---|---|---|---|
+| M1 | `motionAllowed` | Phone allows animations, switch off | systemDisabled=false, userReduced=false | true | true | Pass |
+| M2 | `motionAllowed` | "Reduce motion" switch on | systemDisabled=false, userReduced=true | false | false | Pass |
+| M3 | `motionAllowed` | Phone "remove animations" on, switch off | systemDisabled=true, userReduced=false | false | false | Pass |
+| M4 | `motionAllowed` | Both off | systemDisabled=true, userReduced=true | false | false | Pass |
+
+## Colour contrast (`test/contrast_test.dart`)
+
+| ID | Function/Feature | Test description | Input | Expected result | Actual result | Status |
+|---|---|---|---|---|---|---|
+| C1 | Colour tokens | Text on session screens | star on ink | >= 4.5 | 13.2 | Pass |
+| C2 | Colour tokens | Text on cards on ink | star on inkRaised | >= 4.5 | 10.9 | Pass |
+| C3 | Colour tokens | Secondary text on ink | mutedOnDark on ink | >= 4.5 | 6.9 | Pass |
+| C4 | Colour tokens | Secondary text on ink cards | mutedOnDark on inkRaised | >= 4.5 | 5.7 | Pass |
+| C5 | Colour tokens | Filled button on ink | ink on lamp | >= 4.5 | 8.5 | Pass |
+| C6 | Colour tokens | Text on paper | ink on paper | >= 4.5 | 13.3 | Pass |
+| C7 | Colour tokens | Filled button on paper | star on ink | >= 4.5 | 13.2 | Pass |
+| C8 | Colour tokens | Secondary text on paper | mutedOnLight on paper | >= 4.5 | 5.3 | Pass |
+| C9 | Colour tokens | Success text on paper | successText on paper | >= 4.5 | 4.6 | Pass |
+| C10 | Colour tokens | Error text on paper | alertText on paper | >= 4.5 | 4.8 | Pass |
+| C11 | Colour tokens | Destructive button | white on alertText | >= 4.5 | 5.4 | Pass |
+| C12 | Colour tokens | Banned pairs really fail | success, alert, lamp on paper | < 4.5 | 2.2, 3.4, 1.6 | Pass |
+
+The ratios in "Actual result" come from the same WCAG formula, run on the token values during Phase 6; the test asserts the threshold.
+
+Source: `flutter test` run, 104/104 passed in total (5 pairing + 10 timer + 9 streak + 5 report + 12 history + 9 badges + 9 custom preset + 15 quick messages + 14 account validators + 4 reduce motion + 12 contrast).
