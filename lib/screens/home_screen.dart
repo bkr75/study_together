@@ -19,7 +19,8 @@ void goHome(BuildContext context) => Navigator.pushAndRemoveUntil(
 
 /// Figma frames 08 "Home" and 26 "Home – first launch".
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  final VoidCallback onOpenJourney; // switches to the Journey tab
+  const HomeScreen({super.key, required this.onOpenJourney});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();

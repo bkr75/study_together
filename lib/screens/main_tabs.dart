@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 import '../services/auth_service.dart';
+import '../services/motion_settings.dart';
+import '../theme/app_theme.dart';
 import 'history_screen.dart';
 import 'home_screen.dart';
 import 'profile_screen.dart';
 
-/// Tab Bar component: Home / History / Profile. IndexedStack keeps each tab
+/// The three tabs: Home / Journey / Profile. IndexedStack keeps each tab
 /// alive, so switching tabs does not restart its database listeners.
 class MainTabs extends StatefulWidget {
   const MainTabs({super.key});
@@ -17,27 +19,102 @@ class MainTabs extends StatefulWidget {
 class _MainTabsState extends State<MainTabs> {
   int _index = 0;
 
+  void _select(int i) {
+    if (i == 2) reloadUser(); // refresh "Verified" each time Profile opens
+    setState(() => _index = i);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: IndexedStack(index: _index, children: [
-        const HomeScreen(),
-        HistoryScreen(onFindPartner: () => setState(() => _index = 0)),
+        HomeScreen(onOpenJourney: () => _select(1)),
+        HistoryScreen(onFindPartner: () => _select(0)),
         const ProfileScreen(),
       ]),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: (i) {
-          if (i == 2) reloadUser(); // refresh "Verified" each time Profile opens
-          setState(() => _index = i);
-        },
-        destinations: const [
-          NavigationDestination(icon: PhosphorIcon(PhosphorIconsDuotone.house), label: 'Home'),
-          NavigationDestination(icon: PhosphorIcon(PhosphorIconsDuotone.clockCounterClockwise), label: 'History'),
-          NavigationDestination(
-              icon: PhosphorIcon(PhosphorIconsDuotone.user), label: 'Profile'),
-        ],
-      ),
+      bottomNavigationBar: PillNav(index: _index, onSelect: _select),
     );
   }
+}
+
+/// Floating pill bottom navigation (DESIGN.md 11.2): inset from the edges,
+/// soft shadow, icons only. Each icon still has a screen-reader label and a
+/// long-press tooltip, and the active tab has a soft lamp-tinted pill.
+class PillNav extends StatelessWidget {
+  final int index;
+  final ValueChanged<int> onSelect;
+  const PillNav({super.key, required this.index, required this.onSelect});
+
+  static const _items = [
+    (PhosphorIconsDuotone.house, 'Home'),
+    (PhosphorIconsDuotone.path, 'Journey'),
+    (PhosphorIconsDuotone.user, 'Profile'),
+  ];
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    top: false,
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(32, 4, 32, 12),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: AppColors.line),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.ink.withValues(alpha: 0.10),
+              blurRadius: 24,
+              offset: const Offset(0, 8),
+            ),
+          ],
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(6),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              for (final (i, (icon, label)) in _items.indexed)
+                Semantics(
+                  button: true,
+                  selected: i == index,
+                  label: '$label tab',
+                  excludeSemantics: true,
+                  child: Tooltip(
+                    message: label,
+                    excludeFromSemantics: true, // the label above says it once
+                    child: InkWell(
+                      customBorder: const StadiumBorder(),
+                      onTap: () => onSelect(i),
+                      child: AnimatedContainer(
+                        duration: animationsOn(context)
+                            ? const Duration(milliseconds: 200)
+                            : Duration.zero,
+                        curve: Curves.easeOut,
+                        width: 64,
+                        height: 48, // 48 dp touch target
+                        decoration: BoxDecoration(
+                          color: i == index
+                              ? AppColors.lampSoft
+                              : AppColors.surface,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Center(
+                          child: PhosphorIcon(
+                            icon,
+                            color: i == index
+                                ? AppColors.ink
+                                : AppColors.mutedOnLight,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 }
