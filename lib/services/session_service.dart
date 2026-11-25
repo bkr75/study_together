@@ -25,6 +25,11 @@ Future<void> markPresence(String sessionId, String uid) => database
 Future<void> setMyStreak(String sessionId, String uid, int streak) =>
     database.ref('sessions/$sessionId/streaks/$uid').set(streak);
 
+/// Shares my nickname with my partner (account users only; guests write
+/// nothing and are shown as "Anonymous student"). Never the email or uid.
+Future<void> setMyName(String sessionId, String uid, String name) =>
+    database.ref('sessions/$sessionId/names/$uid').set(name);
+
 Future<void> setMyState(String sessionId, String uid, String state) =>
     database.ref('sessions/$sessionId/states/$uid').set(state);
 

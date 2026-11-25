@@ -29,8 +29,9 @@ This is a **Final Year Project (Part 2: implementation)** for a B.Sc. Computer S
 | P1 | Report partner | Writes a report record; ends the session |
 | P2 | Session history + streak | Stored per user |
 | P3 | Preset quick messages (FR5) | Built. Fixed list, no free text, opt-in by BOTH users (off by default) |
+| P3 | Optional email account (guest-first) | Guest by default; upgrade = `linkWithCredential` (same uid, history kept); sign in/out, password reset, nickname, delete my data. Partner sees only nickname or "Anonymous student" |
 
-**Out of scope (do not build):** accounts/passwords, profiles, free chat, push notifications, leaderboards, payments, admin panel.
+**Out of scope (do not build):** Google/social sign-in, email verification, public profiles, free chat, push notifications, leaderboards, payments, admin panel.
 
 ## 4. Folder structure
 ```
@@ -49,6 +50,7 @@ lib/
     waiting_screen.dart     # searching, cancel button
     session_screen.dart     # timer + partner status + end/report
     summary_screen.dart     # session finished, history
+  theme/app_theme.dart      # colours + Nunito text styles from the Figma Design System
   widgets/                  # small reusable widgets
 test/                       # unit tests (mirror lib/ names)
 docs/
@@ -70,11 +72,13 @@ sessions/{sessionId}
     endedBy: uid | null
     states/{uid}: "studying" | "break" | "ended"
     streaks/{uid}: 0..3650          // integer; each member writes only their own (FR2: partner's streak)
+    names/{uid}: string 2..20       // nickname; written only by the owner, account users only (guests: none)
     quickEnabled/{uid}: bool        // FR5: opt-in toggle, OFF by default; written only by the owner
     quick/{uid}: { code, ts }       // FR5: ONLY the latest message of that user (overwritten, no history).
                                     //   code: good_luck | nice_work | stay_focused | break_time | thanks
                                     //   ts: server timestamp. Written only by the owner; session members read.
 users/{uid}/history/{sessionId}     -> { startedAt, focusMin, breakMin, cycles, completed: bool }
+users/{uid}/settings/quickDefault   -> bool   // starting value of the per-session FR5 switch (off unless set)
 reports/{reportId}                  -> { sessionId, reporterUid, reportedUid, reason, createdAt }
 ```
 `presetId` example: `"25-5"`, `"50-10"` (built-in), `"c40-8-3"` (custom, FR4: focus 5-120 step 5, break 1-30, cycles 1-8; the id contains all three values, so only identical settings are matched).
@@ -108,7 +112,7 @@ Do **not** write the countdown to the database. Store only `startedAt` (server t
 ### Security rules (write to `database.rules.json` and give the student the text to paste in the console)
 - Must be authenticated (anonymous auth counts) for everything.
 - `users/{uid}`: read/write only by that uid.
-- `sessions/{id}`: read only by its members; `states/{uid}`, `quickEnabled/{uid}` (bool) and `quick/{uid}` (code from the fixed list + numeric ts) writable only by that uid.
+- `sessions/{id}`: read only by its members; `names/{uid}` (string 2-20, only users whose token has an email), `states/{uid}`, `quickEnabled/{uid}` (bool) and `quick/{uid}` (code from the fixed list + numeric ts) writable only by that uid.
 - `reports`: create-only, no read for normal users.
 - `queue` and `matches`: authenticated read/write, with validation that `queue/.../waiting/uid` equals the writer's own uid.
 - The student is currently in **test mode**; replacing test-mode rules before the demo is a requirement.

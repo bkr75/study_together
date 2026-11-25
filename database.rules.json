@@ -58,6 +58,13 @@
             ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 3650 && newData.parent().parent().child('members').child($uid).exists()"
           }
         },
+        "names": {
+          "$uid": {
+            // Account users only: an anonymous token has no email claim, so guests cannot write a name.
+            ".write": "auth != null && auth.uid === $uid && auth.token.email != null",
+            ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 20 && newData.parent().parent().child('members').child($uid).exists()"
+          }
+        },
         "quickEnabled": {
           "$uid": {
             ".write": "auth != null && auth.uid === $uid",

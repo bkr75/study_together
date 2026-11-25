@@ -9,7 +9,9 @@ import '../services/history_service.dart';
 import '../services/quick_logic.dart';
 import '../services/report_service.dart';
 import '../services/session_service.dart';
+import '../services/settings_service.dart';
 import '../services/timer_logic.dart';
+import '../services/validators.dart';
 import 'home_screen.dart';
 import 'summary_screen.dart';
 
@@ -37,9 +39,23 @@ class _SessionScreenState extends State<SessionScreen> {
   void initState() {
     super.initState();
     markPresence(widget.sessionId, _uid);
-    // Publish "off" so the partner's view matches mine, e.g. after a page reload.
-    setQuickEnabled(widget.sessionId, _uid, false)
-        .catchError((Object e) => debugPrint('quick flag not saved: $e'));
+    // Start the FR5 switch from my "Allow quick messages" setting (off unless
+    // set) and always publish it, so the partner's view matches mine, e.g.
+    // after a page reload.
+    quickDefault(_uid).catchError((Object e) {
+      debugPrint('quick setting not read: $e');
+      return false;
+    }).then((on) {
+      if (mounted) _toggleQuick(on);
+    });
+    // Account users share only their nickname; guests stay "Anonymous student".
+    final user = FirebaseAuth.instance.currentUser;
+    if (user != null &&
+        !user.isAnonymous &&
+        validateDisplayName(user.displayName) == null) {
+      setMyName(widget.sessionId, _uid, user.displayName!.trim())
+          .catchError((Object e) => debugPrint('name not saved: $e'));
+    }
     // Share only my streak number; the partner never reads my history.
     myStreak(_uid)
         .then((n) => setMyStreak(widget.sessionId, _uid, n))
@@ -307,7 +323,11 @@ class _SessionScreenState extends State<SessionScreen> {
                   style: const TextStyle(
                       fontSize: 72, fontWeight: FontWeight.bold)),
               const SizedBox(height: 16),
-              Text('Partner: ${s == null ? '...' : _partnerText(s)}',
+              Text(
+                  s == null
+                      ? 'Partner: ...'
+                      : '${s.names[s.partnerOf(_uid)] ?? 'Anonymous student'}: '
+                          '${_partnerText(s)}',
                   style: const TextStyle(fontSize: 20)),
               const SizedBox(height: 16),
               _quickSection(s),

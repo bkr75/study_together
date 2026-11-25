@@ -11,6 +11,7 @@ class SessionModel {
   final String? endedBy;
   final Map<String, String> states; // uid -> studying | break | ended
   final Map<String, int> streaks; // uid -> streak in days (just a number)
+  final Map<String, String> names; // uid -> nickname (account users only)
   final Map<String, bool> quickEnabled; // uid -> opted in to quick messages (FR5)
   final Map<String, QuickMessage> quick; // uid -> latest quick message only
 
@@ -24,6 +25,7 @@ class SessionModel {
     required this.endedBy,
     required this.states,
     required this.streaks,
+    this.names = const {},
     required this.quickEnabled,
     required this.quick,
   });
@@ -44,6 +46,10 @@ class SessionModel {
           .map((k, v) => MapEntry(k as String, v as String)),
       streaks: ((data['streaks'] as Map?) ?? {})
           .map((k, v) => MapEntry(k as String, (v as num).toInt())),
+      names: {
+        for (final e in ((data['names'] as Map?) ?? {}).entries)
+          if (e.value is String) e.key as String: e.value as String,
+      },
       quickEnabled: ((data['quickEnabled'] as Map?) ?? {})
           .map((k, v) => MapEntry(k as String, v == true)),
       // Skip malformed entries instead of crashing the session screen.

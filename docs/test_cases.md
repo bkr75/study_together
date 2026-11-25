@@ -96,4 +96,22 @@ Source: `flutter test` run, 15/15 passed in total (5 pairing + 10 timer).
 
 The banner itself, the toggle and the database rules are tested manually (see `docs/uat_checklist.md` tasks 10-12).
 
-Source: `flutter test` run, 57/57 passed in total (5 pairing + 10 timer + 9 streak + 5 report + 4 history + 9 custom preset + 15 quick messages).
+## Optional account: form validation and error messages (`test/validators_test.dart`)
+
+| ID | Function/Feature | Test description | Input | Expected result | Actual result | Status |
+|---|---|---|---|---|---|---|
+| V1 | `validateEmail` | Valid email, spaces trimmed | "student@uni.ac.uk", "  student@uni.ac.uk  " | null | null | Pass |
+| V2 | `validateEmail` | Empty or missing | "", null | error message | error message | Pass |
+| V3 | `validateEmail` | Malformed addresses | "student", "student@", "@uni.ac.uk", "a@b", "a b@c.d" | error message | error message | Pass |
+| V4 | `validatePassword` | Minimum length boundary | 7 and 8 characters | error; null | error; null | Pass |
+| V5 | `validatePassword` | Empty or missing | "", null | error message | error message | Pass |
+| V6 | `validateDisplayName` | Length boundaries | 2 and 20 characters | null | null | Pass |
+| V7 | `validateDisplayName` | Just outside the boundaries | 1 and 21 characters | error message | error message | Pass |
+| V8 | `validateDisplayName` | Length counted after trimming | "  A  ", "  Sam  ", null | error; null; error | error; null; error | Pass |
+| V9 | `authErrorMessage` | Every listed Firebase code has a specific message | email-already-in-use, credential-already-in-use, weak-password, requires-recent-login, wrong-password, invalid-credential, user-not-found, network-request-failed | not the generic message | specific message for each | Pass |
+| V10 | `authErrorMessage` | Wrong password and unknown user look the same (no account enumeration) | user-not-found, invalid-credential vs wrong-password | identical text | identical | Pass |
+| V11 | `authErrorMessage` | Unknown code | "something-new" | generic message | generic message | Pass |
+
+The Firebase calls themselves (link, sign in, reset, delete) and the `names/{uid}` rule are tested manually (see `docs/uat_checklist.md` and the Rules Playground list in `docs/report_notes.md`).
+
+Source: `flutter test` run, 68/68 passed in total (5 pairing + 10 timer + 9 streak + 5 report + 4 history + 9 custom preset + 15 quick messages + 11 account validators).
