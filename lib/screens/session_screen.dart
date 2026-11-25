@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show HapticFeedback;
 import '../models/quick_messages.dart';
 import '../models/report_model.dart';
 import '../models/session_model.dart';
@@ -100,6 +101,7 @@ class _SessionScreenState extends State<SessionScreen> {
     // Finished wins over "partner left": both phones finish at the same moment.
     if (phase == Phase.finished) {
       _done = true;
+      if (_lastWritten != null) HapticFeedback.vibrate(); // watched it finish
       // set() on fixed paths: safe even if both phones or a reload repeat it.
       saveHistory(_uid, widget.sessionId, s, completed: true)
           .catchError((Object e) => debugPrint('history not saved: $e'));
@@ -127,6 +129,9 @@ class _SessionScreenState extends State<SessionScreen> {
 
     // Write my state only when the phase changed.
     final wanted = phase == Phase.focus ? 'studying' : 'break';
+    // Buzz on a real phase change only, not on the first tick after opening.
+    // Uses the phone's touch-feedback setting; no permission needed.
+    if (_lastWritten != null && wanted != _lastWritten) HapticFeedback.vibrate();
     if (wanted != _lastWritten && s.states[_uid] != wanted) {
       setMyState(widget.sessionId, _uid, wanted);
     }
@@ -475,13 +480,20 @@ class _SessionScreenState extends State<SessionScreen> {
                     child: SizedBox.square(
                       dimension: 230,
                       child: Stack(fit: StackFit.expand, children: [
-                        CircularProgressIndicator(
-                          value: progress,
-                          strokeWidth: 12,
-                          strokeCap: StrokeCap.round,
-                          color: ringColor,
-                          backgroundColor:
-                              focus ? AppColors.border : AppColors.sageSoft,
+                        // The value changes once a second; animating each step
+                        // over that second makes the ring glide, not jump.
+                        TweenAnimationBuilder<double>(
+                          tween: Tween(end: progress),
+                          duration: const Duration(seconds: 1),
+                          builder: (context, value, _) =>
+                              CircularProgressIndicator(
+                            value: value,
+                            strokeWidth: 12,
+                            strokeCap: StrokeCap.round,
+                            color: ringColor,
+                            backgroundColor:
+                                focus ? AppColors.border : AppColors.sageSoft,
+                          ),
                         ),
                         Column(
                           mainAxisAlignment: MainAxisAlignment.center,

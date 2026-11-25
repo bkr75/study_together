@@ -123,7 +123,8 @@ class _SummaryScreenState extends State<SummaryScreen> {
           const SizedBox(height: 12),
           Text(
               done
-                  ? 'You and your partner stayed focused together. Nice work.'
+                  ? 'You studied together for ${s.focusMin * s.cycles} min. '
+                      'Nice work.'
                   : "That's okay. Every minute of focus counts, and you can "
                       "start again whenever you're ready.",
               textAlign: TextAlign.center,
