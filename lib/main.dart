@@ -26,6 +26,10 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: appTheme(),
+      // No Android "stretch" overscroll anywhere: it stretched the whole
+      // Profile/Home/History content. Clamping stops scrolling at the edges.
+      scrollBehavior: const MaterialScrollBehavior()
+          .copyWith(overscroll: false, physics: const ClampingScrollPhysics()),
       home: signedIn ? const MainTabs() : const WelcomeScreen(),
     );
   }
