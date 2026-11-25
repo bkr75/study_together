@@ -107,3 +107,18 @@ Use a test email address you can open. The Email/Password sign-in method must be
 | 33 | Reduce motion | Settings → Reduce motion on. In a session the progress line jumps once a second instead of gliding. Close and reopen the app: the switch is still on | | |
 | 34 | Phone setting | Switch Reduce motion off, then turn on the phone's "Remove animations" (Android Settings → Accessibility). The progress line again jumps instead of gliding | | |
 | 35 | Readability | Testers can read every text, including small grey text, in normal room light and outside | | |
+
+## 7. Two Lamps (Phase 7, two real phones)
+
+| # | Task | What should happen | Pass/Fail | Comments |
+|---|---|---|---|---|
+| 36 | Waiting lamps | After "Light your lamp", your amber lamp is lit and slowly breathes; the second lamp ("Not here yet") is dark | | |
+| 37 | Ignition | When paired, both phones show 3, 2, 1 between the lamps, then both lamps light up together. The timer keeps counting during the 3-2-1 | | |
+| 38 | Late join | Leave the app during the 3-2-1 and come back (or reload): no countdown, lamps already lit | | |
+| 39 | Partner's lamp follows status | Your lamp is amber, your partner's is sea-green. On a break both lamps dim and look cooler; back to focus they brighten | | |
+| 40 | Pool of light | The light pool between the lamps shrinks during each phase and is wide again at the start of the next phase | | |
+| 41 | Lamp goes out | Partner ends the session or closes the app. Their lamp fades out, then the dialog "<name>'s lamp went out. Yours is still lit." appears | | |
+| 42 | Names | Partner with an account: their nickname is under their lamp. Guest partner: "Anonymous student". Never an email | | |
+| 43 | Reduce motion | With Reduce motion on, the lamps do not breathe and fades are instant; everything else works | | |
+| 44 | Screen reader (TalkBack) | On the progress line TalkBack reads e.g. "18 minutes 42 seconds remaining, partner studying"; on a lamp "Your lamp, studying" | | |
+| 45 | Performance (low-end phone) | Settings → Developer options → "Profile HWUI rendering" (bars on screen). During a session the bars stay under the green line while both lamps breathe; the phone does not get warm or laggy over 10 minutes | | |

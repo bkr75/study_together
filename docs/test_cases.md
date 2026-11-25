@@ -167,4 +167,40 @@ The Firebase calls themselves (link, sign in, reset, delete) and the `names/{uid
 
 The ratios in "Actual result" come from the same WCAG formula, run on the token values during Phase 6; the test asserts the threshold.
 
-Source: `flutter test` run, 104/104 passed in total (5 pairing + 10 timer + 9 streak + 5 report + 12 history + 9 badges + 9 custom preset + 15 quick messages + 14 account validators + 4 reduce motion + 12 contrast).
+## Two Lamps: glow and screen-reader text (`test/glow_logic_test.dart`)
+
+| ID | Function/Feature | Test description | Input | Expected result | Actual result | Status |
+|---|---|---|---|---|---|---|
+| G1 | `glowFor` | Studying = full warm glow | "studying" | level 1.0, warm | level 1.0, warm | Pass |
+| G2 | `glowFor` | Break = 35% cool glow | "break" | level 0.35, cool | level 0.35, cool | Pass |
+| G3 | `glowFor` | Ended = lamp out | "ended" | level 0.0, none | level 0.0, none | Pass |
+| G4 | `glowFor` | Unknown / empty / wrong case / null = lamp out | "sleeping", "", "STUDYING", null | level 0.0, none | level 0.0, none | Pass |
+| G5 | `progressLabel` | Minutes, seconds, partner studying | 18:42, "studying" | "18 minutes 42 seconds remaining, partner studying" | same | Pass |
+| G6 | `progressLabel` | Singular units, partner on a break | 1:01, "break" | "1 minute 1 second remaining, partner on a break" | same | Pass |
+| G7 | `progressLabel` | Seconds round up like the countdown | 200 ms, "ended" | "0 minutes 1 second remaining, partner left" | same | Pass |
+| G8 | `progressLabel` | Zero / negative, unknown partner state | 0 s, null; -5 s, "x" | "0 minutes 0 seconds remaining, partner joining" | same | Pass |
+
+## Lamp ignition 3-2-1 (`test/ignition_test.dart`)
+
+| ID | Function/Feature | Test description | Input | Expected result | Actual result | Status |
+|---|---|---|---|---|---|---|
+| I1 | `ignitionPhase` | Negative elapsed (clock skew) counts as 0 | -1.5 s | 3 | 3 | Pass |
+| I2 | `ignitionPhase` | Zero | 0 s | 3 | 3 | Pass |
+| I3 | `ignitionPhase` | Just before 1 s | 0.999 s | 3 | 3 | Pass |
+| I4 | `ignitionPhase` | Exactly 1 s | 1 s | 2 | 2 | Pass |
+| I5 | `ignitionPhase` | Just before 3 s | 2.999 s | 1 | 1 | Pass |
+| I6 | `ignitionPhase` | Exactly 3 s: lamps lit | 3 s | null | null | Pass |
+| I7 | `ignitionPhase` | Very large (screen opened late): skipped | 3 days | null | null | Pass |
+| I8 | Timer unchanged | Timer during ignition is the same as without it | 2 s, 25/5 x 4 | focus, 24:58 left | focus, 24:58 left | Pass |
+
+## Lamp widgets (`test/lamp_widget_test.dart`, widget tests)
+
+| ID | Function/Feature | Test description | Input | Expected result | Actual result | Status |
+|---|---|---|---|---|---|---|
+| L1-studying | `LampWidget`, `PoolOfLight`, `Breathing` | Lamp row on a 320 px screen, Reduce motion on | partner "studying" | no overflow; settles (static glow); labels "Your lamp, studying" and "Anonymous student's lamp, studying" | as expected | Pass |
+| L1-break | same | same | partner "break" | same, "...lamp, on a break" | as expected | Pass |
+| L1-ended | same | same | partner "ended" | same, "...lamp, out" | as expected | Pass |
+| L2 | `Breathing` | Breathing runs with motion on, stops when the app is paused, restarts on resume | lifecycle paused / resumed | animating, not animating, animating | as expected | Pass |
+| L3 | `Breathing` | Phone "remove animations" stops breathing | `MediaQuery.disableAnimations` = true | nothing animating, no overflow | as expected | Pass |
+
+Source: `flutter test` run, 125/125 passed in total (5 pairing + 10 timer + 9 streak + 5 report + 12 history + 9 badges + 9 custom preset + 15 quick messages + 14 account validators + 4 reduce motion + 12 contrast + 8 glow + 8 ignition + 5 lamp widgets).
