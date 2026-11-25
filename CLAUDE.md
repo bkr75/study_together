@@ -32,6 +32,8 @@ This is a **Final Year Project (Part 2: implementation)** for a B.Sc. Computer S
 | P3 | Optional email account (guest-first) | Guest by default; upgrade = `linkWithCredential` (same uid, history kept); sign in/out, password reset, nickname, delete my data. Partner sees only nickname or "Anonymous student" |
 | P3 | Email verification (non-blocking) | Scope change approved by the student (Nov 2026). Mail sent after `createAccount`; Profile shows Verified / Not verified and can resend (60 s cooldown). **No feature is ever blocked for unverified users**; rules unchanged |
 
+**Visual identity:** changed on 26 Nov 2026 (approved by the student) from the Figma Design System (Nunito, cream/coral) to the "Two Lamps" identity in `DESIGN.md` (ink/paper colours, Fraunces + DM Sans, Phosphor duotone icons). `DESIGN.md` overrides the Figma colours/fonts; read it before touching any screen.
+
 **Out of scope (do not build):** Google/social sign-in, public profiles, free chat, push notifications, leaderboards, payments, admin panel.
 
 ## 4. Folder structure
@@ -78,7 +80,12 @@ sessions/{sessionId}
     quick/{uid}: { code, ts }       // FR5: ONLY the latest message of that user (overwritten, no history).
                                     //   code: good_luck | nice_work | stay_focused | break_time | thanks
                                     //   ts: server timestamp. Written only by the owner; session members read.
-users/{uid}/history/{sessionId}     -> { startedAt, focusMin, breakMin, cycles, completed: bool }
+    intents/{uid}:  revise | practice | write | read | code | other     // owner writes once
+    outcomes/{uid}: finished | progress | not_today                     // owner writes once, at the end
+    kudos/{uid}:    steady | thanks | great                             // kudos I send; owner writes once; session members read
+                                    //   (approved 26 Nov 2026, DESIGN.md section 9) writable only by that uid AND a
+                                    //   session member, validated against the fixed list, write-once (!data.exists())
+users/{uid}/history/{sessionId}     -> { startedAt, focusMin, breakMin, cycles, completed: bool, intent?, outcome? }
 users/{uid}/settings/quickDefault   -> bool   // starting value of the per-session FR5 switch (off unless set)
 reports/{reportId}                  -> { sessionId, reporterUid, reportedUid, reason, createdAt }
 ```

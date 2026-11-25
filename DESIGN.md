@@ -1,0 +1,88 @@
+# DESIGN.md — Study Together visual & UX identity ("Two Lamps")
+
+Read this BEFORE touching any screen. It overrides the Figma Design System colours/fonts from Phases 2-5 (the student approved the change on 26 Nov 2026). Do not drift back to generic Material defaults.
+
+## 1. Idea
+Two desk lamps on a shared library table at night. You never see the other student, only their light.
+- Your lamp = you. Partner's lamp = partner. Glow = status.
+- Studying = full glow. On break = ~35% glow, cooler tint. Ended/left = lamp goes out (600 ms fade).
+- The same metaphor is used in copy, motion, Home hero and the end-of-session "night sky" memento.
+
+## 2. Colour tokens (put them in `lib/theme/app_theme.dart`, no hard-coded colours anywhere else)
+| Token | Hex | Use |
+|---|---|---|
+| ink | #1E2440 | Session-flow background; primary text and primary buttons on light screens |
+| inkRaised | #2A3156 | Surfaces on dark screens |
+| paper | #EEF0F6 | Background of the 3 tabs (cool mist; NOT cream) |
+| surface | #FFFFFF | Cards/sheets on paper |
+| lamp | #FFB23F | YOUR lamp, streak, highlights (light only: never a button fill on light screens) |
+| seaglass | #8FD6C8 | PARTNER's lamp (second hue so the two people are distinguishable) |
+| star | #F2EFE8 | Text/stars on dark screens |
+| mutedOnDark | #A9AEC8 | Secondary text on ink |
+| mutedOnLight | #5B6280 | Secondary text on paper/surface |
+| success | #3FB68B | Fills/icons on dark only |
+| successText | #1F7A5A | Success TEXT on light |
+| alert | #E5484D | Fills/icons on dark only |
+| alertText | #C62F34 | Alert TEXT and destructive buttons on light |
+
+Contrast, computed with the WCAG formula (re-run if a colour changes): star/ink 13.2, amber/ink 8.5, seaglass/ink 9.1, muted/ink 6.9, ink/paper 13.3, mutedOnLight/paper 5.3, successText/paper 4.6, alertText/paper 4.8, white/alertText 5.4.
+DO NOT use `success` or `alert` as text on light backgrounds (2.2 and 3.4: fail). DO NOT use `lamp` as text on light backgrounds.
+The old coral #E8704F / cream #FFF6EC are retired (2.9:1 contrast, and a generic "AI default" palette).
+
+## 3. Light vs dark
+- Tabs (Home, Journey/History, Profile, Settings, auth screens): `paper` background, ink text.
+- Session flow (Waiting, Session, Summary): full-screen `ink` background, no bottom nav (immersive).
+- No user-facing dark-mode toggle (out of scope).
+
+## 4. Type (bundle as assets like Nunito was; do NOT add google_fonts)
+- Fraunces (display, timer, big numbers, screen titles). Use tabular figures for the countdown (`FontFeature.tabularFigures()`).
+- DM Sans (body, buttons, labels).
+- Scale: display 72/48/32 Fraunces; title 22 Fraunces; body 16 DM Sans; label 14 DM Sans medium; caption 12.
+- Remove Nunito assets only after every screen has moved.
+
+## 5. Shape, layout, icons
+- Radii: hero 28, chips 12, stat tiles 8 (mixed on purpose, not one radius everywhere).
+- At most ONE filled primary button per screen. Secondary = outlined/text.
+- Home uses one full-bleed lamp hero, NOT a stack of identical cards.
+- Touch targets >= 48x48 dp, 8 dp gap. Text >= 4.5:1.
+- Icons: `phosphor_flutter` (duotone) replaces Material icons. This is the ONLY allowed new dependency (MIT); say why in report_notes.md.
+  Exception approved by the student (26 Nov 2026): `shared_preferences` (Flutter team, BSD) to store the local "Reduce motion" switch, because nothing already installed can persist local data.
+- No progress ring. Time remaining = shrinking "pool of light" between the lamps, plus a thin linear progress line for accessibility.
+
+## 6. Screens
+Home (paper): greeting + streak as small lamp icon; lamp hero with CTA "Light your lamp" (the single filled button); preset chips [25/5][50/10][15/3][+ Custom]; intent chips "What are you working on?" (Revise / Practice / Write / Read / Code / Other, optional, stored locally until the session opens); compact 7-day strip; "Together: X min with N partners"; ONE last-session row linking to Journey. Remove the 3-up preset cards and the recent-sessions list.
+Waiting (ink): your lamp lit, partner lamp unlit, "Looking for someone to study beside you...". After 45 s: "Still looking... Students are usually around in the evening." [Keep waiting] [Change session].
+Session (ink): phase label + time (Fraunces 72), two lamps with nickname/"Anonymous student" and intent label, pool of light, quick-message chips (existing opt-in rules unchanged), "End session" and "Report a problem" as low-emphasis text buttons.
+Summary (ink): "You and <partner> kept your lamps lit for 50 min." -> check-in (Finished / Made progress / Not today) -> kudos to send (fixed list) -> a new star flies into your night sky.
+Journey (paper): week chart, stat tiles, grouped list.
+Profile (paper): lamp avatar generated from the uid hash (no photos), nickname, NIGHT SKY constellation (one star per session, line between stars of sessions done together; deterministic position from a hash of the session id), 3 stat tiles (total focus, together minutes, best streak), badges, Display name, Settings (gear). Settings stays as built (no theme toggle).
+
+## 7. Motion (one AnimationController; wrap painters in RepaintBoundary; pause when app is backgrounded)
+1. Breathing glow: lamp radial gradient radius/opacity follow a sine wave, ~10 s cycle. Break = lower amplitude + cooler tint.
+2. Ignition: during the first 3 s of elapsed session time show 3-2-1; both lamps ignite on the same frame. It is derived from `elapsed` (pure function `ignitionPhase(Duration elapsed)` in timer_logic.dart); it must NOT change `currentPhase` / `remainingInPhase`. If the screen opens after 3 s, skip it.
+3. Star birth on Summary: the pool of light contracts into a star that floats up to the night sky.
+Durations 150-400 ms for UI, ease-out. Respect `MediaQuery.disableAnimations` and a Settings "Reduce motion" switch (local): glow static, no star flight.
+No BackdropFilter blur. No confetti. No sounds.
+
+## 8. Copy (warm, quiet, short; no exclamation spam, no productivity-bro language)
+| Old | New |
+|---|---|
+| Find a partner | Light your lamp |
+| Waiting for partner... | Looking for someone to study beside you... |
+| Your partner left | <name>'s lamp went out. Yours is still lit. |
+| Session complete! | You kept your lamp lit for 50 min. |
+| Report partner | Report a problem |
+Partner shown as nickname or "Anonymous student". Intent/outcome/kudos are fixed IDs rendered from a local string table, never free text.
+
+## 9. Data-model delta (approved 26 Nov 2026; update CLAUDE.md section 5 and database.rules.json)
+Under `sessions/{id}`, same per-uid pattern as `states`, `quickEnabled`, `quick`:
+```
+intents/{uid}:  revise | practice | write | read | code | other     // owner writes once
+outcomes/{uid}: finished | progress | not_today                     // owner writes once, at the end
+kudos/{uid}:    steady | thanks | great                             // kudos I send; owner writes once; session members read
+```
+Rules: writable only by that uid AND a session member, `.validate` against the fixed list, write-once (`!data.exists()`). No new top-level nodes. Pairing, queue, timer logic and history/streak logic are untouched. History entries (`users/{uid}/history/{sid}`, owner-only already) may carry optional `intent` and `outcome`.
+Give the student the exact rules diff to paste in the console AND a Rules Playground test list (guest/non-member denied; member allowed; invalid value denied; second write denied). If the Playground is flaky, verify by two-device test.
+
+## 10. Never do
+Free text anywhere in a session. New top-level RTDB nodes. Changes to pairing/queue/timer logic. Sounds, push, leaderboards, Rive, confetti, google_fonts, flutter_animate. Cream/coral. Two filled buttons on one screen. A uniform card stack as the main layout. Generic "Session complete!" copy.
