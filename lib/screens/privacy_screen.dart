@@ -25,7 +25,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 4),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Icon(Icons.check, size: 18, color: AppColors.sage),
+                const Icon(Icons.check, size: 18, color: AppColors.successText),
                 const SizedBox(width: 10),
                 Expanded(child: Text(l, style: AppText.bodySmall)),
               ]),
@@ -43,7 +43,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
         title: const Text('Confirm it is you'),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           Text('Enter your password to delete your account.',
-              style: AppText.bodySmall.copyWith(color: AppColors.muted)),
+              style: AppText.bodySmall.copyWith(color: AppColors.mutedOnLight)),
           const SizedBox(height: 12),
           AppTextField(
               label: 'Password',
@@ -98,9 +98,9 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-              color: AppColors.sageSoft, borderRadius: BorderRadius.circular(16)),
+              color: AppColors.seaglassSoft, borderRadius: BorderRadius.circular(16)),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Icon(Icons.shield_outlined, color: AppColors.sage),
+            const Icon(Icons.shield_outlined, color: AppColors.successText),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
@@ -129,13 +129,13 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
             'Anonymous session records (timer settings, status and the '
             'nickname shown in that session) and reports may remain, because '
             'they are shared with your partner and kept for safety.',
-            style: AppText.bodySmall.copyWith(color: AppColors.muted)),
+            style: AppText.bodySmall.copyWith(color: AppColors.mutedOnLight)),
         const Spacer(),
         const SizedBox(height: 24),
         FilledButton(
           style: FilledButton.styleFrom(
-              backgroundColor: AppColors.dangerSoft,
-              foregroundColor: AppColors.danger),
+              backgroundColor: AppColors.alertSoft,
+              foregroundColor: AppColors.alertText),
           onPressed: _busy ? null : _delete,
           child: Text(_busy ? 'Deleting...' : 'Delete my data'),
         ),

@@ -186,8 +186,8 @@ class _SessionScreenState extends State<SessionScreen> {
     final chip = OutlinedButton.styleFrom(
       minimumSize: const Size(0, 36),
       padding: const EdgeInsets.symmetric(horizontal: 14),
-      side: const BorderSide(color: AppColors.border, width: 1.5),
-      foregroundColor: AppColors.text,
+      side: const BorderSide(color: AppColors.line, width: 1.5),
+      foregroundColor: AppColors.ink,
       textStyle: AppText.bodySmall,
     );
     return Column(
@@ -197,7 +197,7 @@ class _SessionScreenState extends State<SessionScreen> {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Text('Quick messages', style: AppText.h3),
-              Text(hint, style: AppText.caption.copyWith(color: AppColors.muted)),
+              Text(hint, style: AppText.caption.copyWith(color: AppColors.mutedOnLight)),
             ]),
           ),
           Switch(value: _quickOn, onChanged: _toggleQuick),
@@ -230,8 +230,8 @@ class _SessionScreenState extends State<SessionScreen> {
       context,
       dismissible: false,
       icon: Icons.person_off_outlined,
-      background: AppColors.honeySoft,
-      color: AppColors.text,
+      background: AppColors.lampSoft,
+      color: AppColors.ink,
       title: 'Your partner left',
       body: 'They ended the session or lost their connection. You can finish '
           'here or find a new partner.',
@@ -307,7 +307,7 @@ class _SessionScreenState extends State<SessionScreen> {
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
-      backgroundColor: AppColors.cream,
+      backgroundColor: AppColors.paper,
       builder: (sheet) => StatefulBuilder(
         builder: (context, setState) => Padding(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
@@ -319,7 +319,7 @@ class _SessionScreenState extends State<SessionScreen> {
               const SizedBox(height: 6),
               Text(
                   'Reports are anonymous. The session ends for you right away.',
-                  style: AppText.bodySmall.copyWith(color: AppColors.muted)),
+                  style: AppText.bodySmall.copyWith(color: AppColors.mutedOnLight)),
               const SizedBox(height: 14),
               for (final r in reportReasons)
                 Padding(
@@ -335,13 +335,13 @@ class _SessionScreenState extends State<SessionScreen> {
                             horizontal: 16, vertical: 14),
                         decoration: BoxDecoration(
                           color: picked == r
-                              ? AppColors.dangerSoft
+                              ? AppColors.alertSoft
                               : AppColors.surface,
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(
                               color: picked == r
-                                  ? AppColors.danger
-                                  : AppColors.border,
+                                  ? AppColors.alertText
+                                  : AppColors.line,
                               width: 1.5),
                         ),
                         child: Row(children: [
@@ -350,8 +350,8 @@ class _SessionScreenState extends State<SessionScreen> {
                                   ? Icons.radio_button_checked
                                   : Icons.radio_button_unchecked,
                               color: picked == r
-                                  ? AppColors.danger
-                                  : AppColors.border),
+                                  ? AppColors.alertText
+                                  : AppColors.line),
                           const SizedBox(width: 12),
                           Text(_reasonLabels[r] ?? r, style: AppText.body),
                         ]),
@@ -425,7 +425,7 @@ class _SessionScreenState extends State<SessionScreen> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Text('Your partner', style: AppText.h3),
               Text(s?.names[partner] ?? 'Anonymous student',
-                  style: AppText.caption.copyWith(color: AppColors.muted)),
+                  style: AppText.caption.copyWith(color: AppColors.mutedOnLight)),
             ]),
           ),
           status,
@@ -455,7 +455,7 @@ class _SessionScreenState extends State<SessionScreen> {
       final phaseMs = (focus ? s.focusMin : s.breakMin) * 60000;
       progress = (1 - left.inMilliseconds / phaseMs).clamp(0.0, 1.0);
     }
-    final ringColor = focus ? AppColors.primary : AppColors.sage;
+    final ringColor = focus ? AppColors.ink : AppColors.successText;
 
     return PopScope(
       canPop: false, // leaving must go through "End session"
@@ -470,10 +470,10 @@ class _SessionScreenState extends State<SessionScreen> {
                     StatusChip(focus ? 'FOCUS' : 'BREAK',
                         color: ringColor,
                         background:
-                            focus ? AppColors.primarySoft : AppColors.sageSoft),
+                            focus ? AppColors.lampSoft : AppColors.seaglassSoft),
                     const Spacer(),
                     Text(cycleText,
-                        style: AppText.caption.copyWith(color: AppColors.muted)),
+                        style: AppText.caption.copyWith(color: AppColors.mutedOnLight)),
                   ]),
                   const SizedBox(height: 12),
                   Center(
@@ -492,7 +492,7 @@ class _SessionScreenState extends State<SessionScreen> {
                             strokeCap: StrokeCap.round,
                             color: ringColor,
                             backgroundColor:
-                                focus ? AppColors.border : AppColors.sageSoft,
+                                focus ? AppColors.line : AppColors.seaglassSoft,
                           ),
                         ),
                         Column(
@@ -501,7 +501,7 @@ class _SessionScreenState extends State<SessionScreen> {
                             Text(clock, style: AppText.timer),
                             Text(focus ? 'Focus time' : 'Break time',
                                 style:
-                                    AppText.body.copyWith(color: AppColors.muted)),
+                                    AppText.body.copyWith(color: AppColors.mutedOnLight)),
                           ],
                         ),
                       ]),

@@ -60,8 +60,22 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
-  # Nunito is bundled (OFL licence, see assets/fonts/OFL.txt), so it works offline.
+  # Fonts are bundled (OFL licences in assets/fonts/OFL-*.txt), so they work
+  # offline and no google_fonts package is needed. Static files, one per
+  # weight, because Flutter's fontWeight does not drive variable-font axes.
   fonts:
+    - family: Fraunces
+      fonts:
+        - asset: assets/fonts/Fraunces-Regular.ttf
+        - asset: assets/fonts/Fraunces-SemiBold.ttf
+          weight: 600
+    - family: DMSans
+      fonts:
+        - asset: assets/fonts/DMSans-Regular.ttf
+        - asset: assets/fonts/DMSans-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/DMSans-Bold.ttf
+          weight: 700
     - family: Nunito
       fonts:
         - asset: assets/fonts/Nunito-Regular.ttf

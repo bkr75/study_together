@@ -1,45 +1,91 @@
 import 'package:flutter/material.dart';
 
-/// Colour tokens from the Figma "Design System" page (same names as Figma).
+/// Colour tokens from DESIGN.md section 2 ("Two Lamps"). No other file may
+/// hard-code a colour: screens use these names or the theme's colorScheme.
 class AppColors {
-  static const cream = Color(0xFFFFF6EC); // bg/cream: screen background
-  static const surface = Color(0xFFFFFFFF); // bg/surface: cards
-  static const warm = Color(0xFFFCEBDD); // bg/warm
-  static const primary = Color(0xFFE8704F); // brand/primary (terracotta)
-  static const primaryDark = Color(0xFFC95A3C);
-  static const primarySoft = Color(0xFFFBDCCF);
-  static const sage = Color(0xFF6FA287); // breaks / studying chip
-  static const sageSoft = Color(0xFFDDEBE1);
-  static const honey = Color(0xFFF2B544); // streaks
-  static const honeySoft = Color(0xFFFCEFCB);
-  static const text = Color(0xFF3A2A24); // text/primary
-  static const muted = Color(0xFF8B7468); // text/muted
-  static const onBrand = Color(0xFFFFFFFF);
-  static const border = Color(0xFFEBDCCD); // border/default
-  static const danger = Color(0xFFD4483F);
-  static const dangerSoft = Color(0xFFFADDDA);
+  static const ink = Color(0xFF1E2440); // session background; text + buttons on light
+  static const inkRaised = Color(0xFF2A3156); // cards on ink
+  static const paper = Color(0xFFEEF0F6); // tab screens background
+  static const surface = Color(0xFFFFFFFF); // cards on paper
+  static const lamp = Color(0xFFFFB23F); // YOUR lamp, streak, highlights
+  static const seaglass = Color(0xFF8FD6C8); // PARTNER's lamp
+  static const star = Color(0xFFF2EFE8); // text on ink
+  static const mutedOnDark = Color(0xFFA9AEC8);
+  static const mutedOnLight = Color(0xFF5B6280);
+  static const success = Color(0xFF3FB68B); // fills/icons on dark only
+  static const successText = Color(0xFF1F7A5A); // success TEXT on light
+  static const alert = Color(0xFFE5484D); // fills/icons on dark only
+  static const alertText = Color(0xFFC62F34); // alert TEXT + destructive buttons on light
+
+  // Derived tints: the same hues with lower alpha, for borders and soft
+  // backgrounds. Never used as text colours.
+  static const line = Color(0x241E2440); // ink 14%: borders on paper
+  static const lineOnDark = Color(0x29F2EFE8); // star 16%: borders on ink
+  static const lampSoft = Color(0x38FFB23F); // lamp 22%: highlight tint
+  static const seaglassSoft = Color(0x4D8FD6C8); // seaglass 30%
+  static const alertSoft = Color(0x1FC62F34); // alertText 12%
 }
 
-/// Nunito text styles from Figma (size / weight / line height).
+/// Fraunces for display (timer, big numbers, titles), DM Sans for the rest.
+/// Scale from DESIGN.md section 4: 72/48/32 display, 22 title, 16 body,
+/// 14 label, 12 caption. Colour comes from the theme, so one style works on
+/// paper and on ink.
 class AppText {
-  static const _f = 'Nunito';
-  static const timer = TextStyle(fontFamily: _f, fontSize: 64, fontWeight: FontWeight.w800, height: 1.15);
-  static const title = TextStyle(fontFamily: _f, fontSize: 36, fontWeight: FontWeight.w800, height: 1.15);
-  static const h1 = TextStyle(fontFamily: _f, fontSize: 28, fontWeight: FontWeight.w700, height: 1.15);
-  static const h2 = TextStyle(fontFamily: _f, fontSize: 22, fontWeight: FontWeight.w700, height: 1.4);
-  static const h3 = TextStyle(fontFamily: _f, fontSize: 18, fontWeight: FontWeight.w600, height: 1.4);
-  static const bodyLarge = TextStyle(fontFamily: _f, fontSize: 18, height: 1.4);
-  static const body = TextStyle(fontFamily: _f, fontSize: 16, height: 1.4);
-  static const bodySmall = TextStyle(fontFamily: _f, fontSize: 14, height: 1.4);
-  static const button = TextStyle(fontFamily: _f, fontSize: 16, fontWeight: FontWeight.w700, height: 1.4);
-  static const caption = TextStyle(fontFamily: _f, fontSize: 12, fontWeight: FontWeight.w600, height: 1.4);
+  static const _display = 'Fraunces';
+  static const _body = 'DMSans';
+  // Tabular figures: every digit has the same width, so "11:11" and "10:00"
+  // do not make the countdown jiggle sideways every second.
+  static const timer = TextStyle(
+      fontFamily: _display, fontSize: 72, height: 1.1,
+      fontFeatures: [FontFeature.tabularFigures()]);
+  static const title = TextStyle(
+      fontFamily: _display, fontSize: 48, fontWeight: FontWeight.w600, height: 1.1);
+  static const h1 = TextStyle(
+      fontFamily: _display, fontSize: 32, fontWeight: FontWeight.w600, height: 1.15);
+  static const h2 = TextStyle(
+      fontFamily: _display, fontSize: 22, fontWeight: FontWeight.w600, height: 1.3);
+  static const h3 = TextStyle(
+      fontFamily: _body, fontSize: 16, fontWeight: FontWeight.w700, height: 1.4);
+  static const bodyLarge = TextStyle(
+      fontFamily: _body, fontSize: 16, fontWeight: FontWeight.w500, height: 1.45);
+  static const body = TextStyle(fontFamily: _body, fontSize: 16, height: 1.45);
+  static const bodySmall = TextStyle(fontFamily: _body, fontSize: 14, height: 1.4);
+  static const label = TextStyle(
+      fontFamily: _body, fontSize: 14, fontWeight: FontWeight.w500, height: 1.4);
+  static const button = TextStyle(
+      fontFamily: _body, fontSize: 16, fontWeight: FontWeight.w500, height: 1.4);
+  static const caption = TextStyle(
+      fontFamily: _body, fontSize: 12, fontWeight: FontWeight.w500, height: 1.4);
 }
 
-/// One ThemeData for the whole app, so screens use the stock Material widgets
-/// (FilledButton, OutlinedButton, TextButton, TextField, Switch, NavigationBar)
-/// and they already look like Figma.
-ThemeData appTheme() {
-  const pill = StadiumBorder(); // Figma buttons are fully rounded
+/// Tabs, auth screens, Settings, Privacy: paper background, ink text.
+ThemeData appTheme() => _theme(dark: false);
+
+/// Session flow (Waiting, Session, Summary): full-screen ink, immersive.
+ThemeData inkTheme() => _theme(dark: true);
+
+/// Secondary text colour for the current screen (paper or ink).
+Color mutedOf(BuildContext context) =>
+    Theme.of(context).colorScheme.onSurfaceVariant;
+
+bool isInk(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark;
+
+/// One builder for both looks, so paper and ink screens stay consistent.
+/// Stock Material widgets (FilledButton, TextField, Switch...) pick these up.
+ThemeData _theme({required bool dark}) {
+  final bg = dark ? AppColors.ink : AppColors.paper;
+  final card = dark ? AppColors.inkRaised : AppColors.surface;
+  final text = dark ? AppColors.star : AppColors.ink;
+  final muted = dark ? AppColors.mutedOnDark : AppColors.mutedOnLight;
+  final line = dark ? AppColors.lineOnDark : AppColors.line;
+  // The one filled button per screen: ink on paper, lamp on ink.
+  // (Lamp is never a button fill on light screens: 1.6:1 against paper.)
+  final fill = dark ? AppColors.lamp : AppColors.ink;
+  final onFill = dark ? AppColors.ink : AppColors.star;
+  final error = dark ? AppColors.alert : AppColors.alertText;
+
+  const pill = StadiumBorder();
   const buttonPadding = EdgeInsets.symmetric(horizontal: 24, vertical: 14);
   OutlineInputBorder field(Color c, [double w = 1.5]) => OutlineInputBorder(
       borderRadius: BorderRadius.circular(16),
@@ -47,24 +93,23 @@ ThemeData appTheme() {
 
   return ThemeData(
     useMaterial3: true,
-    fontFamily: 'Nunito',
-    scaffoldBackgroundColor: AppColors.cream,
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: AppColors.primary,
-      primary: AppColors.primary,
-      onPrimary: AppColors.onBrand,
-      primaryContainer: AppColors.primarySoft,
-      secondary: AppColors.sage,
-      secondaryContainer: AppColors.sageSoft,
-      tertiary: AppColors.honey,
-      tertiaryContainer: AppColors.honeySoft,
-      error: AppColors.danger,
-      errorContainer: AppColors.dangerSoft,
-      surface: AppColors.surface,
-      onSurface: AppColors.text,
-      onSurfaceVariant: AppColors.muted,
-      outline: AppColors.border,
-      outlineVariant: AppColors.border,
+    brightness: dark ? Brightness.dark : Brightness.light,
+    fontFamily: 'DMSans',
+    scaffoldBackgroundColor: bg,
+    colorScheme: ColorScheme(
+      brightness: dark ? Brightness.dark : Brightness.light,
+      primary: fill,
+      onPrimary: onFill,
+      secondary: dark ? AppColors.seaglass : AppColors.successText,
+      onSecondary: dark ? AppColors.ink : AppColors.surface,
+      error: error,
+      onError: AppColors.surface,
+      surface: card,
+      onSurface: text,
+      onSurfaceVariant: muted,
+      outline: muted, // component borders need 3:1, so muted, not line
+      outlineVariant: line,
+      surfaceContainerHighest: card,
     ),
     textTheme: const TextTheme(
       displayLarge: AppText.timer,
@@ -77,34 +122,24 @@ ThemeData appTheme() {
       bodyMedium: AppText.body,
       bodySmall: AppText.bodySmall,
       labelLarge: AppText.button,
+      labelMedium: AppText.label,
       labelSmall: AppText.caption,
-    ).apply(bodyColor: AppColors.text, displayColor: AppColors.text),
-    appBarTheme: const AppBarTheme(
-      backgroundColor: AppColors.cream,
-      foregroundColor: AppColors.text,
+    ).apply(bodyColor: text, displayColor: text),
+    iconTheme: IconThemeData(color: text),
+    appBarTheme: AppBarTheme(
+      backgroundColor: bg,
+      foregroundColor: text,
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: true,
-      titleTextStyle: TextStyle(
-          fontFamily: 'Nunito', fontSize: 18, fontWeight: FontWeight.w700,
-          color: AppColors.text),
+      titleTextStyle: AppText.h2.copyWith(color: text),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: AppColors.primary,
-        foregroundColor: AppColors.onBrand,
-        shape: pill,
-        padding: buttonPadding,
-        minimumSize: const Size(0, 54),
-        textStyle: AppText.button,
-      ),
-    ),
-    // ElevatedButton is still used by older screens: make it look like Primary.
-    elevatedButtonTheme: ElevatedButtonThemeData(
-      style: ElevatedButton.styleFrom(
-        backgroundColor: AppColors.primary,
-        foregroundColor: AppColors.onBrand,
-        elevation: 0,
+        backgroundColor: fill,
+        foregroundColor: onFill,
+        disabledBackgroundColor: line,
+        disabledForegroundColor: muted,
         shape: pill,
         padding: buttonPadding,
         minimumSize: const Size(0, 54),
@@ -113,9 +148,8 @@ ThemeData appTheme() {
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        foregroundColor: AppColors.primaryDark,
-        backgroundColor: AppColors.surface,
-        side: const BorderSide(color: AppColors.primary, width: 2),
+        foregroundColor: text,
+        side: BorderSide(color: muted, width: 1.5),
         shape: pill,
         padding: buttonPadding,
         minimumSize: const Size(0, 54),
@@ -124,46 +158,59 @@ ThemeData appTheme() {
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
-        foregroundColor: AppColors.primaryDark,
+        foregroundColor: text,
         shape: pill,
+        minimumSize: const Size(48, 48),
         textStyle: AppText.button,
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: AppColors.surface,
-      hintStyle: AppText.body.copyWith(color: AppColors.muted),
-      helperStyle: AppText.caption.copyWith(color: AppColors.muted),
-      errorStyle: AppText.caption.copyWith(color: AppColors.danger),
-      prefixIconColor: AppColors.muted,
+      fillColor: card,
+      hintStyle: AppText.body.copyWith(color: muted),
+      helperStyle: AppText.caption.copyWith(color: muted),
+      errorStyle: AppText.caption.copyWith(color: error),
+      prefixIconColor: muted,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-      enabledBorder: field(AppColors.border),
-      focusedBorder: field(AppColors.primary, 2),
-      errorBorder: field(AppColors.danger),
-      focusedErrorBorder: field(AppColors.danger, 2),
+      enabledBorder: field(muted, 1),
+      focusedBorder: field(text, 2),
+      errorBorder: field(error),
+      focusedErrorBorder: field(error, 2),
     ),
     switchTheme: SwitchThemeData(
-      thumbColor: const WidgetStatePropertyAll(AppColors.surface),
-      trackColor: WidgetStateProperty.resolveWith((s) =>
-          s.contains(WidgetState.selected) ? AppColors.primary : AppColors.border),
-      trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
+      thumbColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected) ? onFill : muted),
+      trackColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected) ? fill : card),
+      trackOutlineColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected) ? fill : muted),
     ),
+    progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: fill, linearTrackColor: line, circularTrackColor: line),
     navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: AppColors.surface,
-      indicatorColor: Colors.transparent, // Figma: colour change only, no pill
+      backgroundColor: card,
+      indicatorColor: AppColors.lampSoft,
       height: 72,
-      labelTextStyle: WidgetStateProperty.resolveWith((s) => AppText.caption.copyWith(
-          color: s.contains(WidgetState.selected) ? AppColors.primary : AppColors.muted)),
-      iconTheme: WidgetStateProperty.resolveWith((s) => IconThemeData(
-          color: s.contains(WidgetState.selected) ? AppColors.primary : AppColors.muted)),
+      labelTextStyle: WidgetStateProperty.resolveWith((s) => AppText.caption
+          .copyWith(color: s.contains(WidgetState.selected) ? text : muted)),
+      iconTheme: WidgetStateProperty.resolveWith((s) =>
+          IconThemeData(color: s.contains(WidgetState.selected) ? text : muted)),
     ),
     dialogTheme: DialogThemeData(
-      backgroundColor: AppColors.surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      titleTextStyle: AppText.h2.copyWith(color: AppColors.text),
-      contentTextStyle: AppText.body.copyWith(color: AppColors.text),
+      backgroundColor: card,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+      titleTextStyle: AppText.h2.copyWith(color: text),
+      contentTextStyle: AppText.body.copyWith(color: text),
     ),
-    snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
-    dividerTheme: const DividerThemeData(color: AppColors.border),
+    bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: bg, dragHandleColor: muted),
+    // Snackbars are the reverse of the page, so they stand out on both looks.
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: dark ? AppColors.star : AppColors.ink,
+      contentTextStyle:
+          AppText.bodySmall.copyWith(color: dark ? AppColors.ink : AppColors.star),
+    ),
+    dividerTheme: DividerThemeData(color: line),
   );
 }

@@ -47,16 +47,16 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: AppColors.border),
+          border: Border.all(color: AppColors.line),
         ),
         child: Row(children: [
           IconTile(icon,
-              size: 44, radius: 14, background: bg, color: AppColors.text),
+              size: 44, radius: 14, background: bg, color: AppColors.ink),
           const SizedBox(width: 14),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(title, style: AppText.h3),
-              Text(body, style: AppText.bodySmall.copyWith(color: AppColors.muted)),
+              Text(body, style: AppText.bodySmall.copyWith(color: AppColors.mutedOnLight)),
             ]),
           ),
         ]),
@@ -76,15 +76,15 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
             Text(
                 'Jump in as a guest, or create a free account to keep your '
                 'history and streak. Your partner only ever sees a nickname.',
-                style: AppText.bodyLarge.copyWith(color: AppColors.muted)),
+                style: AppText.bodyLarge.copyWith(color: AppColors.mutedOnLight)),
             const SizedBox(height: 16),
-            _feature(Icons.shield_outlined, AppColors.sageSoft,
+            _feature(Icons.shield_outlined, AppColors.seaglassSoft,
                 'Private by default', 'Partners only see a nickname.'),
             const SizedBox(height: 12),
-            _feature(Icons.group_outlined, AppColors.primarySoft, 'Paired 1:1',
+            _feature(Icons.group_outlined, AppColors.lampSoft, 'Paired 1:1',
                 'One partner, same timer.'),
             const SizedBox(height: 12),
-            _feature(Icons.bolt_outlined, AppColors.honeySoft, 'Instant',
+            _feature(Icons.bolt_outlined, AppColors.lampSoft, 'Instant',
                 'No scheduling. Start in seconds.'),
             const Spacer(),
             const SizedBox(height: 16),
@@ -94,7 +94,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                   ? const SizedBox.square(
                       dimension: 22,
                       child: CircularProgressIndicator(
-                          strokeWidth: 2.5, color: AppColors.onBrand))
+                          strokeWidth: 2.5, color: AppColors.star))
                   : const Text('Continue as guest'),
             ),
             const SizedBox(height: 16),

@@ -129,7 +129,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(line,
                     textAlign: TextAlign.center,
-                    style: AppText.caption.copyWith(color: AppColors.muted)),
+                    style: AppText.caption.copyWith(color: AppColors.mutedOnLight)),
               ),
           ]),
         );

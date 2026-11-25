@@ -73,19 +73,19 @@ class _WaitingScreenState extends State<WaitingScreen> {
               height: size,
               decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: AppColors.primarySoft.withValues(alpha: alpha)),
+                  color: AppColors.lampSoft.withValues(alpha: alpha)),
             ),
           Container(
             width: 108,
             height: 108,
             decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: AppColors.primary.withValues(alpha: 0.35)),
+                color: AppColors.ink.withValues(alpha: 0.35)),
           ),
           const IconTile.circle(Icons.person_outline,
-              size: 64, background: AppColors.primary, color: AppColors.onBrand),
-          const Positioned(top: 30, right: 36, child: _Dot(AppColors.sage)),
-          const Positioned(bottom: 66, left: 30, child: _Dot(AppColors.honey)),
+              size: 64, background: AppColors.ink, color: AppColors.star),
+          const Positioned(top: 30, right: 36, child: _Dot(AppColors.successText)),
+          const Positioned(bottom: 66, left: 30, child: _Dot(AppColors.lamp)),
         ]),
       );
 
@@ -116,13 +116,13 @@ class _WaitingScreenState extends State<WaitingScreen> {
                   : "We'll pair you with the next student who picks the same "
                       'session. This is anonymous.',
               textAlign: TextAlign.center,
-              style: AppText.body.copyWith(color: AppColors.muted)),
+              style: AppText.body.copyWith(color: AppColors.mutedOnLight)),
           const SizedBox(height: 14),
           Center(
             child: StatusChip(
                 '${p.focusMin} / ${p.breakMin} · Waiting $clock',
-                color: AppColors.primary,
-                background: AppColors.primarySoft),
+                color: AppColors.ink,
+                background: AppColors.lampSoft),
           ),
           if (_error != null) ...[
             const SizedBox(height: 14),

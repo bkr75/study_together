@@ -11,7 +11,7 @@ Future<Preset?> showCustomPresetDialog(BuildContext context) {
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    backgroundColor: AppColors.cream,
+    backgroundColor: AppColors.paper,
     builder: (sheet) => StatefulBuilder(
       builder: (context, setState) {
         // Steps through the same allowed values the validation uses.
@@ -21,9 +21,9 @@ Future<Preset?> showCustomPresetDialog(BuildContext context) {
           Widget round(IconData icon, String label, int? to) => IconButton(
                 tooltip: label,
                 style: IconButton.styleFrom(
-                    backgroundColor: AppColors.primarySoft,
-                    foregroundColor: AppColors.primaryDark,
-                    disabledBackgroundColor: AppColors.warm),
+                    backgroundColor: AppColors.lampSoft,
+                    foregroundColor: AppColors.ink,
+                    disabledBackgroundColor: AppColors.paper),
                 icon: Icon(icon, size: 20),
                 onPressed: to == null ? null : () => setState(() => onPick(to)),
               );
@@ -37,7 +37,7 @@ Future<Preset?> showCustomPresetDialog(BuildContext context) {
                     children: [
                       Text(title, style: AppText.body),
                       Text(range,
-                          style: AppText.caption.copyWith(color: AppColors.muted)),
+                          style: AppText.caption.copyWith(color: AppColors.mutedOnLight)),
                     ]),
               ),
               round(Icons.remove, 'Less $title',
@@ -73,7 +73,7 @@ Future<Preset?> showCustomPresetDialog(BuildContext context) {
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                    color: AppColors.honeySoft,
+                    color: AppColors.lampSoft,
                     borderRadius: BorderRadius.circular(16)),
                 child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   const Icon(Icons.lightbulb_outline, size: 20),

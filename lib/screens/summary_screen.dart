@@ -56,7 +56,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
   void _showSaveSheet() => showModalBottomSheet(
         context: context,
         showDragHandle: true,
-        backgroundColor: AppColors.cream,
+        backgroundColor: AppColors.paper,
         builder: (sheet) => Padding(
           padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
           child: Column(
@@ -65,7 +65,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
             children: [
               const Center(
                 child: IconTile.circle(Icons.cloud_outlined,
-                    background: AppColors.honeySoft, color: AppColors.primary),
+                    background: AppColors.lampSoft, color: AppColors.ink),
               ),
               const SizedBox(height: 16),
               const Text('Keep your streak safe',
@@ -75,7 +75,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
                   'Create a free account so your history and streak stay with '
                   'you, even if you switch phones.',
                   textAlign: TextAlign.center,
-                  style: AppText.bodySmall.copyWith(color: AppColors.muted)),
+                  style: AppText.bodySmall.copyWith(color: AppColors.mutedOnLight)),
               const SizedBox(height: 20),
               FilledButton(
                 onPressed: () {
@@ -108,14 +108,14 @@ class _SummaryScreenState extends State<SummaryScreen> {
                 ? Container(
                     padding: const EdgeInsets.all(10),
                     decoration: const BoxDecoration(
-                        color: AppColors.honeySoft, shape: BoxShape.circle),
+                        color: AppColors.lampSoft, shape: BoxShape.circle),
                     child: const IconTile.circle(Icons.favorite_border,
                         size: 76,
-                        background: AppColors.honey,
-                        color: AppColors.onBrand),
+                        background: AppColors.lamp,
+                        color: AppColors.star),
                   )
                 : const IconTile.circle(Icons.outlined_flag,
-                    size: 96, background: AppColors.warm, color: AppColors.text),
+                    size: 96, background: AppColors.paper, color: AppColors.ink),
           ),
           const SizedBox(height: 20),
           Text(done ? 'Session complete!' : 'Session ended early',
@@ -128,7 +128,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
                   : "That's okay. Every minute of focus counts, and you can "
                       "start again whenever you're ready.",
               textAlign: TextAlign.center,
-              style: AppText.body.copyWith(color: AppColors.muted)),
+              style: AppText.body.copyWith(color: AppColors.mutedOnLight)),
           // Numbers only for a full session: they come straight from the
           // session settings, nothing has to be estimated.
           if (done) ...[
@@ -137,8 +137,8 @@ class _SummaryScreenState extends State<SummaryScreen> {
               Expanded(
                 child: StatTile(
                     icon: Icons.schedule,
-                    iconColor: AppColors.primary,
-                    iconBackground: AppColors.primarySoft,
+                    iconColor: AppColors.ink,
+                    iconBackground: AppColors.lampSoft,
                     value: '${s.focusMin * s.cycles} min',
                     label: 'Focused'),
               ),
@@ -146,8 +146,8 @@ class _SummaryScreenState extends State<SummaryScreen> {
               Expanded(
                 child: StatTile(
                     icon: Icons.repeat,
-                    iconColor: AppColors.sage,
-                    iconBackground: AppColors.sageSoft,
+                    iconColor: AppColors.successText,
+                    iconBackground: AppColors.seaglassSoft,
                     value: '${s.cycles} / ${s.cycles}',
                     label: 'Cycles'),
               ),
@@ -190,7 +190,7 @@ class ReportSentScreen extends StatelessWidget {
           const SizedBox(height: 24),
           const Center(
             child: IconTile.circle(Icons.check,
-                size: 96, background: AppColors.sageSoft, color: AppColors.sage),
+                size: 96, background: AppColors.seaglassSoft, color: AppColors.successText),
           ),
           const SizedBox(height: 20),
           const Text('Thanks for letting us know',
@@ -200,7 +200,7 @@ class ReportSentScreen extends StatelessWidget {
               "We've recorded your report and ended the session. You won't be "
               'paired with this partner again in this session.',
               textAlign: TextAlign.center,
-              style: AppText.body.copyWith(color: AppColors.muted)),
+              style: AppText.body.copyWith(color: AppColors.mutedOnLight)),
           const Spacer(),
           FilledButton(
               onPressed: () => goHome(context),

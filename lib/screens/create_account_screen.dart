@@ -72,7 +72,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
           Text(
               'Optional. Create an account so your history and streak follow '
               'you to any device.',
-              style: AppText.body.copyWith(color: AppColors.muted)),
+              style: AppText.body.copyWith(color: AppColors.mutedOnLight)),
           const SizedBox(height: 14),
           AppTextField(
             label: 'Display name (optional)',
@@ -114,15 +114,15 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                     width: 26,
                     height: 26,
                     decoration: BoxDecoration(
-                      color: _agreed ? AppColors.primary : AppColors.surface,
+                      color: _agreed ? AppColors.ink : AppColors.surface,
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
-                          color: _agreed ? AppColors.primary : AppColors.border,
+                          color: _agreed ? AppColors.ink : AppColors.line,
                           width: 1.5),
                     ),
                     child: _agreed
                         ? const Icon(Icons.check,
-                            size: 18, color: AppColors.onBrand)
+                            size: 18, color: AppColors.star)
                         : null,
                   ),
                   const SizedBox(width: 10),
@@ -131,7 +131,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                         'I agree to the privacy notice and to be kind during '
                         'sessions.',
                         style:
-                            AppText.bodySmall.copyWith(color: AppColors.muted)),
+                            AppText.bodySmall.copyWith(color: AppColors.mutedOnLight)),
                   ),
                 ]),
               ),
@@ -169,7 +169,7 @@ class AccountCreatedScreen extends StatelessWidget {
           const Spacer(),
           const Center(
             child: IconTile.circle(Icons.check,
-                size: 96, background: AppColors.sageSoft, color: AppColors.sage),
+                size: 96, background: AppColors.seaglassSoft, color: AppColors.successText),
           ),
           const SizedBox(height: 24),
           const Text("You're all set!",
@@ -177,13 +177,13 @@ class AccountCreatedScreen extends StatelessWidget {
           const SizedBox(height: 12),
           Text('Your account is ready. Your history and streak are now saved.',
               textAlign: TextAlign.center,
-              style: AppText.body.copyWith(color: AppColors.muted)),
+              style: AppText.body.copyWith(color: AppColors.mutedOnLight)),
           const SizedBox(height: 20),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: cardDecoration(),
             child: Row(children: [
-              const Icon(Icons.mail_outline, color: AppColors.primary),
+              const Icon(Icons.mail_outline, color: AppColors.ink),
               const SizedBox(width: 12),
               Expanded(
                 child: Text('Signed in as $email',

@@ -31,7 +31,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
           Text(
               'Finish a study session and it will show up here with your streak.',
               textAlign: TextAlign.center,
-              style: AppText.body.copyWith(color: AppColors.muted)),
+              style: AppText.body.copyWith(color: AppColors.mutedOnLight)),
           const SizedBox(height: 24),
           SizedBox(
             width: double.infinity,
@@ -52,7 +52,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
       if (day != lastDay) {
         rows.add(Padding(
           padding: const EdgeInsets.only(top: 16, bottom: 8),
-          child: Text(day, style: AppText.h3.copyWith(color: AppColors.muted)),
+          child: Text(day, style: AppText.h3.copyWith(color: AppColors.mutedOnLight)),
         ));
         lastDay = day;
       }
@@ -84,8 +84,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
           Expanded(
             child: StatTile(
                 icon: Icons.local_fire_department_outlined,
-                iconColor: AppColors.honey,
-                iconBackground: AppColors.honeySoft,
+                iconColor: AppColors.lamp,
+                iconBackground: AppColors.lampSoft,
                 value: '$streak day${streak == 1 ? '' : 's'}',
                 label: 'Streak'),
           ),
@@ -93,8 +93,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
           Expanded(
             child: StatTile(
                 icon: Icons.group_outlined,
-                iconColor: AppColors.primaryDark,
-                iconBackground: AppColors.primarySoft,
+                iconColor: AppColors.ink,
+                iconBackground: AppColors.lampSoft,
                 value: '${history.length}',
                 label: 'Sessions'),
           ),
@@ -102,8 +102,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
           Expanded(
             child: StatTile(
                 icon: Icons.schedule,
-                iconColor: AppColors.sage,
-                iconBackground: AppColors.sageSoft,
+                iconColor: AppColors.successText,
+                iconBackground: AppColors.seaglassSoft,
                 value: formatMinutes(focusedMinutes(history)),
                 label: 'Focused'),
           ),
@@ -152,7 +152,7 @@ class WeekChart extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('Last 7 days', style: AppText.h3),
         Text('${formatMinutes(minutes.fold(0, (a, b) => a + b))} focused',
-            style: AppText.bodySmall.copyWith(color: AppColors.muted)),
+            style: AppText.bodySmall.copyWith(color: AppColors.mutedOnLight)),
         const SizedBox(height: 12),
         Row(
           crossAxisAlignment: CrossAxisAlignment.end,
@@ -163,14 +163,14 @@ class WeekChart extends StatelessWidget {
                   label: '${minutes[i]} minutes',
                   child: Column(children: [
                     Text(minutes[i] == 0 ? '' : '${minutes[i]}',
-                        style: AppText.caption.copyWith(color: AppColors.muted)),
+                        style: AppText.caption.copyWith(color: AppColors.mutedOnLight)),
                     const SizedBox(height: 4),
                     Container(
                       margin: const EdgeInsets.symmetric(horizontal: 6),
                       // A 4px stub keeps empty days visible as a baseline.
                       height: top == 0 ? 4 : 4 + (_maxBar - 4) * minutes[i] / top,
                       decoration: BoxDecoration(
-                        color: i == 6 ? AppColors.primary : AppColors.primarySoft,
+                        color: i == 6 ? AppColors.ink : AppColors.lampSoft,
                         borderRadius: BorderRadius.circular(6),
                       ),
                     ),
@@ -182,7 +182,7 @@ class WeekChart extends StatelessWidget {
                                 .weekday -
                             1],
                         style: AppText.caption.copyWith(
-                            color: i == 6 ? AppColors.text : AppColors.muted)),
+                            color: i == 6 ? AppColors.ink : AppColors.mutedOnLight)),
                   ]),
                 ),
               ),
@@ -212,7 +212,7 @@ class HistoryRow extends StatelessWidget {
       child: Row(children: [
         h.completed
             ? const IconTile(Icons.check,
-                background: AppColors.sageSoft, color: AppColors.sage)
+                background: AppColors.seaglassSoft, color: AppColors.successText)
             : const IconTile(Icons.close),
         const SizedBox(width: 14),
         Expanded(
@@ -221,12 +221,12 @@ class HistoryRow extends StatelessWidget {
                 '${custom ? 'Custom ' : ''}${h.focusMin} / ${h.breakMin} session',
                 style: AppText.bodyLarge),
             Text('$day · ${_two(h.startedAt.hour)}:${_two(h.startedAt.minute)}',
-                style: AppText.bodySmall.copyWith(color: AppColors.muted)),
+                style: AppText.bodySmall.copyWith(color: AppColors.mutedOnLight)),
           ]),
         ),
         Text(h.completed ? 'Completed' : 'Ended early',
             style: AppText.caption.copyWith(
-                color: h.completed ? AppColors.sage : AppColors.muted)),
+                color: h.completed ? AppColors.successText : AppColors.mutedOnLight)),
       ]),
     );
   }

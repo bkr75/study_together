@@ -18,7 +18,7 @@ Future<void> showEditNameSheet(BuildContext context) => showModalBottomSheet(
       context: context,
       isScrollControlled: true, // lets the sheet move above the keyboard
       showDragHandle: true,
-      backgroundColor: AppColors.cream,
+      backgroundColor: AppColors.paper,
       builder: (_) => const _EditNameSheet(),
     );
 
@@ -68,7 +68,7 @@ class _EditNameSheetState extends State<_EditNameSheet> {
               const SizedBox(height: 8),
               Text(
                   'Partners only see this nickname. You can change it anytime.',
-                  style: AppText.bodySmall.copyWith(color: AppColors.muted)),
+                  style: AppText.bodySmall.copyWith(color: AppColors.mutedOnLight)),
               const SizedBox(height: 16),
               AppTextField(
                 label: 'Nickname',
@@ -140,7 +140,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         Expanded(
           child: StatTile(
               icon: Icons.check,
-              iconColor: AppColors.primary,
+              iconColor: AppColors.ink,
               value: '${history.length}',
               label: 'Sessions'),
         ),
@@ -148,7 +148,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         Expanded(
           child: StatTile(
               icon: Icons.local_fire_department_outlined,
-              iconColor: AppColors.primary,
+              iconColor: AppColors.ink,
               value: '${streakFromHistory(history, DateTime.now())}',
               label: 'Day streak'),
         ),
@@ -156,7 +156,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         Expanded(
           child: StatTile(
               icon: Icons.timer_outlined,
-              iconColor: AppColors.text,
+              iconColor: AppColors.ink,
               value: formatMinutes(focusedMinutes(history)),
               label: 'Focused'),
         ),
@@ -216,7 +216,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ? 'Your data is saved on this device only.'
                         : user?.email ?? '',
                     textAlign: TextAlign.center,
-                    style: AppText.bodySmall.copyWith(color: AppColors.muted)),
+                    style: AppText.bodySmall.copyWith(color: AppColors.mutedOnLight)),
                 if (!guest) ...[
                   const SizedBox(height: 6),
                   Wrap(
@@ -228,25 +228,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 12, vertical: 5),
                         decoration: BoxDecoration(
-                            color: AppColors.sageSoft,
+                            color: AppColors.seaglassSoft,
                             borderRadius: BorderRadius.circular(999)),
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
                           const Icon(Icons.check,
-                              size: 16, color: AppColors.sage),
+                              size: 16, color: AppColors.successText),
                           const SizedBox(width: 6),
                           Text('Account saved',
                               style: AppText.caption
-                                  .copyWith(color: AppColors.sage)),
+                                  .copyWith(color: AppColors.successText)),
                         ]),
                       ),
                       // Information only: unverified users can use everything.
                       verified
                           ? const StatusChip('Verified',
-                              color: AppColors.sage,
-                              background: AppColors.sageSoft)
+                              color: AppColors.successText,
+                              background: AppColors.seaglassSoft)
                           : const StatusChip('Not verified',
-                              color: AppColors.honey,
-                              background: AppColors.honeySoft),
+                              color: AppColors.lamp,
+                              background: AppColors.lampSoft),
                     ],
                   ),
                 ],
@@ -331,16 +331,16 @@ class _BadgePill extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
-              color: earned ? AppColors.honeySoft : AppColors.warm,
+              color: earned ? AppColors.lampSoft : AppColors.paper,
               borderRadius: BorderRadius.circular(999),
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Icon(icon,
-                  size: 18, color: earned ? AppColors.honey : AppColors.muted),
+                  size: 18, color: earned ? AppColors.lamp : AppColors.mutedOnLight),
               const SizedBox(width: 6),
               Text(title,
                   style: AppText.caption.copyWith(
-                      color: earned ? AppColors.text : AppColors.muted)),
+                      color: earned ? AppColors.ink : AppColors.mutedOnLight)),
             ]),
           ),
         ),

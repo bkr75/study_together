@@ -10,7 +10,7 @@ BoxDecoration cardDecoration({Color color = AppColors.surface}) =>
     BoxDecoration(
       color: color,
       borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: AppColors.border, width: 1.5),
+      border: Border.all(color: AppColors.line, width: 1.5),
     );
 
 /// A coloured square or circle with an icon inside (icon tiles, empty states).
@@ -23,8 +23,8 @@ class IconTile extends StatelessWidget {
   const IconTile(
     this.icon, {
     super.key,
-    this.background = AppColors.primarySoft,
-    this.color = AppColors.primaryDark,
+    this.background = AppColors.lampSoft,
+    this.color = AppColors.ink,
     this.size = 40,
     this.radius = 10,
   });
@@ -33,8 +33,8 @@ class IconTile extends StatelessWidget {
   const IconTile.circle(
     this.icon, {
     super.key,
-    this.background = AppColors.primarySoft,
-    this.color = AppColors.primaryDark,
+    this.background = AppColors.lampSoft,
+    this.color = AppColors.ink,
     this.size = 64,
   }) : radius = 999;
 
@@ -73,7 +73,7 @@ PreferredSizeWidget topBar(BuildContext context, String title) => AppBar(
             decoration: BoxDecoration(
               color: AppColors.surface,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.border),
+              border: Border.all(color: AppColors.line),
             ),
             child: const Icon(Icons.arrow_back, size: 20),
           ),
@@ -81,7 +81,7 @@ PreferredSizeWidget topBar(BuildContext context, String title) => AppBar(
       ),
     ),
   ),
-  title: Text(title, style: AppText.h2.copyWith(color: AppColors.text)),
+  title: Text(title, style: AppText.h2.copyWith(color: AppColors.ink)),
 );
 
 /// Settings Row component: icon tile, title, optional value, chevron or a
@@ -121,13 +121,13 @@ class SettingsRow extends StatelessWidget {
                 child: Text(
                   value!,
                   overflow: TextOverflow.ellipsis,
-                  style: AppText.bodySmall.copyWith(color: AppColors.muted),
+                  style: AppText.bodySmall.copyWith(color: AppColors.mutedOnLight),
                 ),
               ),
             ?trailing,
             if (trailing == null && onTap != null) ...[
               const SizedBox(width: 8),
-              const Icon(Icons.chevron_right, color: AppColors.muted),
+              const Icon(Icons.chevron_right, color: AppColors.mutedOnLight),
             ],
           ],
         ),
@@ -145,7 +145,7 @@ class SectionLabel extends StatelessWidget {
     padding: const EdgeInsets.only(bottom: 8),
     child: Text(
       text.toUpperCase(),
-      style: AppText.caption.copyWith(color: AppColors.muted),
+      style: AppText.caption.copyWith(color: AppColors.mutedOnLight),
     ),
   );
 }
@@ -162,7 +162,7 @@ class StatTile extends StatelessWidget {
     required this.icon,
     required this.value,
     required this.label,
-    this.iconColor = AppColors.primaryDark,
+    this.iconColor = AppColors.ink,
     this.iconBackground,
   });
 
@@ -183,7 +183,7 @@ class StatTile extends StatelessWidget {
                 color: iconColor,
               ),
         FittedBox(child: Text(value, style: AppText.h2)),
-        Text(label, style: AppText.caption.copyWith(color: AppColors.muted)),
+        Text(label, style: AppText.caption.copyWith(color: AppColors.mutedOnLight)),
       ],
     ),
   );
@@ -201,8 +201,8 @@ class Avatar extends StatelessWidget {
       return const IconTile.circle(
         Icons.person_outline,
         size: 96,
-        background: AppColors.sageSoft,
-        color: AppColors.sage,
+        background: AppColors.seaglassSoft,
+        color: AppColors.successText,
       );
     }
     return Container(
@@ -210,12 +210,12 @@ class Avatar extends StatelessWidget {
       height: 96,
       alignment: Alignment.center,
       decoration: const BoxDecoration(
-        color: AppColors.primarySoft,
+        color: AppColors.lampSoft,
         shape: BoxShape.circle,
       ),
       child: Text(
         n.characters.first.toUpperCase(),
-        style: AppText.title.copyWith(color: AppColors.primaryDark),
+        style: AppText.title.copyWith(color: AppColors.ink),
       ),
     );
   }
@@ -237,7 +237,7 @@ class SaveBanner extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(
-      color: AppColors.honeySoft,
+      color: AppColors.lampSoft,
       borderRadius: BorderRadius.circular(16),
     ),
     child: Column(
@@ -249,7 +249,7 @@ class SaveBanner extends StatelessWidget {
             const IconTile(
               Icons.cloud_outlined,
               background: AppColors.surface,
-              color: AppColors.primary,
+              color: AppColors.ink,
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -259,7 +259,7 @@ class SaveBanner extends StatelessWidget {
                   Text(title, style: AppText.h3),
                   Text(
                     body,
-                    style: AppText.bodySmall.copyWith(color: AppColors.muted),
+                    style: AppText.bodySmall.copyWith(color: AppColors.mutedOnLight),
                   ),
                 ],
               ),
@@ -348,8 +348,8 @@ class _AppTextFieldState extends State<AppTextField> {
 
 /// "Danger" button from Figma: soft red background, red text.
 final dangerSoftStyle = FilledButton.styleFrom(
-  backgroundColor: AppColors.dangerSoft,
-  foregroundColor: AppColors.danger,
+  backgroundColor: AppColors.alertSoft,
+  foregroundColor: AppColors.alertText,
 );
 
 /// Figma dialog layout: round icon, title, body, then full-width buttons.
@@ -357,8 +357,8 @@ final dangerSoftStyle = FilledButton.styleFrom(
 Future<T?> showFigmaDialog<T>(
   BuildContext context, {
   required IconData icon,
-  Color background = AppColors.primarySoft,
-  Color color = AppColors.primaryDark,
+  Color background = AppColors.lampSoft,
+  Color color = AppColors.ink,
   required String title,
   required String body,
   required List<Widget> Function(BuildContext dialogContext) actions,
@@ -392,7 +392,7 @@ Future<T?> showFigmaDialog<T>(
             Text(
               body,
               textAlign: TextAlign.center,
-              style: AppText.bodySmall.copyWith(color: AppColors.muted),
+              style: AppText.bodySmall.copyWith(color: AppColors.mutedOnLight),
             ),
             const SizedBox(height: 20),
             for (final (i, a) in actions(ctx).indexed) ...[
@@ -418,8 +418,8 @@ Future<bool> showConfirmDialog(
     await showFigmaDialog<bool>(
       context,
       icon: icon,
-      background: danger ? AppColors.dangerSoft : AppColors.primarySoft,
-      color: danger ? AppColors.danger : AppColors.primaryDark,
+      background: danger ? AppColors.alertSoft : AppColors.lampSoft,
+      color: danger ? AppColors.alertText : AppColors.ink,
       title: title,
       body: body,
       actions: (ctx) => [
@@ -450,16 +450,16 @@ class StatusChip extends StatelessWidget {
 
   const StatusChip.studying({super.key})
     : label = 'Studying',
-      color = AppColors.sage,
-      background = AppColors.sageSoft;
+      color = AppColors.successText,
+      background = AppColors.seaglassSoft;
   const StatusChip.onBreak({super.key})
     : label = 'On Break',
-      color = AppColors.honey,
-      background = AppColors.honeySoft;
+      color = AppColors.lamp,
+      background = AppColors.lampSoft;
   const StatusChip.ended({super.key})
     : label = 'Left',
-      color = AppColors.muted,
-      background = AppColors.warm;
+      color = AppColors.mutedOnLight,
+      background = AppColors.paper;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -477,7 +477,7 @@ class StatusChip extends StatelessWidget {
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
         const SizedBox(width: 6),
-        Text(label, style: AppText.caption.copyWith(color: AppColors.text)),
+        Text(label, style: AppText.caption.copyWith(color: AppColors.ink)),
       ],
     ),
   );
@@ -491,7 +491,7 @@ class StreakChip extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
     decoration: BoxDecoration(
-      color: AppColors.honeySoft,
+      color: AppColors.lampSoft,
       borderRadius: BorderRadius.circular(999),
     ),
     child: Row(
@@ -500,10 +500,10 @@ class StreakChip extends StatelessWidget {
         const Icon(
           Icons.local_fire_department_outlined,
           size: 16,
-          color: AppColors.honey,
+          color: AppColors.lamp,
         ),
         const SizedBox(width: 6),
-        Text(text, style: AppText.caption.copyWith(color: AppColors.text)),
+        Text(text, style: AppText.caption.copyWith(color: AppColors.ink)),
       ],
     ),
   );
@@ -550,14 +550,14 @@ class LinkLine extends StatelessWidget {
     onPressed: onTap,
     child: Text.rich(
       TextSpan(
-        style: AppText.bodySmall.copyWith(color: AppColors.muted),
+        style: AppText.bodySmall.copyWith(color: AppColors.mutedOnLight),
         children: [
           TextSpan(text: '$text '),
           TextSpan(
             text: link,
             style: const TextStyle(
               fontWeight: FontWeight.w700,
-              color: AppColors.primaryDark,
+              color: AppColors.ink,
             ),
           ),
         ],
@@ -582,18 +582,18 @@ class ErrorBanner extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
-      color: AppColors.dangerSoft,
+      color: AppColors.alertSoft,
       borderRadius: BorderRadius.circular(16),
     ),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Icon(Icons.close, color: AppColors.danger, size: 20),
+        const Icon(Icons.close, color: AppColors.alertText, size: 20),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
             text,
-            style: AppText.bodySmall.copyWith(color: AppColors.danger),
+            style: AppText.bodySmall.copyWith(color: AppColors.alertText),
           ),
         ),
       ],

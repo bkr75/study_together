@@ -50,18 +50,18 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Ink(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             decoration: BoxDecoration(
-              color: on ? AppColors.primarySoft : AppColors.surface,
+              color: on ? AppColors.lampSoft : AppColors.surface,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                  color: on ? AppColors.primary : AppColors.border,
+                  color: on ? AppColors.ink : AppColors.line,
                   width: on ? 2 : 1.5),
             ),
             child: Row(children: [
               IconTile(Icons.schedule,
                   size: 44,
                   radius: 12,
-                  background: on ? AppColors.primary : AppColors.primarySoft,
-                  color: on ? AppColors.onBrand : AppColors.primaryDark),
+                  background: on ? AppColors.ink : AppColors.lampSoft,
+                  color: on ? AppColors.star : AppColors.ink),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -70,7 +70,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   Text(
                       '${p.focusMin} min focus · ${p.breakMin} min break · '
                       '${p.cycles} cycle${p.cycles == 1 ? '' : 's'}',
-                      style: AppText.bodySmall.copyWith(color: AppColors.muted)),
+                      style: AppText.bodySmall.copyWith(color: AppColors.mutedOnLight)),
                 ]),
               ),
               Container(
@@ -78,9 +78,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 height: 22,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: on ? AppColors.primary : AppColors.surface,
+                  color: on ? AppColors.ink : AppColors.surface,
                   border: Border.all(
-                      color: on ? AppColors.primary : AppColors.border, width: 1.5),
+                      color: on ? AppColors.ink : AppColors.line, width: 1.5),
                 ),
               ),
             ]),
@@ -96,13 +96,13 @@ class _HomeScreenState extends State<HomeScreen> {
       return Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-            color: AppColors.warm, borderRadius: BorderRadius.circular(16)),
+            color: AppColors.paper, borderRadius: BorderRadius.circular(16)),
         child: Row(children: [
-          const Icon(Icons.schedule, color: AppColors.muted),
+          const Icon(Icons.schedule, color: AppColors.mutedOnLight),
           const SizedBox(width: 10),
           Expanded(
             child: Text('No sessions yet. Your first one starts below.',
-                style: AppText.bodySmall.copyWith(color: AppColors.muted)),
+                style: AppText.bodySmall.copyWith(color: AppColors.mutedOnLight)),
           ),
         ]),
       );
@@ -138,7 +138,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               Text(_greeting, style: AppText.h1),
                               Text('Ready for a focus session?',
                                   style: AppText.body
-                                      .copyWith(color: AppColors.muted)),
+                                      .copyWith(color: AppColors.mutedOnLight)),
                             ]),
                       ),
                       StreakChip(streak == 0
