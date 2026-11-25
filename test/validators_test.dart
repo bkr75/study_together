@@ -16,6 +16,21 @@ void main() {
         expect(validateEmail(bad), isNotNull, reason: bad);
       }
     });
+    test('V12: TLD shorter than 2 letters or not letters -> error', () {
+      for (final bad in ['a@b.c', 'a@uni.c1', 'a@uni.123']) {
+        expect(validateEmail(bad), isNotNull, reason: bad);
+      }
+    });
+    test('V13: empty domain label or space inside -> error', () {
+      for (final bad in ['a@.com', 'a@uni..com', 'a@uni.com.', 'a@un i.com']) {
+        expect(validateEmail(bad), isNotNull, reason: bad);
+      }
+    });
+    test('V14: subdomains, dots and + in the local part -> null', () {
+      for (final ok in ['first.last@mail.uni.edu.my', 'a+fyp@gmail.com', 'x@b.co']) {
+        expect(validateEmail(ok), isNull, reason: ok);
+      }
+    });
   });
 
   group('validatePassword', () {
@@ -57,6 +72,7 @@ void main() {
         'invalid-credential',
         'user-not-found',
         'network-request-failed',
+        'too-many-requests',
       ]) {
         expect(authErrorMessage(code), isNot(generic), reason: code);
       }

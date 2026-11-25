@@ -30,8 +30,9 @@ This is a **Final Year Project (Part 2: implementation)** for a B.Sc. Computer S
 | P2 | Session history + streak | Stored per user |
 | P3 | Preset quick messages (FR5) | Built. Fixed list, no free text, opt-in by BOTH users (off by default) |
 | P3 | Optional email account (guest-first) | Guest by default; upgrade = `linkWithCredential` (same uid, history kept); sign in/out, password reset, nickname, delete my data. Partner sees only nickname or "Anonymous student" |
+| P3 | Email verification (non-blocking) | Scope change approved by the student (Nov 2026). Mail sent after `createAccount`; Profile shows Verified / Not verified and can resend (60 s cooldown). **No feature is ever blocked for unverified users**; rules unchanged |
 
-**Out of scope (do not build):** Google/social sign-in, email verification, public profiles, free chat, push notifications, leaderboards, payments, admin panel.
+**Out of scope (do not build):** Google/social sign-in, public profiles, free chat, push notifications, leaderboards, payments, admin panel.
 
 ## 4. Folder structure
 ```

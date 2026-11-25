@@ -2,7 +2,10 @@
 // Each validator returns an error message, or null when the value is fine,
 // which is the shape TextFormField.validator expects.
 
-final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+// local@label.label...tld: no spaces, no empty domain labels (so no ".."),
+// and the last label (TLD) is at least 2 letters.
+final _emailPattern =
+    RegExp(r'^[^@\s]+@([A-Za-z0-9-]+\.)+[A-Za-z]{2,}$');
 
 String? validateEmail(String? value) {
   final email = value?.trim() ?? '';
@@ -36,6 +39,8 @@ String authErrorMessage(String code) {
     case 'invalid-credential':
     case 'user-not-found':
       return 'Email or password is incorrect.';
+    case 'too-many-requests':
+      return 'Too many attempts. Wait a few minutes and try again.';
     case 'network-request-failed':
       return 'No internet connection. Try again.';
     default:

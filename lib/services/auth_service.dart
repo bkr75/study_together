@@ -25,6 +25,38 @@ Future<void> createAccount(String email, String password,
   // Fresh token, so the database rules see the new email claim right away
   // (the names/{uid} rule only lets account users write a nickname).
   await user.getIdToken(true);
+  // Verification is optional (no feature is blocked), so a failed send must
+  // not undo the new account; the student can resend from Profile.
+  try {
+    await sendVerification();
+  } catch (_) {}
+}
+
+/// Our own wait between verification emails (Firebase also rate-limits).
+const verificationCooldown = Duration(seconds: 60);
+DateTime? _lastVerificationSent;
+
+/// How long until another verification email may be sent (zero = now).
+Duration get verificationWait {
+  final last = _lastVerificationSent;
+  if (last == null) return Duration.zero;
+  final left = verificationCooldown - DateTime.now().difference(last);
+  return left.isNegative ? Duration.zero : left;
+}
+
+Future<void> sendVerification() async {
+  await _auth.currentUser!.sendEmailVerification();
+  _lastVerificationSent = DateTime.now();
+}
+
+/// Fetches the latest account state (e.g. emailVerified after the student
+/// clicked the link). userChanges() then fires, so Profile rebuilds.
+Future<void> reloadUser() async {
+  final user = _auth.currentUser;
+  if (user == null || user.isAnonymous) return;
+  try {
+    await user.reload();
+  } catch (_) {} // offline: keep the old value, the next reload fixes it
 }
 
 /// Signs in to an existing account. This replaces the current guest user.

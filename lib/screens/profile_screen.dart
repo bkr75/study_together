@@ -99,6 +99,38 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   late final Stream<List<HistoryEntry>> _history =
       watchHistory(FirebaseAuth.instance.currentUser!.uid);
+  // Coming back from the mail app after clicking the link -> refresh.
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: reloadUser);
+    reloadUser();
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  Future<void> _resendVerification(String email) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final wait = verificationWait;
+    if (wait > Duration.zero) {
+      messenger.showSnackBar(SnackBar(
+          content: Text('Please wait ${wait.inSeconds + 1} s before resending.')));
+      return;
+    }
+    try {
+      await sendVerification();
+      messenger.showSnackBar(
+          SnackBar(content: Text('Verification email sent to $email.')));
+    } catch (e) {
+      if (mounted) showError(context, e, authErrorMessage);
+    }
+  }
 
   void _open(Widget screen) =>
       Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
@@ -139,6 +171,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         final user = userSnap.data;
         final guest = user?.isAnonymous ?? true;
         final name = user?.displayName?.trim() ?? '';
+        final verified = user?.emailVerified ?? false;
         return Scaffold(
           body: SafeArea(
             child: ListView(
@@ -158,20 +191,35 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     style: AppText.bodySmall.copyWith(color: AppColors.muted)),
                 if (!guest) ...[
                   const SizedBox(height: 6),
-                  Center(
-                    child: Container(
-                      padding:
-                          const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-                      decoration: BoxDecoration(
-                          color: AppColors.sageSoft,
-                          borderRadius: BorderRadius.circular(999)),
-                      child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        const Icon(Icons.check, size: 16, color: AppColors.sage),
-                        const SizedBox(width: 6),
-                        Text('Account saved',
-                            style: AppText.caption.copyWith(color: AppColors.sage)),
-                      ]),
-                    ),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 5),
+                        decoration: BoxDecoration(
+                            color: AppColors.sageSoft,
+                            borderRadius: BorderRadius.circular(999)),
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          const Icon(Icons.check,
+                              size: 16, color: AppColors.sage),
+                          const SizedBox(width: 6),
+                          Text('Account saved',
+                              style: AppText.caption
+                                  .copyWith(color: AppColors.sage)),
+                        ]),
+                      ),
+                      // Information only: unverified users can use everything.
+                      verified
+                          ? const StatusChip('Verified',
+                              color: AppColors.sage,
+                              background: AppColors.sageSoft)
+                          : const StatusChip('Not verified',
+                              color: AppColors.honey,
+                              background: AppColors.honeySoft),
+                    ],
                   ),
                 ],
                 const SizedBox(height: 14),
@@ -197,6 +245,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     onTap: () => showEditNameSheet(context),
                   ),
                   const SizedBox(height: 14),
+                  if (!verified) ...[
+                    SettingsRow(
+                      icon: Icons.mark_email_unread_outlined,
+                      title: 'Resend verification email',
+                      onTap: () => _resendVerification(user?.email ?? ''),
+                    ),
+                    const SizedBox(height: 14),
+                  ],
                 ],
                 SettingsRow(
                   icon: Icons.tune,

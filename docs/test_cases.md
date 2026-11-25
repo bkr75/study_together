@@ -106,15 +106,18 @@ The banner itself, the toggle and the database rules are tested manually (see `d
 | V1 | `validateEmail` | Valid email, spaces trimmed | "student@uni.ac.uk", "  student@uni.ac.uk  " | null | null | Pass |
 | V2 | `validateEmail` | Empty or missing | "", null | error message | error message | Pass |
 | V3 | `validateEmail` | Malformed addresses | "student", "student@", "@uni.ac.uk", "a@b", "a b@c.d" | error message | error message | Pass |
+| V12 | `validateEmail` | Top-level domain too short or not letters | "a@b.c", "a@uni.c1", "a@uni.123" | error message | error message | Pass |
+| V13 | `validateEmail` | Empty domain label or a space in the domain | "a@.com", "a@uni..com", "a@uni.com.", "a@un i.com" | error message | error message | Pass |
+| V14 | `validateEmail` | Subdomains, dots and + in the local part are accepted | "first.last@mail.uni.edu.my", "a+fyp@gmail.com", "x@b.co" | null | null | Pass |
 | V4 | `validatePassword` | Minimum length boundary | 7 and 8 characters | error; null | error; null | Pass |
 | V5 | `validatePassword` | Empty or missing | "", null | error message | error message | Pass |
 | V6 | `validateDisplayName` | Length boundaries | 2 and 20 characters | null | null | Pass |
 | V7 | `validateDisplayName` | Just outside the boundaries | 1 and 21 characters | error message | error message | Pass |
 | V8 | `validateDisplayName` | Length counted after trimming | "  A  ", "  Sam  ", null | error; null; error | error; null; error | Pass |
-| V9 | `authErrorMessage` | Every listed Firebase code has a specific message | email-already-in-use, credential-already-in-use, weak-password, requires-recent-login, wrong-password, invalid-credential, user-not-found, network-request-failed | not the generic message | specific message for each | Pass |
+| V9 | `authErrorMessage` | Every listed Firebase code has a specific message | email-already-in-use, credential-already-in-use, weak-password, requires-recent-login, wrong-password, invalid-credential, user-not-found, network-request-failed, too-many-requests | not the generic message | specific message for each | Pass |
 | V10 | `authErrorMessage` | Wrong password and unknown user look the same (no account enumeration) | user-not-found, invalid-credential vs wrong-password | identical text | identical | Pass |
 | V11 | `authErrorMessage` | Unknown code | "something-new" | generic message | generic message | Pass |
 
 The Firebase calls themselves (link, sign in, reset, delete) and the `names/{uid}` rule are tested manually (see `docs/uat_checklist.md` and the Rules Playground list in `docs/report_notes.md`).
 
-Source: `flutter test` run, 71/71 passed in total (5 pairing + 10 timer + 9 streak + 5 report + 7 history + 9 custom preset + 15 quick messages + 11 account validators).
+Source: `flutter test` run, 74/74 passed in total (5 pairing + 10 timer + 9 streak + 5 report + 7 history + 9 custom preset + 15 quick messages + 14 account validators).
