@@ -1,5 +1,6 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import '../theme/app_theme.dart';
 
 // Small shared pieces from the Figma components page, kept in one file so a
@@ -46,7 +47,7 @@ class IconTile extends StatelessWidget {
       color: background,
       borderRadius: BorderRadius.circular(radius),
     ),
-    child: Icon(icon, color: color, size: size * 0.5),
+    child: PhosphorIcon(icon, color: color, size: size * 0.5),
   );
 }
 
@@ -75,7 +76,7 @@ PreferredSizeWidget topBar(BuildContext context, String title) => AppBar(
               borderRadius: BorderRadius.circular(14),
               border: Border.all(color: AppColors.line),
             ),
-            child: const Icon(Icons.arrow_back, size: 20),
+            child: const PhosphorIcon(PhosphorIconsDuotone.arrowLeft, size: 20),
           ),
         ),
       ),
@@ -127,7 +128,7 @@ class SettingsRow extends StatelessWidget {
             ?trailing,
             if (trailing == null && onTap != null) ...[
               const SizedBox(width: 8),
-              const Icon(Icons.chevron_right, color: AppColors.mutedOnLight),
+              const PhosphorIcon(PhosphorIconsDuotone.caretRight, color: AppColors.mutedOnLight),
             ],
           ],
         ),
@@ -175,7 +176,7 @@ class StatTile extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         iconBackground == null
-            ? Icon(icon, color: iconColor, size: 24)
+            ? PhosphorIcon(icon, color: iconColor, size: 24)
             : IconTile.circle(
                 icon,
                 size: 28,
@@ -199,7 +200,7 @@ class Avatar extends StatelessWidget {
     final n = name?.trim() ?? '';
     if (n.isEmpty) {
       return const IconTile.circle(
-        Icons.person_outline,
+        PhosphorIconsDuotone.user,
         size: 96,
         background: AppColors.seaglassSoft,
         color: AppColors.successText,
@@ -247,7 +248,7 @@ class SaveBanner extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const IconTile(
-              Icons.cloud_outlined,
+              PhosphorIconsDuotone.cloudArrowUp,
               background: AppColors.surface,
               color: AppColors.ink,
             ),
@@ -328,14 +329,14 @@ class _AppTextFieldState extends State<AppTextField> {
         decoration: InputDecoration(
           hintText: widget.hint,
           helperText: widget.helper,
-          prefixIcon: Icon(widget.icon),
+          prefixIcon: PhosphorIcon(widget.icon),
           suffixIcon: widget.password
               ? IconButton(
                   tooltip: _hidden ? 'Show password' : 'Hide password',
-                  icon: Icon(
+                  icon: PhosphorIcon(
                     _hidden
-                        ? Icons.visibility_outlined
-                        : Icons.visibility_off_outlined,
+                        ? PhosphorIconsDuotone.eye
+                        : PhosphorIconsDuotone.eyeSlash,
                   ),
                   onPressed: () => setState(() => _hidden = !_hidden),
                 )
@@ -497,8 +498,8 @@ class StreakChip extends StatelessWidget {
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Icon(
-          Icons.local_fire_department_outlined,
+        const PhosphorIcon(
+          PhosphorIconsDuotone.lamp,
           size: 16,
           color: AppColors.lamp,
         ),
@@ -588,7 +589,7 @@ class ErrorBanner extends StatelessWidget {
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Icon(Icons.close, color: AppColors.alertText, size: 20),
+        const PhosphorIcon(PhosphorIconsDuotone.x, color: AppColors.alertText, size: 20),
         const SizedBox(width: 8),
         Expanded(
           child: Text(

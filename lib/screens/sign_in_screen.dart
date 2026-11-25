@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import '../services/auth_service.dart';
 import '../services/history_service.dart';
 import '../services/validators.dart';
@@ -41,7 +42,7 @@ class _SignInScreenState extends State<SignInScreen> {
     if (!mounted) return false;
     return showConfirmDialog(
       context,
-      icon: Icons.history,
+      icon: PhosphorIconsDuotone.clockCounterClockwise,
       title: 'Replace this guest?',
       body: 'This guest has study history. After you sign in, that history '
           'and streak will no longer be available. To keep it, go back and '
@@ -87,7 +88,7 @@ class _SignInScreenState extends State<SignInScreen> {
           AppTextField(
             label: 'Email',
             hint: 'you@university.edu',
-            icon: Icons.mail_outline,
+            icon: PhosphorIconsDuotone.envelopeSimple,
             keyboardType: TextInputType.emailAddress,
             controller: _email,
             validator: validateEmail,
@@ -95,7 +96,7 @@ class _SignInScreenState extends State<SignInScreen> {
           const SizedBox(height: 14),
           AppTextField(
             label: 'Password',
-            icon: Icons.lock_outline,
+            icon: PhosphorIconsDuotone.lockSimple,
             password: true,
             controller: _password,
             // Only "not empty" here: old accounts may predate the 8-char rule.

@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import '../services/auth_service.dart';
 import '../services/validators.dart';
 import '../theme/app_theme.dart';
@@ -78,7 +79,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
             label: 'Display name (optional)',
             hint: 'How should we call you?',
             helper: 'Partners only see this nickname.',
-            icon: Icons.person_outline,
+            icon: PhosphorIconsDuotone.user,
             controller: _name,
             validator: (v) =>
                 (v ?? '').trim().isEmpty ? null : validateDisplayName(v),
@@ -87,7 +88,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
           AppTextField(
             label: 'Email',
             hint: 'you@university.edu',
-            icon: Icons.mail_outline,
+            icon: PhosphorIconsDuotone.envelopeSimple,
             keyboardType: TextInputType.emailAddress,
             controller: _email,
             validator: validateEmail,
@@ -96,7 +97,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
           AppTextField(
             label: 'Password',
             hint: 'At least 8 characters',
-            icon: Icons.lock_outline,
+            icon: PhosphorIconsDuotone.lockSimple,
             password: true,
             controller: _password,
             validator: validatePassword,
@@ -121,7 +122,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                           width: 1.5),
                     ),
                     child: _agreed
-                        ? const Icon(Icons.check,
+                        ? const PhosphorIcon(PhosphorIconsDuotone.check,
                             size: 18, color: AppColors.star)
                         : null,
                   ),
@@ -168,7 +169,7 @@ class AccountCreatedScreen extends StatelessWidget {
         child: FillScroll(children: [
           const Spacer(),
           const Center(
-            child: IconTile.circle(Icons.check,
+            child: IconTile.circle(PhosphorIconsDuotone.check,
                 size: 96, background: AppColors.seaglassSoft, color: AppColors.successText),
           ),
           const SizedBox(height: 24),
@@ -183,7 +184,7 @@ class AccountCreatedScreen extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: cardDecoration(),
             child: Row(children: [
-              const Icon(Icons.mail_outline, color: AppColors.ink),
+              const PhosphorIcon(PhosphorIconsDuotone.envelopeSimple, color: AppColors.ink),
               const SizedBox(width: 12),
               Expanded(
                 child: Text('Signed in as $email',

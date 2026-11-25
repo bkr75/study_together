@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import '../services/auth_service.dart';
 import 'history_screen.dart';
 import 'home_screen.dart';
@@ -31,10 +32,10 @@ class _MainTabsState extends State<MainTabs> {
           setState(() => _index = i);
         },
         destinations: const [
-          NavigationDestination(icon: Icon(Icons.home_outlined), label: 'Home'),
-          NavigationDestination(icon: Icon(Icons.history), label: 'History'),
+          NavigationDestination(icon: PhosphorIcon(PhosphorIconsDuotone.house), label: 'Home'),
+          NavigationDestination(icon: PhosphorIcon(PhosphorIconsDuotone.clockCounterClockwise), label: 'History'),
           NavigationDestination(
-              icon: Icon(Icons.person_outline), label: 'Profile'),
+              icon: PhosphorIcon(PhosphorIconsDuotone.user), label: 'Profile'),
         ],
       ),
     );

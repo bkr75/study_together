@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import '../models/quick_messages.dart';
 import '../models/report_model.dart';
@@ -229,7 +230,7 @@ class _SessionScreenState extends State<SessionScreen> {
     showFigmaDialog<void>(
       context,
       dismissible: false,
-      icon: Icons.person_off_outlined,
+      icon: PhosphorIconsDuotone.userMinus,
       background: AppColors.lampSoft,
       color: AppColors.ink,
       title: 'Your partner left',
@@ -249,7 +250,7 @@ class _SessionScreenState extends State<SessionScreen> {
   Future<void> _confirmEnd() async {
     final ok = await showFigmaDialog<bool>(
       context,
-      icon: Icons.logout,
+      icon: PhosphorIconsDuotone.signOut,
       title: 'End session early?',
       body: 'Your partner will see that you left, and this session will count '
           'as ended early.',
@@ -345,10 +346,10 @@ class _SessionScreenState extends State<SessionScreen> {
                               width: 1.5),
                         ),
                         child: Row(children: [
-                          Icon(
+                          PhosphorIcon(
                               picked == r
-                                  ? Icons.radio_button_checked
-                                  : Icons.radio_button_unchecked,
+                                  ? PhosphorIconsDuotone.radioButton
+                                  : PhosphorIconsDuotone.circle,
                               color: picked == r
                                   ? AppColors.alertText
                                   : AppColors.line),
@@ -419,7 +420,7 @@ class _SessionScreenState extends State<SessionScreen> {
       decoration: cardDecoration(),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          const IconTile.circle(Icons.person_outline, size: 40),
+          const IconTile.circle(PhosphorIconsDuotone.user, size: 40),
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

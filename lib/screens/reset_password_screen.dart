@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import '../services/auth_service.dart';
 import '../services/validators.dart';
 import '../theme/app_theme.dart';
@@ -52,7 +53,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
           child: FillScroll(children: [
             const Spacer(),
             const Center(
-              child: IconTile.circle(Icons.mail_outline,
+              child: IconTile.circle(PhosphorIconsDuotone.envelopeSimple,
                   size: 96,
                   background: AppColors.lampSoft,
                   color: AppColors.ink),
@@ -91,7 +92,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
           AppTextField(
             label: 'Email',
             hint: 'you@university.edu',
-            icon: Icons.mail_outline,
+            icon: PhosphorIconsDuotone.envelopeSimple,
             keyboardType: TextInputType.emailAddress,
             controller: _email,
             validator: validateEmail,

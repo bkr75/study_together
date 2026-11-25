@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import '../models/preset.dart';
 import '../theme/app_theme.dart';
 import 'ui.dart';
@@ -24,7 +25,7 @@ Future<Preset?> showCustomPresetDialog(BuildContext context) {
                     backgroundColor: AppColors.lampSoft,
                     foregroundColor: AppColors.ink,
                     disabledBackgroundColor: AppColors.paper),
-                icon: Icon(icon, size: 20),
+                icon: PhosphorIcon(icon, size: 20),
                 onPressed: to == null ? null : () => setState(() => onPick(to)),
               );
           return Container(
@@ -40,14 +41,14 @@ Future<Preset?> showCustomPresetDialog(BuildContext context) {
                           style: AppText.caption.copyWith(color: AppColors.mutedOnLight)),
                     ]),
               ),
-              round(Icons.remove, 'Less $title',
+              round(PhosphorIconsDuotone.minus, 'Less $title',
                   i > 0 ? items[i - 1] : null),
               SizedBox(
                 width: 44,
                 child: Text('$value',
                     textAlign: TextAlign.center, style: AppText.h2),
               ),
-              round(Icons.add, 'More $title',
+              round(PhosphorIconsDuotone.plus, 'More $title',
                   i < items.length - 1 ? items[i + 1] : null),
             ]),
           );
@@ -76,7 +77,7 @@ Future<Preset?> showCustomPresetDialog(BuildContext context) {
                     color: AppColors.lampSoft,
                     borderRadius: BorderRadius.circular(16)),
                 child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Icon(Icons.lightbulb_outline, size: 20),
+                  const PhosphorIcon(PhosphorIconsDuotone.lightbulb, size: 20),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(

@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import '../services/auth_service.dart';
 import '../services/validators.dart';
 import '../theme/app_theme.dart';
@@ -25,7 +26,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 4),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Icon(Icons.check, size: 18, color: AppColors.successText),
+                const PhosphorIcon(PhosphorIconsDuotone.check, size: 18, color: AppColors.successText),
                 const SizedBox(width: 10),
                 Expanded(child: Text(l, style: AppText.bodySmall)),
               ]),
@@ -47,7 +48,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
           const SizedBox(height: 12),
           AppTextField(
               label: 'Password',
-              icon: Icons.lock_outline,
+              icon: PhosphorIconsDuotone.lockSimple,
               password: true,
               controller: controller),
         ]),
@@ -65,7 +66,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
   Future<void> _delete() async {
     final ok = await showConfirmDialog(
       context,
-      icon: Icons.delete_outline,
+      icon: PhosphorIconsDuotone.trash,
       title: 'Delete your data?',
       body: "This permanently removes your account, history and streak. "
           "This can't be undone.",
@@ -100,7 +101,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
           decoration: BoxDecoration(
               color: AppColors.seaglassSoft, borderRadius: BorderRadius.circular(16)),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Icon(Icons.shield_outlined, color: AppColors.successText),
+            const PhosphorIcon(PhosphorIconsDuotone.shieldCheck, color: AppColors.successText),
             const SizedBox(width: 10),
             Expanded(
               child: Text(

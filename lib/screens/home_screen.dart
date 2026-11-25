@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import '../models/history_entry.dart';
 import '../models/preset.dart';
 import '../services/history_logic.dart';
@@ -57,7 +58,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   width: on ? 2 : 1.5),
             ),
             child: Row(children: [
-              IconTile(Icons.schedule,
+              IconTile(PhosphorIconsDuotone.clock,
                   size: 44,
                   radius: 12,
                   background: on ? AppColors.ink : AppColors.lampSoft,
@@ -98,7 +99,7 @@ class _HomeScreenState extends State<HomeScreen> {
         decoration: BoxDecoration(
             color: AppColors.paper, borderRadius: BorderRadius.circular(16)),
         child: Row(children: [
-          const Icon(Icons.schedule, color: AppColors.mutedOnLight),
+          const PhosphorIcon(PhosphorIconsDuotone.clock, color: AppColors.mutedOnLight),
           const SizedBox(width: 10),
           Expanded(
             child: Text('No sessions yet. Your first one starts below.',

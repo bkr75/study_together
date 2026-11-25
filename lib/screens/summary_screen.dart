@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import '../models/history_entry.dart';
 import '../models/preset.dart';
 import '../models/session_model.dart';
@@ -64,7 +65,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Center(
-                child: IconTile.circle(Icons.cloud_outlined,
+                child: IconTile.circle(PhosphorIconsDuotone.cloudArrowUp,
                     background: AppColors.lampSoft, color: AppColors.ink),
               ),
               const SizedBox(height: 16),
@@ -109,12 +110,12 @@ class _SummaryScreenState extends State<SummaryScreen> {
                     padding: const EdgeInsets.all(10),
                     decoration: const BoxDecoration(
                         color: AppColors.lampSoft, shape: BoxShape.circle),
-                    child: const IconTile.circle(Icons.favorite_border,
+                    child: const IconTile.circle(PhosphorIconsDuotone.star,
                         size: 76,
                         background: AppColors.lamp,
                         color: AppColors.star),
                   )
-                : const IconTile.circle(Icons.outlined_flag,
+                : const IconTile.circle(PhosphorIconsDuotone.flag,
                     size: 96, background: AppColors.paper, color: AppColors.ink),
           ),
           const SizedBox(height: 20),
@@ -136,7 +137,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
             Row(children: [
               Expanded(
                 child: StatTile(
-                    icon: Icons.schedule,
+                    icon: PhosphorIconsDuotone.clock,
                     iconColor: AppColors.ink,
                     iconBackground: AppColors.lampSoft,
                     value: '${s.focusMin * s.cycles} min',
@@ -145,7 +146,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
               const SizedBox(width: 10),
               Expanded(
                 child: StatTile(
-                    icon: Icons.repeat,
+                    icon: PhosphorIconsDuotone.repeat,
                     iconColor: AppColors.successText,
                     iconBackground: AppColors.seaglassSoft,
                     value: '${s.cycles} / ${s.cycles}',
@@ -189,7 +190,7 @@ class ReportSentScreen extends StatelessWidget {
         child: FillScroll(children: [
           const SizedBox(height: 24),
           const Center(
-            child: IconTile.circle(Icons.check,
+            child: IconTile.circle(PhosphorIconsDuotone.check,
                 size: 96, background: AppColors.seaglassSoft, color: AppColors.successText),
           ),
           const SizedBox(height: 20),

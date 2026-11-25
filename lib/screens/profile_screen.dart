@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import '../models/history_entry.dart';
 import '../services/auth_service.dart';
 import '../services/badge_logic.dart';
@@ -72,7 +73,7 @@ class _EditNameSheetState extends State<_EditNameSheet> {
               const SizedBox(height: 16),
               AppTextField(
                 label: 'Nickname',
-                icon: Icons.person_outline,
+                icon: PhosphorIconsDuotone.user,
                 helper: '2-20 characters.',
                 controller: _name,
                 validator: validateDisplayName,
@@ -139,7 +140,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget _stats(List<HistoryEntry> history) => Row(children: [
         Expanded(
           child: StatTile(
-              icon: Icons.check,
+              icon: PhosphorIconsDuotone.check,
               iconColor: AppColors.ink,
               value: '${history.length}',
               label: 'Sessions'),
@@ -147,7 +148,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         const SizedBox(width: 10),
         Expanded(
           child: StatTile(
-              icon: Icons.local_fire_department_outlined,
+              icon: PhosphorIconsDuotone.lamp,
               iconColor: AppColors.ink,
               value: '${streakFromHistory(history, DateTime.now())}',
               label: 'Day streak'),
@@ -155,7 +156,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         const SizedBox(width: 10),
         Expanded(
           child: StatTile(
-              icon: Icons.timer_outlined,
+              icon: PhosphorIconsDuotone.timer,
               iconColor: AppColors.ink,
               value: formatMinutes(focusedMinutes(history)),
               label: 'Focused'),
@@ -163,11 +164,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ]);
 
   static const _badgeIcons = {
-    'first': Icons.flag_outlined,
-    'streak3': Icons.local_fire_department_outlined,
-    'ten': Icons.emoji_events_outlined,
-    'deep': Icons.psychology_outlined,
-    'hours5': Icons.timer_outlined,
+    'first': PhosphorIconsDuotone.flag,
+    'streak3': PhosphorIconsDuotone.lamp,
+    'ten': PhosphorIconsDuotone.trophy,
+    'deep': PhosphorIconsDuotone.brain,
+    'hours5': PhosphorIconsDuotone.timer,
   };
 
   Widget _badges(List<HistoryEntry> history) {
@@ -178,7 +179,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         for (final b in badges)
           _BadgePill(
             title: b.title,
-            icon: earned.contains(b.id) ? _badgeIcons[b.id]! : Icons.lock_outline,
+            icon: earned.contains(b.id) ? _badgeIcons[b.id]! : PhosphorIconsDuotone.lockSimple,
             earned: earned.contains(b.id),
             onTap: () => ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                 content: Text(earned.contains(b.id)
@@ -231,7 +232,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             color: AppColors.seaglassSoft,
                             borderRadius: BorderRadius.circular(999)),
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
-                          const Icon(Icons.check,
+                          const PhosphorIcon(PhosphorIconsDuotone.check,
                               size: 16, color: AppColors.successText),
                           const SizedBox(width: 6),
                           Text('Account saved',
@@ -271,7 +272,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 const SizedBox(height: 14),
                 if (!guest) ...[
                   SettingsRow(
-                    icon: Icons.edit_outlined,
+                    icon: PhosphorIconsDuotone.pencilSimple,
                     title: 'Display name',
                     value: name.isEmpty ? 'Add' : name,
                     onTap: () => showEditNameSheet(context),
@@ -279,7 +280,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   const SizedBox(height: 14),
                   if (!verified) ...[
                     SettingsRow(
-                      icon: Icons.mark_email_unread_outlined,
+                      icon: PhosphorIconsDuotone.envelopeOpen,
                       title: 'Resend verification email',
                       onTap: () => _resendVerification(user?.email ?? ''),
                     ),
@@ -287,14 +288,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ],
                 ],
                 SettingsRow(
-                  icon: Icons.tune,
+                  icon: PhosphorIconsDuotone.gearSix,
                   title: 'Settings',
                   onTap: () => _open(const SettingsScreen()),
                 ),
                 if (guest) ...[
                   const SizedBox(height: 14),
                   SettingsRow(
-                    icon: Icons.login,
+                    icon: PhosphorIconsDuotone.signIn,
                     title: 'I already have an account',
                     onTap: () => _open(const SignInScreen()),
                   ),
@@ -335,7 +336,7 @@ class _BadgePill extends StatelessWidget {
               borderRadius: BorderRadius.circular(999),
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(icon,
+              PhosphorIcon(icon,
                   size: 18, color: earned ? AppColors.lamp : AppColors.mutedOnLight),
               const SizedBox(width: 6),
               Text(title,

@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import '../models/history_entry.dart';
 import '../services/history_logic.dart';
 import '../services/history_service.dart';
@@ -24,7 +25,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
   Widget _empty() => Padding(
         padding: const EdgeInsets.all(24),
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          const IconTile.circle(Icons.schedule, size: 120),
+          const IconTile.circle(PhosphorIconsDuotone.clock, size: 120),
           const SizedBox(height: 24),
           const Text('No sessions yet', style: AppText.h1),
           const SizedBox(height: 12),
@@ -83,7 +84,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
         Row(children: [
           Expanded(
             child: StatTile(
-                icon: Icons.local_fire_department_outlined,
+                icon: PhosphorIconsDuotone.lamp,
                 iconColor: AppColors.lamp,
                 iconBackground: AppColors.lampSoft,
                 value: '$streak day${streak == 1 ? '' : 's'}',
@@ -92,7 +93,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
           const SizedBox(width: 10),
           Expanded(
             child: StatTile(
-                icon: Icons.group_outlined,
+                icon: PhosphorIconsDuotone.users,
                 iconColor: AppColors.ink,
                 iconBackground: AppColors.lampSoft,
                 value: '${history.length}',
@@ -101,7 +102,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
           const SizedBox(width: 10),
           Expanded(
             child: StatTile(
-                icon: Icons.schedule,
+                icon: PhosphorIconsDuotone.clock,
                 iconColor: AppColors.successText,
                 iconBackground: AppColors.seaglassSoft,
                 value: formatMinutes(focusedMinutes(history)),
@@ -211,9 +212,9 @@ class HistoryRow extends StatelessWidget {
       decoration: cardDecoration(),
       child: Row(children: [
         h.completed
-            ? const IconTile(Icons.check,
+            ? const IconTile(PhosphorIconsDuotone.check,
                 background: AppColors.seaglassSoft, color: AppColors.successText)
-            : const IconTile(Icons.close),
+            : const IconTile(PhosphorIconsDuotone.x),
         const SizedBox(width: 14),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

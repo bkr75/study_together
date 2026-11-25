@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import '../services/auth_service.dart';
 import '../services/validators.dart';
 import '../theme/app_theme.dart';
@@ -78,13 +79,13 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 'history and streak. Your partner only ever sees a nickname.',
                 style: AppText.bodyLarge.copyWith(color: AppColors.mutedOnLight)),
             const SizedBox(height: 16),
-            _feature(Icons.shield_outlined, AppColors.seaglassSoft,
+            _feature(PhosphorIconsDuotone.shieldCheck, AppColors.seaglassSoft,
                 'Private by default', 'Partners only see a nickname.'),
             const SizedBox(height: 12),
-            _feature(Icons.group_outlined, AppColors.lampSoft, 'Paired 1:1',
+            _feature(PhosphorIconsDuotone.users, AppColors.lampSoft, 'Paired 1:1',
                 'One partner, same timer.'),
             const SizedBox(height: 12),
-            _feature(Icons.bolt_outlined, AppColors.lampSoft, 'Instant',
+            _feature(PhosphorIconsDuotone.lightning, AppColors.lampSoft, 'Instant',
                 'No scheduling. Start in seconds.'),
             const Spacer(),
             const SizedBox(height: 16),

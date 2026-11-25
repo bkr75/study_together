@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import '../services/auth_service.dart';
 import '../services/settings_service.dart';
 import '../services/validators.dart';
@@ -48,7 +49,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _signOut() async {
     final ok = await showConfirmDialog(
       context,
-      icon: Icons.logout,
+      icon: PhosphorIconsDuotone.signOut,
       title: 'Sign out?',
       body: 'You can sign back in anytime to get your history and streak back.',
       confirmLabel: 'Sign out',
@@ -77,31 +78,31 @@ class _SettingsScreenState extends State<SettingsScreen> {
             const SectionLabel('Account'),
             if (guest) ...[
               SettingsRow(
-                  icon: Icons.person_outline,
+                  icon: PhosphorIconsDuotone.user,
                   title: 'Create account',
                   onTap: () => _open(const CreateAccountScreen())),
               gap,
               SettingsRow(
-                  icon: Icons.login,
+                  icon: PhosphorIconsDuotone.signIn,
                   title: 'Sign in',
                   onTap: () => _open(const SignInScreen())),
             ] else ...[
               SettingsRow(
-                  icon: Icons.edit_outlined,
+                  icon: PhosphorIconsDuotone.pencilSimple,
                   title: 'Display name',
                   value: name.isEmpty ? 'Add' : name,
                   onTap: () => showEditNameSheet(context)),
               gap,
               // Read-only: changing the email needs email verification (out of scope).
               SettingsRow(
-                  icon: Icons.mail_outline,
+                  icon: PhosphorIconsDuotone.envelopeSimple,
                   title: 'Email',
                   value: user?.email ?? ''),
             ],
             const SizedBox(height: 16),
             const SectionLabel('Sessions'),
             SettingsRow(
-              icon: Icons.chat_bubble_outline,
+              icon: PhosphorIconsDuotone.chatCircle,
               title: 'Allow quick messages',
               trailing: Switch(
                 value: _quick ?? false,
@@ -111,13 +112,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
             const SizedBox(height: 16),
             const SectionLabel('General'),
             SettingsRow(
-                icon: Icons.shield_outlined,
+                icon: PhosphorIconsDuotone.shieldCheck,
                 title: 'Privacy & data',
                 onTap: () => _open(const PrivacyScreen())),
             if (!guest) ...[
               gap,
               SettingsRow(
-                  icon: Icons.logout, title: 'Sign out', onTap: _signOut),
+                  icon: PhosphorIconsDuotone.signOut, title: 'Sign out', onTap: _signOut),
             ],
             const Spacer(),
             const SizedBox(height: 24),

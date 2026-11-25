@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import '../models/preset.dart';
 import '../services/pairing_service.dart';
 import '../theme/app_theme.dart';
@@ -82,7 +83,7 @@ class _WaitingScreenState extends State<WaitingScreen> {
                 shape: BoxShape.circle,
                 color: AppColors.ink.withValues(alpha: 0.35)),
           ),
-          const IconTile.circle(Icons.person_outline,
+          const IconTile.circle(PhosphorIconsDuotone.user,
               size: 64, background: AppColors.ink, color: AppColors.star),
           const Positioned(top: 30, right: 36, child: _Dot(AppColors.successText)),
           const Positioned(bottom: 66, left: 30, child: _Dot(AppColors.lamp)),
