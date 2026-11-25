@@ -74,4 +74,26 @@ Source: `flutter test` run, 15/15 passed in total (5 pairing + 10 timer).
 | C8 | `Preset.custom` | Different settings give different ids | 40/8/3 vs 40/8/4 | different; same input gives same id | as expected | Pass |
 | C9 | `Preset.custom`, `presetIdFor` | Equal to a built-in preset | 25/5/4 and 25/5/2 | "25-5" and "c25-5-2" | as expected | Pass |
 
-Source: `flutter test` run, 42/42 passed in total (5 pairing + 10 timer + 9 streak + 5 report + 4 history + 9 custom preset).
+## Quick messages, FR5 (`test/quick_logic_test.dart`)
+
+| ID | Function/Feature | Test description | Input | Expected result | Actual result | Status |
+|---|---|---|---|---|---|---|
+| Q1 | `canSendQuick` | Both enabled, nothing sent yet | my on, partner on, lastSent null | true | true | Pass |
+| Q2 | `canSendQuick` | I am disabled | my off, partner on | false | false | Pass |
+| Q3 | `canSendQuick` | Partner is disabled | my on, partner off | false | false | Pass |
+| Q4 | `canSendQuick` | Both disabled | off, off | false | false | Pass |
+| Q5 | `canSendQuick` | Just under the rate limit | last sent 0, now 9999 ms | false | false | Pass |
+| Q6 | `canSendQuick` | Exactly at the rate limit | last sent 0, now 10000 ms | true | true | Pass |
+| Q7 | `canSendQuick` | Long after the last send | last sent 0, now 60000 ms | true | true | Pass |
+| Q8 | `canSendQuick` | Cooldown never overrides a disabled toggle | my on, partner off, 60 s later | false | false | Pass |
+| Q9 | `isAllowedCode` | All five codes are allowed | good_luck, nice_work, stay_focused, break_time, thanks | true | true | Pass |
+| Q10 | `isAllowedCode` | Unknown, empty, null, wrong case | "hello", "", null, "Good_Luck" | false | false | Pass |
+| Q11 | `shouldShowMessage` | Enabled and a newer message | on, ts 2000, last null / 1000 | true | true | Pass |
+| Q12 | `shouldShowMessage` | I am disabled | off, ts 2000, last null | false | false | Pass |
+| Q13 | `shouldShowMessage` | Same ts again (rebuild) | on, ts 2000, last 2000 | false | false | Pass |
+| Q14 | `shouldShowMessage` | Older ts than the last shown | on, ts 1000, last 2000 | false | false | Pass |
+| Q15 | `shouldShowMessage` | No message | on, ts null | false | false | Pass |
+
+The banner itself, the toggle and the database rules are tested manually (see `docs/uat_checklist.md` tasks 10-12).
+
+Source: `flutter test` run, 57/57 passed in total (5 pairing + 10 timer + 9 streak + 5 report + 4 history + 9 custom preset + 15 quick messages).

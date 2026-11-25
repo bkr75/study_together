@@ -28,7 +28,7 @@ This is a **Final Year Project (Part 2: implementation)** for a B.Sc. Computer S
 | P1 | End session + partner-left handling | Also handles disconnects |
 | P1 | Report partner | Writes a report record; ends the session |
 | P2 | Session history + streak | Stored per user |
-| P3 | Preset quick messages (FR5) | Only if time remains. Fixed list, no free text |
+| P3 | Preset quick messages (FR5) | Built. Fixed list, no free text, opt-in by BOTH users (off by default) |
 
 **Out of scope (do not build):** accounts/passwords, profiles, free chat, push notifications, leaderboards, payments, admin panel.
 
@@ -70,6 +70,10 @@ sessions/{sessionId}
     endedBy: uid | null
     states/{uid}: "studying" | "break" | "ended"
     streaks/{uid}: 0..3650          // integer; each member writes only their own (FR2: partner's streak)
+    quickEnabled/{uid}: bool        // FR5: opt-in toggle, OFF by default; written only by the owner
+    quick/{uid}: { code, ts }       // FR5: ONLY the latest message of that user (overwritten, no history).
+                                    //   code: good_luck | nice_work | stay_focused | break_time | thanks
+                                    //   ts: server timestamp. Written only by the owner; session members read.
 users/{uid}/history/{sessionId}     -> { startedAt, focusMin, breakMin, cycles, completed: bool }
 reports/{reportId}                  -> { sessionId, reporterUid, reportedUid, reason, createdAt }
 ```
@@ -104,7 +108,7 @@ Do **not** write the countdown to the database. Store only `startedAt` (server t
 ### Security rules (write to `database.rules.json` and give the student the text to paste in the console)
 - Must be authenticated (anonymous auth counts) for everything.
 - `users/{uid}`: read/write only by that uid.
-- `sessions/{id}`: read only by its members; `states/{uid}` writable only by that uid.
+- `sessions/{id}`: read only by its members; `states/{uid}`, `quickEnabled/{uid}` (bool) and `quick/{uid}` (code from the fixed list + numeric ts) writable only by that uid.
 - `reports`: create-only, no read for normal users.
 - `queue` and `matches`: authenticated read/write, with validation that `queue/.../waiting/uid` equals the writer's own uid.
 - The student is currently in **test mode**; replacing test-mode rules before the demo is a requirement.

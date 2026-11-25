@@ -58,6 +58,21 @@
             ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 3650 && newData.parent().parent().child('members').child($uid).exists()"
           }
         },
+        "quickEnabled": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.isBoolean() && newData.parent().parent().child('members').child($uid).exists()"
+          }
+        },
+        "quick": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.hasChildren(['code', 'ts']) && newData.parent().parent().child('members').child($uid).exists()",
+            "code": { ".validate": "newData.isString() && (newData.val() === 'good_luck' || newData.val() === 'nice_work' || newData.val() === 'stay_focused' || newData.val() === 'break_time' || newData.val() === 'thanks')" },
+            "ts": { ".validate": "newData.isNumber()" },
+            "$other": { ".validate": false }
+          }
+        },
         "states": {
           "$uid": {
             ".write": "auth != null && auth.uid === $uid",

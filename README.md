@@ -9,6 +9,7 @@ A Flutter + Firebase mobile app that anonymously pairs two university students i
 - Pairing queue: two users who pick the same preset are matched, using a Realtime Database transaction so nobody is matched twice. Cancel while waiting is supported, and stale or abandoned waiting slots are handled.
 - Synchronized timer: both phones compute the same remaining time from the server start time.
 - Real-time partner status, and a "Your partner left" message (also on disconnect).
+- Optional quick messages (FR5): five fixed messages such as "Good luck!", no free text. Off by default; messages can be sent and shown only when both partners have switched "Quick messages" on. One message per 10 seconds.
 - End session, and Report partner (reason from a fixed list; the report is saved and the session ends).
 - Session history (completed / ended early) and a daily streak on the home screen.
 
@@ -25,9 +26,9 @@ The web version is live at **https://study-together-fyp.web.app** (Firebase Host
 lib/
   main.dart               app start, Firebase init
   firebase_options.dart   generated Firebase config (committed)
-  models/                 plain classes: presets, session, history entry, report
+  models/                 plain classes: presets, session, history entry, report, quick messages
   services/               Firebase access (auth, pairing, session, history, report)
-                          and pure logic (timer, pairing decision, streak, history)
+                          and pure logic (timer, pairing decision, streak, history, quick messages)
   screens/                login, home, waiting, session, summary
 test/                     unit tests for the pure logic
 docs/                     report notes, test cases, UAT checklist
@@ -50,7 +51,7 @@ In both clients, sign in, choose the same preset and tap "Find a partner". For a
 ```
 flutter test
 ```
-Currently **42 tests, all passing** (pairing 5, timer 10, streak 9, report validation 5, history decision 4, custom preset 9). The test table for the report is in `docs/test_cases.md`.
+Currently **57 tests, all passing** (pairing 5, timer 10, streak 9, report validation 5, history decision 4, custom preset 9, quick messages 15). The test table for the report is in `docs/test_cases.md`.
 
 ## Build the Android APK
 ```
@@ -75,7 +76,7 @@ firebase deploy --only hosting --project study-together-fyp
 ## Known limitations
 - The security rules cannot fully stop a malicious client: any signed-in user can overwrite or delete another user's waiting slot, or write another user's `matches` pointer; the creator of a session chooses its members and durations; the timer start (`startedAt`) is only checked to be a number; the reported uid is not checked against a real session; and there is no rate limiting. A production version would do the matching in a trusted backend (Cloud Functions). Details are in `docs/report_notes.md`.
 - Custom durations only match a partner who chose exactly the same settings, so they can take longer to match than the standard presets.
-- No preset quick messages (FR5, optional) were built.
+- Quick messages (FR5): the rules cannot check that the partner has the feature on, and the 10-second limit is only in the app, so a modified client could send messages faster. Only the fixed list of codes is accepted by the database.
 - No push notifications, accounts, profiles, free chat or leaderboards (out of scope).
 - iOS has not been tested.
 

@@ -1,10 +1,12 @@
 import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import '../models/quick_messages.dart';
 import '../models/report_model.dart';
 import '../models/session_model.dart';
 import '../services/history_logic.dart';
 import '../services/history_service.dart';
+import '../services/quick_logic.dart';
 import '../services/report_service.dart';
 import '../services/session_service.dart';
 import '../services/timer_logic.dart';
@@ -27,11 +29,17 @@ class _SessionScreenState extends State<SessionScreen> {
   Duration _offset = Duration.zero;
   String? _lastWritten; // my last written state, so we only write on change
   bool _done = false; // true once we are leaving this screen
+  bool _quickOn = false; // FR5: off by default, every session
+  int? _lastSentMs; // for the 10 s client-side rate limit
+  int? _lastShownTs; // ts of the last partner message handled (shown or skipped)
 
   @override
   void initState() {
     super.initState();
     markPresence(widget.sessionId, _uid);
+    // Publish "off" so the partner's view matches mine, e.g. after a page reload.
+    setQuickEnabled(widget.sessionId, _uid, false)
+        .catchError((Object e) => debugPrint('quick flag not saved: $e'));
     // Share only my streak number; the partner never reads my history.
     myStreak(_uid)
         .then((n) => setMyStreak(widget.sessionId, _uid, n))
@@ -39,6 +47,7 @@ class _SessionScreenState extends State<SessionScreen> {
     _subs.add(watchSession(widget.sessionId).listen((s) {
       setState(() => _session = s);
       _check();
+      _checkQuick(s);
     }));
     _subs.add(serverOffset().listen((o) => setState(() => _offset = o)));
     // The ticker only refreshes the UI and re-checks; it never writes by itself.
@@ -101,6 +110,73 @@ class _SessionScreenState extends State<SessionScreen> {
       setMyState(widget.sessionId, _uid, wanted);
     }
     _lastWritten = wanted;
+  }
+
+  /// FR5: show the partner's newest quick message once, for 4 seconds.
+  void _checkQuick(SessionModel s) {
+    final msg = s.quick[s.partnerOf(_uid)];
+    if (msg == null) return;
+    final text = quickMessages[msg.code]; // null for a code not in the list
+    if (text != null && shouldShowMessage(_quickOn, msg.ts, _lastShownTs)) {
+      ScaffoldMessenger.of(context)
+        ..clearSnackBars()
+        ..showSnackBar(SnackBar(
+            content: Text('Partner: $text'),
+            duration: const Duration(seconds: 4)));
+    }
+    // Also mark messages that arrived while I had it off, so they never pop up later.
+    if (_lastShownTs == null || msg.ts > _lastShownTs!) _lastShownTs = msg.ts;
+  }
+
+  void _toggleQuick(bool on) {
+    setState(() => _quickOn = on);
+    setQuickEnabled(widget.sessionId, _uid, on)
+        .catchError((Object e) => debugPrint('quick flag not saved: $e'));
+  }
+
+  void _send(String code) {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final partnerOn = _session?.quickEnabled[_session?.partnerOf(_uid)] == true;
+    if (!canSendQuick(_quickOn, partnerOn, _lastSentMs, now)) return;
+    setState(() => _lastSentMs = now);
+    sendQuick(widget.sessionId, _uid, code)
+        .catchError((Object e) => debugPrint('quick not sent: $e'));
+  }
+
+  /// Small opt-in switch; the buttons appear only when both users have it on.
+  Widget _quickSection(SessionModel? s) {
+    final partnerOn = s?.quickEnabled[s.partnerOf(_uid)] == true;
+    final canSend = canSendQuick(
+        _quickOn, partnerOn, _lastSentMs, DateTime.now().millisecondsSinceEpoch);
+    return Column(
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('Quick messages'),
+            Switch(value: _quickOn, onChanged: _toggleQuick),
+          ],
+        ),
+        if (_quickOn && !partnerOn)
+          const Text('Available when your partner turns it on too',
+              style: TextStyle(fontSize: 12)),
+        if (_quickOn && partnerOn)
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 6,
+            children: [
+              for (final e in quickMessages.entries)
+                OutlinedButton(
+                  // Rebuilt every second by the ticker, so it re-enables after 10 s.
+                  onPressed: canSend ? () => _send(e.key) : null,
+                  style: OutlinedButton.styleFrom(
+                      visualDensity: VisualDensity.compact),
+                  child: Text(e.value, style: const TextStyle(fontSize: 12)),
+                ),
+            ],
+          ),
+      ],
+    );
   }
 
   void _showPartnerLeft() {
@@ -220,7 +296,9 @@ class _SessionScreenState extends State<SessionScreen> {
       canPop: false, // leaving must go through "End session"
       child: Scaffold(
         body: Center(
-          child: Column(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(16), // scrolls on small phones
+            child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(phaseText, style: const TextStyle(fontSize: 28)),
@@ -231,12 +309,15 @@ class _SessionScreenState extends State<SessionScreen> {
               const SizedBox(height: 16),
               Text('Partner: ${s == null ? '...' : _partnerText(s)}',
                   style: const TextStyle(fontSize: 20)),
-              const SizedBox(height: 32),
+              const SizedBox(height: 16),
+              _quickSection(s),
+              const SizedBox(height: 16),
               ElevatedButton(
                   onPressed: _confirmEnd, child: const Text('End session')),
               TextButton(
                   onPressed: _report, child: const Text('Report partner')),
             ],
+            ),
           ),
         ),
       ),

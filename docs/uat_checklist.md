@@ -36,6 +36,9 @@ Tester performs each task. Observer marks Pass or Fail and writes any comment.
 | 7 | See the session in history | The session appears in "Recent sessions" (Completed or Ended early) and the streak is shown | | |
 | 8 | Report a partner (use a test account) | The tester picks a reason, the report is sent, and the session ends | | |
 | 9 | Cancel while waiting | The tester taps cancel on the waiting screen and returns home without being matched | | |
+| 10 | Turn quick messages on | The "Quick messages" switch is off at the start. After the tester turns it on, the message buttons appear only once the partner has turned it on too | | |
+| 11 | Send a quick message | The tester taps one message. A second tap within 10 seconds is not possible (buttons are disabled) | | |
+| 12 | Receive a quick message | With the switch on, "Partner: ..." appears for about 4 seconds. With the switch off, nothing appears | | |
 
 ## 3. Feedback form
 

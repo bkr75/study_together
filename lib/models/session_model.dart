@@ -1,3 +1,5 @@
+import 'quick_messages.dart';
+
 /// Plain-Dart view of sessions/{id} (section 5).
 class SessionModel {
   final List<String> members;
@@ -9,6 +11,8 @@ class SessionModel {
   final String? endedBy;
   final Map<String, String> states; // uid -> studying | break | ended
   final Map<String, int> streaks; // uid -> streak in days (just a number)
+  final Map<String, bool> quickEnabled; // uid -> opted in to quick messages (FR5)
+  final Map<String, QuickMessage> quick; // uid -> latest quick message only
 
   SessionModel({
     required this.members,
@@ -20,6 +24,8 @@ class SessionModel {
     required this.endedBy,
     required this.states,
     required this.streaks,
+    required this.quickEnabled,
+    required this.quick,
   });
 
   factory SessionModel.fromMap(Map data) {
@@ -38,6 +44,15 @@ class SessionModel {
           .map((k, v) => MapEntry(k as String, v as String)),
       streaks: ((data['streaks'] as Map?) ?? {})
           .map((k, v) => MapEntry(k as String, (v as num).toInt())),
+      quickEnabled: ((data['quickEnabled'] as Map?) ?? {})
+          .map((k, v) => MapEntry(k as String, v == true)),
+      // Skip malformed entries instead of crashing the session screen.
+      quick: {
+        for (final e in ((data['quick'] as Map?) ?? {}).entries)
+          if (e.value is Map && e.value['code'] is String && e.value['ts'] is num)
+            e.key as String: QuickMessage(
+                e.value['code'] as String, (e.value['ts'] as num).toInt()),
+      },
     );
   }
 

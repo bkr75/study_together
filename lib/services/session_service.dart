@@ -1,3 +1,4 @@
+import 'package:firebase_database/firebase_database.dart';
 import '../models/session_model.dart';
 import 'database_provider.dart';
 
@@ -38,3 +39,12 @@ Future<void> endSession(String sessionId, String uid) =>
       'status': 'ended',
       'endedBy': uid,
     });
+
+/// FR5: my opt-in flag. Only I can write my own slot (see the rules).
+Future<void> setQuickEnabled(String sessionId, String uid, bool on) =>
+    database.ref('sessions/$sessionId/quickEnabled/$uid').set(on);
+
+/// FR5: overwrites my one and only quick message (no history is kept).
+Future<void> sendQuick(String sessionId, String uid, String code) => database
+    .ref('sessions/$sessionId/quick/$uid')
+    .set({'code': code, 'ts': ServerValue.timestamp});
