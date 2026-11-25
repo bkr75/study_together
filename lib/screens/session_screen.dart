@@ -6,6 +6,7 @@ import 'package:flutter/services.dart' show HapticFeedback;
 import '../models/quick_messages.dart';
 import '../models/report_model.dart';
 import '../models/session_model.dart';
+import '../services/glow_logic.dart';
 import '../services/history_logic.dart';
 import '../services/history_service.dart';
 import '../services/motion_settings.dart';
@@ -16,6 +17,7 @@ import '../services/settings_service.dart';
 import '../services/timer_logic.dart';
 import '../services/validators.dart';
 import '../theme/app_theme.dart';
+import '../widgets/lamp.dart';
 import '../widgets/ui.dart';
 import 'main_tabs.dart';
 import 'home_screen.dart';
@@ -40,6 +42,8 @@ class _SessionScreenState extends State<SessionScreen> {
   bool _quickOn = false; // FR5: off by default, every session
   int? _lastSentMs; // for the 10 s client-side rate limit
   int? _lastShownTs; // ts of the last partner message handled (shown or skipped)
+  bool _partnerLeft = false; // UI only: puts the partner's lamp out
+  Timer? _ignitionTick; // UI only: exact 3-2-1 steps
 
   @override
   void initState() {
@@ -82,6 +86,7 @@ class _SessionScreenState extends State<SessionScreen> {
   @override
   void dispose() {
     _ticker?.cancel();
+    _ignitionTick?.cancel();
     for (final s in _subs) {
       s.cancel();
     }
@@ -123,7 +128,15 @@ class _SessionScreenState extends State<SessionScreen> {
       // Same fixed-path set(): written once even if the screen rebuilds.
       saveHistory(_uid, widget.sessionId, s, completed: false)
           .catchError((Object e) => debugPrint('history not saved: $e'));
-      _showPartnerLeft();
+      // Let the partner's lamp fade out (600 ms) before the same dialog as
+      // before; with reduced motion there is no fade, so no wait.
+      setState(() => _partnerLeft = true);
+      Future.delayed(
+          animationsOn(context)
+              ? const Duration(milliseconds: 600)
+              : Duration.zero, () {
+        if (mounted) _showPartnerLeft();
+      });
       return;
     }
 
@@ -399,40 +412,92 @@ class _SessionScreenState extends State<SessionScreen> {
         '${(secs % 60).toString().padLeft(2, '0')}';
   }
 
-  /// Partner card: avatar, nickname (or "Anonymous student"), status chip,
-  /// streak chip. Never shows an email or uid.
-  Widget _partnerCard(SessionModel? s) {
+  /// Partner state as the lamp should show it. Once "partner left" was
+  /// decided in _check (which can also come from status "ended"), the lamp
+  /// goes out even if the partner's own state was never written.
+  String? _partnerLampState(SessionModel? s) =>
+      _partnerLeft ? 'ended' : s?.states[s.partnerOf(_uid)];
+
+  /// The two lamps on the table with the pool of light between them, the
+  /// partner's status chip, and the partner's streak. Never shows an email
+  /// or uid: only the nickname or "Anonymous student".
+  Widget _lampRow(SessionModel? s,
+      {required String? myState,
+      required double poolFraction,
+      required int? ignition}) {
     final partner = s?.partnerOf(_uid);
+    final partnerState = _partnerLampState(s);
     final streak = s?.streaks[partner];
-    final Widget status = switch (s?.states[partner]) {
+    final Widget status = switch (partnerState) {
       'studying' => const StatusChip.studying(),
       'break' => const StatusChip.onBreak(),
-      null when s == null => const SizedBox.shrink(),
+      null => const SizedBox.shrink(), // not joined yet
       _ => const StatusChip.ended(),
     };
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: cardDecoration(context),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          const IconTile.circle(PhosphorIconsDuotone.user,
-              size: 40, background: AppColors.seaglassSoft),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('Your partner', style: AppText.h3),
-              Text(_partnerName(s),
-                  style: AppText.caption.copyWith(color: mutedOf(context))),
-            ]),
-          ),
-          status,
-        ]),
-        if (streak != null) ...[
-          const SizedBox(height: 10),
-          StreakChip('Streak $streak day${streak == 1 ? '' : 's'}'),
-        ],
-      ]),
-    );
+    final mine = glowFor(myState);
+    return Column(children: [
+      // One breathing controller for both lamps and the pool.
+      Breathing(
+        builder: (context, breath) => Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: 104,
+              child: LampWidget(
+                  state: myState, isMine: true, label: 'You', breath: breath),
+            ),
+            Expanded(
+              child: Stack(alignment: Alignment.center, children: [
+                PoolOfLight(
+                  fraction: poolFraction,
+                  level: mine.level,
+                  color: lampColor(isMine: true, tint: mine.tint),
+                  breath: breath,
+                ),
+                if (ignition != null)
+                  Semantics(
+                    liveRegion: true,
+                    label: 'Lighting the lamps, $ignition',
+                    excludeSemantics: true,
+                    child: Text('$ignition',
+                        style: AppText.title.copyWith(color: AppColors.lamp)),
+                  ),
+              ]),
+            ),
+            SizedBox(
+              width: 104,
+              child: Column(children: [
+                LampWidget(
+                    state: ignition != null && partnerState != 'ended'
+                        ? 'off' // dark until both ignite on the same frame
+                        : partnerState,
+                    isMine: false,
+                    label: _partnerName(s),
+                    breath: breath),
+                const SizedBox(height: 6),
+                FittedBox(fit: BoxFit.scaleDown, child: status),
+              ]),
+            ),
+          ],
+        ),
+      ),
+      if (streak != null) ...[
+        const SizedBox(height: 10),
+        StreakChip("Partner's streak: $streak day${streak == 1 ? '' : 's'}"),
+      ],
+    ]);
+  }
+
+  /// During the 3-2-1, rebuild exactly at the next whole second of elapsed
+  /// time, so both lamps light on the frame ignitionPhase turns null (the
+  /// 1 s ticker could be up to a second late). UI only, never writes.
+  void _scheduleIgnitionTick(Duration elapsed) {
+    _ignitionTick?.cancel();
+    final ms = elapsed.inMilliseconds;
+    final wait = ms < 0 ? -ms : 1000 - ms % 1000;
+    _ignitionTick = Timer(Duration(milliseconds: wait), () {
+      if (mounted) setState(() {});
+    });
   }
 
   @override
@@ -442,16 +507,26 @@ class _SessionScreenState extends State<SessionScreen> {
     var cycleText = '';
     var clock = '--:--';
     var progress = 0.0; // part of the current phase already done (line)
+    var left = Duration.zero;
+    int? ignition; // 3, 2, 1 during the first 3 s, else null
     if (s != null && elapsed != null) {
+      // Read-only use of the existing timer functions.
       final phase = currentPhase(elapsed, s.focusMin, s.breakMin, s.cycles);
       focus = phase != Phase.rest;
       cycleText =
           'Cycle ${currentCycle(elapsed, s.focusMin, s.breakMin, s.cycles)} of ${s.cycles}';
-      final left = remainingInPhase(elapsed, s.focusMin, s.breakMin, s.cycles);
+      left = remainingInPhase(elapsed, s.focusMin, s.breakMin, s.cycles);
       clock = _mmss(left);
       final phaseMs = (focus ? s.focusMin : s.breakMin) * 60000;
       progress = (1 - left.inMilliseconds / phaseMs).clamp(0.0, 1.0);
+      ignition = ignitionPhase(elapsed);
+      if (ignition != null) _scheduleIgnitionTick(elapsed);
     }
+    // My lamp follows my own phase (known locally, no need to wait for the
+    // database); before the data or during the 3-2-1 it is unlit.
+    final String? myState = s == null || elapsed == null
+        ? null
+        : (ignition != null ? 'off' : (focus ? 'studying' : 'break'));
     // Focus = your lamp's amber; break = the cooler muted tone (DESIGN.md 1).
     final phaseColor = focus ? AppColors.lamp : AppColors.mutedOnDark;
 
@@ -471,7 +546,7 @@ class _SessionScreenState extends State<SessionScreen> {
                     Text(cycleText,
                         style: AppText.caption.copyWith(color: mutedOf(context))),
                   ]),
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 24),
                   Text(focus ? 'Focus time' : 'Break time',
                       textAlign: TextAlign.center,
                       style: AppText.h2.copyWith(color: mutedOf(context))),
@@ -479,6 +554,11 @@ class _SessionScreenState extends State<SessionScreen> {
                     fit: BoxFit.scaleDown, // 72 pt still fits a 320 px phone
                     child: Text(clock, style: AppText.timer),
                   ),
+                  const SizedBox(height: 20),
+                  _lampRow(s,
+                      myState: myState,
+                      poolFraction: 1 - progress, // = remaining / phase length
+                      ignition: ignition),
                   const SizedBox(height: 16),
                   // The value changes once a second; animating each step
                   // over that second makes the line glide, not jump.
@@ -493,13 +573,13 @@ class _SessionScreenState extends State<SessionScreen> {
                       minHeight: 4,
                       color: phaseColor,
                       borderRadius: BorderRadius.circular(2),
-                      semanticsLabel: focus ? 'Focus progress' : 'Break progress',
+                      // e.g. "18 minutes 42 seconds remaining, partner studying"
+                      semanticsLabel:
+                          progressLabel(left, _partnerLampState(s)),
                       semanticsValue: '${(value * 100).round()} percent',
                     ),
                   ),
-                  const SizedBox(height: 32),
-                  _partnerCard(s),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 24),
                   _quickSection(s),
                 ],
               ),
