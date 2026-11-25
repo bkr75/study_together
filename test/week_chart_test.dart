@@ -26,4 +26,25 @@ void main() {
         .toList();
     expect(letters, ['T', 'F', 'S', 'S', 'M', 'T', 'W']);
   });
+
+  testWidgets('J8: a 31-day month chart fits a 320 px phone', (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: BarChart(
+            [for (var i = 0; i < 31; i++) i * 7 % 60],
+            labels: [for (var i = 0; i < 31; i++) i % 7 == 0 ? '${i + 1}' : ''],
+            highlight: 30,
+            showValues: false,
+          ),
+        ),
+      ),
+    ));
+    expect(tester.takeException(), isNull);
+    expect(find.text('29'), findsOneWidget); // last weekly day number
+  });
 }

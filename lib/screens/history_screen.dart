@@ -4,12 +4,13 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 import '../models/history_entry.dart';
 import '../services/history_logic.dart';
 import '../services/history_service.dart';
-import '../services/streak_logic.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ui.dart';
 import 'create_account_screen.dart';
 
-/// Figma frames 24 "History", 25 "History – empty", 44 "History – guest".
+/// Journey (DESIGN.md 11.6): a statistics page. Big numbers for the chosen
+/// Day / Week / Month, a bar chart, then the sessions grouped by day.
+/// Everything is computed on the phone from the history it already reads.
 class HistoryScreen extends StatefulWidget {
   final VoidCallback onFindPartner; // switches to the Home tab
   const HistoryScreen({super.key, required this.onFindPartner});
@@ -21,52 +22,52 @@ class HistoryScreen extends StatefulWidget {
 class _HistoryScreenState extends State<HistoryScreen> {
   late final Stream<List<HistoryEntry>> _history =
       watchHistory(FirebaseAuth.instance.currentUser!.uid);
+  StatsRange _range = StatsRange.week;
 
-  Widget _empty() => Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          const IconTile.circle(PhosphorIconsDuotone.clock, size: 120),
-          const SizedBox(height: 24),
-          const Text('No sessions yet', style: AppText.h1),
-          const SizedBox(height: 12),
-          Text(
-              'Finish a study session and it will show up here with your streak.',
-              textAlign: TextAlign.center,
-              style: AppText.body.copyWith(color: AppColors.mutedOnLight)),
-          const SizedBox(height: 24),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton(
-                onPressed: widget.onFindPartner,
-                child: const Text('Light your lamp')),
-          ),
+  /// Big Fraunces number with a small unit after it ("12 sessions").
+  Widget _bigNumber(String value, String unit) => Text.rich(
+        TextSpan(children: [
+          TextSpan(
+              text: value,
+              style: AppText.title.copyWith(fontWeight: FontWeight.w300)),
+          TextSpan(
+              text: ' $unit',
+              style: AppText.body.copyWith(color: mutedOf(context))),
         ]),
       );
 
-  Widget _list(List<HistoryEntry> history) {
+  Widget _chart(List<HistoryEntry> history, DateTime now) {
+    final minutes = minutesPerDay(history, _range, now);
+    if (_range == StatsRange.week) {
+      final monday = rangeStart(StatsRange.week, now);
+      return WeekChart(minutes,
+          today: DateTime(monday.year, monday.month, monday.day + 6),
+          highlight: now.weekday - 1);
+    }
+    // Month: one thin bar per day, a day number every week.
+    return BarChart(
+      minutes,
+      labels: [
+        for (var i = 0; i < minutes.length; i++) i % 7 == 0 ? '${i + 1}' : '',
+      ],
+      highlight: now.day - 1,
+      showValues: false,
+    );
+  }
+
+  Widget _list(List<HistoryEntry> all) {
     final now = DateTime.now();
-    final streak = streakFromHistory(history, now);
-    final rows = <Widget>[];
-    String? lastDay;
-    for (final h in history) {
-      final day = dayLabel(h.startedAt, now);
-      if (day != lastDay) {
-        rows.add(Padding(
-          padding: const EdgeInsets.only(top: 16, bottom: 8),
-          child: Text(day, style: AppText.h3.copyWith(color: AppColors.mutedOnLight)),
-        ));
-        lastDay = day;
-      }
-      rows.add(Padding(
-        padding: const EdgeInsets.only(bottom: 10),
-        child: HistoryRow(h, day: day),
-      ));
+    final entries = entriesIn(all, _range, now);
+    final focused = focusedMinutes(entries);
+    final groups = <String, List<HistoryEntry>>{};
+    for (final h in entries) {
+      groups.putIfAbsent(dayLabel(h.startedAt, now), () => []).add(h);
     }
     return ListView(
       padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
       children: [
-        const Text('History', style: AppText.h1),
-        const SizedBox(height: 14),
+        const Text('Journey', style: AppText.h1),
+        const SizedBox(height: 16),
         if (FirebaseAuth.instance.currentUser?.isAnonymous ?? true) ...[
           // Guest only: the whole banner opens Create account.
           InkWell(
@@ -79,42 +80,70 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   'to any device.',
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
         ],
-        Row(children: [
-          Expanded(
-            child: StatTile(
-                icon: PhosphorIconsDuotone.lamp,
-                iconColor: AppColors.ink,
-                iconBackground: AppColors.lampSoft,
-                value: '$streak day${streak == 1 ? '' : 's'}',
-                label: 'Streak'),
+        SegmentedButton<StatsRange>(
+          showSelectedIcon: false,
+          style: SegmentedButton.styleFrom(
+            selectedBackgroundColor: AppColors.ink,
+            selectedForegroundColor: AppColors.star,
+            side: const BorderSide(color: AppColors.mutedOnLight),
+            minimumSize: const Size(0, 48),
           ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: StatTile(
-                icon: PhosphorIconsDuotone.users,
-                iconColor: AppColors.ink,
-                iconBackground: AppColors.lampSoft,
-                value: '${history.length}',
-                label: 'Sessions'),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: StatTile(
-                icon: PhosphorIconsDuotone.clock,
-                iconColor: AppColors.successText,
-                iconBackground: AppColors.seaglassSoft,
-                value: formatMinutes(focusedMinutes(history)),
-                label: 'Focused'),
-          ),
+          segments: const [
+            ButtonSegment(
+                value: StatsRange.day, label: Text('D'), tooltip: 'Day'),
+            ButtonSegment(
+                value: StatsRange.week, label: Text('W'), tooltip: 'Week'),
+            ButtonSegment(
+                value: StatsRange.month, label: Text('M'), tooltip: 'Month'),
+          ],
+          selected: {_range},
+          onSelectionChanged: (s) => setState(() => _range = s.first),
+        ),
+        const SizedBox(height: 24),
+        Wrap(spacing: 24, runSpacing: 8, children: [
+          _bigNumber('${entries.length}',
+              entries.length == 1 ? 'session' : 'sessions'),
+          _bigNumber(formatMinutes(focused), 'focused'),
         ]),
-        const SizedBox(height: 14),
-        WeekChart(focusMinutesByDay(history, now), today: now),
-        ...rows,
+        if (_range != StatsRange.day) ...[
+          const SizedBox(height: 24),
+          _chart(all, now),
+        ],
+        const SizedBox(height: 32),
+        if (entries.isEmpty)
+          const HairlineNote('No sessions yet')
+        else
+          for (final g in groups.entries) ...[
+            GroupedList(title: g.key, children: [
+              for (final h in g.value) HistoryRow(h, day: g.key),
+            ]),
+            const SizedBox(height: 20),
+          ],
       ],
     );
   }
+
+  /// Nothing in the history at all: a centred note and the way to start.
+  Widget _empty() => Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          const HairlineNote('No sessions yet'),
+          const SizedBox(height: 12),
+          Text(
+              'Finish a study session and your journey starts here.',
+              textAlign: TextAlign.center,
+              style: AppText.body.copyWith(color: mutedOf(context))),
+          const SizedBox(height: 24),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+                onPressed: widget.onFindPartner,
+                child: const Text('Light your lamp')),
+          ),
+        ]),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -134,72 +163,129 @@ class _HistoryScreenState extends State<HistoryScreen> {
   }
 }
 
-/// "Last 7 days" bar chart drawn with plain Containers (no chart package).
-/// Each bar's height is its minutes relative to the busiest day.
-class WeekChart extends StatelessWidget {
-  final List<int> minutes; // 7 values, oldest first (focusMinutesByDay)
-  final DateTime today;
-  const WeekChart(this.minutes, {super.key, required this.today});
+/// Centred quiet text with a hairline on both sides (DESIGN.md 11.6).
+class HairlineNote extends StatelessWidget {
+  final String text;
+  const HairlineNote(this.text, {super.key});
+  @override
+  Widget build(BuildContext context) => Row(children: [
+        const Expanded(child: Divider(thickness: 0.5)),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Text(text,
+              style: AppText.bodySmall.copyWith(color: mutedOf(context))),
+        ),
+        const Expanded(child: Divider(thickness: 0.5)),
+      ]);
+}
 
-  static const _maxBar = 80.0;
-  static const _letters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+/// Bars drawn with plain Containers (no chart package). Each bar's height is
+/// its minutes relative to the busiest bar; [highlight] (today) is ink.
+class BarChart extends StatelessWidget {
+  final List<int> minutes;
+  final List<String> labels; // one per bar, may be ''
+  final int? highlight;
+  final bool showValues;
+  final double maxBar;
+  const BarChart(
+    this.minutes, {
+    super.key,
+    required this.labels,
+    this.highlight,
+    this.showValues = true,
+    this.maxBar = 80,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final top = minutes.reduce((a, b) => a > b ? a : b);
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: cardDecoration(context),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('Last 7 days', style: AppText.h3),
-        Text('${formatMinutes(minutes.fold(0, (a, b) => a + b))} focused',
-            style: AppText.bodySmall.copyWith(color: AppColors.mutedOnLight)),
-        const SizedBox(height: 12),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            for (var i = 0; i < 7; i++)
-              Expanded(
-                child: Semantics(
-                  label: '${minutes[i]} minutes',
-                  child: Column(children: [
-                    Text(minutes[i] == 0 ? '' : '${minutes[i]}',
-                        style: AppText.caption.copyWith(color: AppColors.mutedOnLight)),
-                    const SizedBox(height: 4),
-                    Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 6),
-                      // A 4px stub keeps empty days visible as a baseline.
-                      height: top == 0 ? 4 : 4 + (_maxBar - 4) * minutes[i] / top,
-                      decoration: BoxDecoration(
-                        color: i == 6 ? AppColors.ink : AppColors.mutedOnLight, // bars need 3:1
-                        borderRadius: BorderRadius.circular(6),
-                      ),
+    final top = minutes.fold(0, (a, b) => a > b ? a : b);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        for (var i = 0; i < minutes.length; i++)
+          Expanded(
+            child: Semantics(
+              label: '${minutes[i]} minutes',
+              child: Column(children: [
+                if (showValues) ...[
+                  Text(minutes[i] == 0 ? '' : '${minutes[i]}',
+                      style: AppText.caption.copyWith(color: mutedOf(context))),
+                  const SizedBox(height: 4),
+                ],
+                // Width as a fraction, so 7 or 31 bars both fit a 320 px phone.
+                FractionallySizedBox(
+                  widthFactor: 0.6,
+                  child: Container(
+                    // A 4px stub keeps empty days visible as a baseline.
+                    height: top == 0 ? 4 : 4 + (maxBar - 4) * minutes[i] / top,
+                    decoration: BoxDecoration(
+                      // Today ink, other days mutedOnLight (bars need 3:1).
+                      color: i == highlight
+                          ? AppColors.ink
+                          : AppColors.mutedOnLight,
+                      borderRadius: BorderRadius.circular(6),
                     ),
-                    const SizedBox(height: 6),
-                    // weekday of the bar's date: today minus (6 - i) days
-                    Text(
-                        _letters[DateTime(today.year, today.month,
-                                    today.day - (6 - i))
-                                .weekday -
-                            1],
-                        style: AppText.caption.copyWith(
-                            color: i == 6 ? AppColors.ink : AppColors.mutedOnLight)),
-                  ]),
+                  ),
                 ),
-              ),
-          ],
-        ),
-      ]),
+                const SizedBox(height: 6),
+                Text(labels[i],
+                    maxLines: 1,
+                    overflow: TextOverflow.visible,
+                    softWrap: false,
+                    style: AppText.caption.copyWith(
+                        color: i == highlight
+                            ? AppColors.ink
+                            : AppColors.mutedOnLight)),
+              ]),
+            ),
+          ),
+      ],
     );
   }
 }
 
-/// History Row component: result tile, "25 / 5 session", "Today · 10:42",
-/// and Completed / Ended early.
+/// Seven bars with weekday initials (M T W T F S S). [today] is the date of
+/// the LAST bar; [highlight] marks the bar for the actual day.
+class WeekChart extends StatelessWidget {
+  final List<int> minutes; // 7 values, oldest first
+  final DateTime today;
+  final int highlight;
+  final bool showValues;
+  final double maxBar;
+  const WeekChart(
+    this.minutes, {
+    super.key,
+    required this.today,
+    this.highlight = 6,
+    this.showValues = true,
+    this.maxBar = 80,
+  });
+
+  static const _letters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+
+  @override
+  Widget build(BuildContext context) => BarChart(
+        minutes,
+        // weekday of the bar's date: today minus (6 - i) days
+        labels: [
+          for (var i = 0; i < 7; i++)
+            _letters[DateTime(today.year, today.month, today.day - (6 - i))
+                    .weekday -
+                1],
+        ],
+        highlight: highlight,
+        showValues: showValues,
+        maxBar: maxBar,
+      );
+}
+
+/// One session in a grouped list: result icon, "25 / 5 session",
+/// "Today · 10:42", and Completed / Ended early.
 class HistoryRow extends StatelessWidget {
   final HistoryEntry entry;
   final String day;
-  const HistoryRow(this.entry, {super.key, required this.day});
+  final VoidCallback? onTap;
+  const HistoryRow(this.entry, {super.key, required this.day, this.onTap});
 
   String _two(int n) => n.toString().padLeft(2, '0');
 
@@ -207,28 +293,40 @@ class HistoryRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final h = entry;
     final custom = h.presetId.startsWith('c');
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      decoration: cardDecoration(context),
-      child: Row(children: [
-        h.completed
-            ? const IconTile(PhosphorIconsDuotone.check,
-                background: AppColors.seaglassSoft, color: AppColors.successText)
-            : const IconTile(PhosphorIconsDuotone.x),
-        const SizedBox(width: 14),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(
-                '${custom ? 'Custom ' : ''}${h.focusMin} / ${h.breakMin} session',
-                style: AppText.bodyLarge),
-            Text('$day · ${_two(h.startedAt.hour)}:${_two(h.startedAt.minute)}',
-                style: AppText.bodySmall.copyWith(color: AppColors.mutedOnLight)),
+    return InkWell(
+      onTap: onTap,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 56),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          child: Row(children: [
+            PhosphorIcon(
+              h.completed ? PhosphorIconsDuotone.check : PhosphorIconsDuotone.x,
+              size: 22,
+              color: h.completed ? AppColors.successText : AppColors.mutedOnLight,
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                        '${custom ? 'Custom ' : ''}${h.focusMin} / ${h.breakMin} session',
+                        style: AppText.bodyLarge),
+                    Text(
+                        '$day · ${_two(h.startedAt.hour)}:${_two(h.startedAt.minute)}',
+                        style: AppText.bodySmall
+                            .copyWith(color: AppColors.mutedOnLight)),
+                  ]),
+            ),
+            Text(h.completed ? 'Completed' : 'Ended early',
+                style: AppText.caption.copyWith(
+                    color: h.completed
+                        ? AppColors.successText
+                        : AppColors.mutedOnLight)),
           ]),
         ),
-        Text(h.completed ? 'Completed' : 'Ended early',
-            style: AppText.caption.copyWith(
-                color: h.completed ? AppColors.successText : AppColors.mutedOnLight)),
-      ]),
+      ),
     );
   }
 }
