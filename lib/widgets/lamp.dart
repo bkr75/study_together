@@ -352,3 +352,52 @@ class PoolPainter extends CustomPainter {
       old.color != color ||
       old.breath != breath;
 }
+
+/// One small dot per cycle under the timer (DESIGN.md 11.3): done = filled
+/// star, current = lamp amber gently pulsing with [breath], upcoming = faint.
+class CycleDots extends StatelessWidget {
+  final List<DotState> dots;
+  final Animation<double>? breath;
+  const CycleDots(this.dots, {super.key, this.breath});
+
+  Widget _dot(Color color) => Container(
+    width: 8,
+    height: 8,
+    margin: const EdgeInsets.symmetric(horizontal: 4),
+    decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final current = dots.indexOf(DotState.current);
+    final done = dots.where((d) => d == DotState.done).length;
+    return Semantics(
+      label: current >= 0
+          ? 'Cycle ${current + 1} of ${dots.length}'
+          : '$done of ${dots.length} cycles done',
+      excludeSemantics: true,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          for (final d in dots)
+            switch (d) {
+              DotState.done => _dot(AppColors.star),
+              DotState.upcoming => _dot(AppColors.lineOnDark),
+              DotState.current => breath == null
+                  ? _dot(AppColors.lamp)
+                  : RepaintBoundary(
+                      child: AnimatedBuilder(
+                        animation: breath!,
+                        builder: (_, _) => Opacity(
+                          // 0.55..1.0, same 10 s wave as the lamps
+                          opacity: 0.775 + 0.225 * sin(2 * pi * breath!.value),
+                          child: _dot(AppColors.lamp),
+                        ),
+                      ),
+                    ),
+            },
+        ],
+      ),
+    );
+  }
+}

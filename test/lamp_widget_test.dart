@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:study_together/services/glow_logic.dart';
 import 'package:study_together/services/motion_settings.dart';
 import 'package:study_together/theme/app_theme.dart';
 import 'package:study_together/widgets/lamp.dart';
@@ -101,5 +102,22 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.hasRunningAnimations, isFalse);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('L4: cycle dots announce the cycle and settle with reduce motion',
+      (tester) async {
+    reduceMotion.value = true;
+    await tester.pumpWidget(MaterialApp(
+      theme: inkTheme(),
+      home: Scaffold(
+        body: Breathing(
+          builder: (context, breath) => CycleDots(
+              const [DotState.done, DotState.current, DotState.upcoming],
+              breath: breath),
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Cycle 2 of 3'), findsOneWidget);
   });
 }

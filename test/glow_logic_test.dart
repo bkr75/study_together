@@ -46,4 +46,30 @@ void main() {
           '0 minutes 0 seconds remaining, partner joining');
     });
   });
+
+  group('cycleDots (25/5 x 4 unless stated)', () {
+    const d = DotState.done, c = DotState.current, u = DotState.upcoming;
+    List<DotState> dots(Duration e, [int f = 25, int b = 5, int n = 4]) =>
+        cycleDots(e, f, b, n);
+    test('D1: start -> first current, rest upcoming', () {
+      expect(dots(Duration.zero), [c, u, u, u]);
+    });
+    test('D2: break of cycle 1 is still cycle 1', () {
+      expect(dots(const Duration(minutes: 27)), [c, u, u, u]);
+    });
+    test('D3: boundary into cycle 2 (30 min)', () {
+      expect(dots(const Duration(minutes: 30)), [d, c, u, u]);
+    });
+    test('D4: last cycle', () {
+      expect(dots(const Duration(minutes: 100)), [d, d, d, c]);
+    });
+    test('D5: finished -> all done', () {
+      expect(dots(const Duration(minutes: 120)), [d, d, d, d]);
+      expect(dots(const Duration(hours: 9)), [d, d, d, d]);
+    });
+    test('D6: negative elapsed counts as start; cycles = 1', () {
+      expect(dots(const Duration(seconds: -4)), [c, u, u, u]);
+      expect(dots(const Duration(minutes: 10), 25, 5, 1), [c]);
+    });
+  });
 }

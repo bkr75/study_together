@@ -35,9 +35,10 @@ class AppText {
   static const _body = 'DMSans';
   // Tabular figures: every digit has the same width, so "11:11" and "10:00"
   // do not make the countdown jiggle sideways every second.
+  // Light 300 (DESIGN.md 11.3): very large but calm.
   static const timer = TextStyle(
-      fontFamily: _display, fontSize: 72, height: 1.1,
-      fontFeatures: [FontFeature.tabularFigures()]);
+      fontFamily: _display, fontSize: 72, fontWeight: FontWeight.w300,
+      height: 1.1, fontFeatures: [FontFeature.tabularFigures()]);
   static const title = TextStyle(
       fontFamily: _display, fontSize: 48, fontWeight: FontWeight.w600, height: 1.1);
   static const h1 = TextStyle(

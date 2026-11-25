@@ -68,6 +68,8 @@ flutter:
   fonts:
     - family: Fraunces
       fonts:
+        - asset: assets/fonts/Fraunces-Light.ttf
+          weight: 300
         - asset: assets/fonts/Fraunces-Regular.ttf
         - asset: assets/fonts/Fraunces-SemiBold.ttf
           weight: 600

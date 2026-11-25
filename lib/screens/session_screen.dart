@@ -424,7 +424,8 @@ class _SessionScreenState extends State<SessionScreen> {
   Widget _lampRow(SessionModel? s,
       {required String? myState,
       required double poolFraction,
-      required int? ignition}) {
+      required int? ignition,
+      required List<DotState> dots}) {
     final partner = s?.partnerOf(_uid);
     final partnerState = _partnerLampState(s);
     final streak = s?.streaks[partner];
@@ -436,9 +437,13 @@ class _SessionScreenState extends State<SessionScreen> {
     };
     final mine = glowFor(myState);
     return Column(children: [
-      // One breathing controller for both lamps and the pool.
+      // One breathing controller for the cycle dots (right under the timer),
+      // both lamps and the pool.
       Breathing(
-        builder: (context, breath) => Row(
+        builder: (context, breath) => Column(children: [
+          CycleDots(dots, breath: breath),
+          const SizedBox(height: 20),
+          Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SizedBox(
@@ -480,6 +485,7 @@ class _SessionScreenState extends State<SessionScreen> {
             ),
           ],
         ),
+        ]),
       ),
       if (streak != null) ...[
         const SizedBox(height: 10),
@@ -554,11 +560,15 @@ class _SessionScreenState extends State<SessionScreen> {
                     fit: BoxFit.scaleDown, // 72 pt still fits a 320 px phone
                     child: Text(clock, style: AppText.timer),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 8),
                   _lampRow(s,
                       myState: myState,
                       poolFraction: 1 - progress, // = remaining / phase length
-                      ignition: ignition),
+                      ignition: ignition,
+                      dots: s == null || elapsed == null
+                          ? const []
+                          : cycleDots(
+                              elapsed, s.focusMin, s.breakMin, s.cycles)),
                   const SizedBox(height: 16),
                   // The value changes once a second; animating each step
                   // over that second makes the line glide, not jump.

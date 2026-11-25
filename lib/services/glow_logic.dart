@@ -1,4 +1,5 @@
 // PURE Dart: no Flutter, no Firebase. How bright each lamp is (DESIGN.md 1).
+import 'timer_logic.dart';
 
 /// warm = studying, cool = on a break, none = lamp out.
 enum GlowTint { warm, cool, none }
@@ -33,4 +34,23 @@ String progressLabel(Duration left, String? partnerState) {
   };
   return '${unit(secs ~/ 60, 'minute')} ${unit(secs % 60, 'second')} '
       'remaining, $partner';
+}
+
+/// One dot per cycle under the timer (DESIGN.md 11.3).
+enum DotState { done, current, upcoming }
+
+/// Read-only use of the existing timer functions: cycles before the current
+/// one are done, the current one (focus or its break) is current, the rest
+/// are upcoming. Once the session is finished every dot is done.
+List<DotState> cycleDots(
+    Duration elapsed, int focusMin, int breakMin, int cycles) {
+  final finished =
+      currentPhase(elapsed, focusMin, breakMin, cycles) == Phase.finished;
+  final now = currentCycle(elapsed, focusMin, breakMin, cycles);
+  return [
+    for (var i = 1; i <= cycles; i++)
+      finished || i < now
+          ? DotState.done
+          : (i == now ? DotState.current : DotState.upcoming),
+  ];
 }
