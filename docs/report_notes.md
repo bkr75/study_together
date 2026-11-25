@@ -94,7 +94,7 @@
 - **Screenshots:** the browser console error before the fix, and the working app after the fix (to be taken by the student).
 
 ## Optional email account, guest-first (new requirement, added in the redesign)
-- **Requirement:** a user starts instantly as an anonymous guest; creating an account (email + password + optional nickname) is optional and keeps all history. Google sign-in and email verification are out of scope.
+- **Requirement:** a user starts instantly as an anonymous guest; creating an account (email + password + optional nickname) is optional and keeps all history. Google sign-in is out of scope. Email verification was added later as a non-blocking extra (see "Email verification" below).
 - **Files:** `lib/services/auth_service.dart` (`createAccount`, `signIn`, `signOut`, `sendReset`, `updateDisplayName`, `deleteMyData`, `isGuest`), `lib/services/validators.dart` (`validateEmail`, `validatePassword`, `validateDisplayName`, `authErrorMessage`), `lib/services/settings_service.dart` (`quickDefault`, `setQuickDefault`), `lib/services/session_service.dart` (`setMyName`), `lib/models/session_model.dart` (`names`), `lib/screens/session_screen.dart`, `database.rules.json`, `test/validators_test.dart`.
 - **How upgrading works:** A guest is a real Firebase user with a uid, and all history is stored under `users/{uid}`. "Create account" calls `linkWithCredential` with an email/password credential. This attaches the email to the *same* user instead of making a new one, so the uid does not change and the history and streak are kept without copying any data. The nickname is saved in Firebase Auth's own `displayName`, so no new database node is needed for it.
 - **How the partner sees a nickname without seeing private data:** The partner never reads my `users/{uid}` node (the rules forbid it). Instead, when the session screen opens, an account user writes only the nickname to `sessions/{id}/names/{myUid}`, in the same way as the streak number. Guests write nothing and are shown as "Anonymous student". Email addresses and uids are never shown.
@@ -120,7 +120,7 @@
 - **Screenshots:** Welcome, Create account (with a validation error), Sign in (wrong password), Reset link sent, Profile guest and signed in, Settings, Privacy & data, delete confirmation, History with the guest banner, the save-progress sheet.
 
 ### Optional account: known limitations (be honest in the report)
-- **No email verification** (out of scope). Anyone can create an account with an address they do not own; it only affects that user's own data. Changing the email is not offered.
+- **Email verification is informational only.** A verification email is sent, and Profile shows Verified / Not verified, but nothing is blocked and the database rules do not check `email_verified`. So someone can still use an address they do not own; it only affects that user's own data. Changing the email is not offered.
 - **Signing in on a device replaces its guest.** The guest's history stays in the database under the old anonymous uid but can no longer be reached. The app warns first when that guest has history. There is no merge, by design (no data migration).
 - **Deleting data is partial on purpose.** `users/{uid}` and the account are deleted. Past session records (members, states, streak number and the nickname shown in that session) and reports remain, because the rules make them write-once and reports are kept for safety. The Privacy screen says so.
 - **Nickname rule is trust-based.** The rules check that only the owner writes `names/{uid}`, that it is 2 to 20 characters and that the token has an email. They do not check the nickname against the Firebase Auth display name, so a modified client could show a different nickname. Words are not filtered.
@@ -135,3 +135,40 @@
 - **Not built from Flows 1-5:** splash and onboarding (frames 01-04), "Signing in" and "No connection" screens (06-07), "Partner found" (12; the session opens directly as before), the stats on the "ended early" screen (they would need new calculations), and "Couldn't pair" (27; errors are shown on the waiting screen instead).
 - **Screenshots:** Home, Custom session sheet, Waiting, Session (focus and break), quick messages on, End-session dialog, Partner left, Report sheet, Report sent, Session complete, Session ended early.
 - **Checks after the redesign (26 Nov 2026):** `flutter analyze` reported no issues; `flutter test` passed 71/71; `flutter build apk` succeeded (`build/app/outputs/flutter-apk/app-release.apk`, 47.8 MB). In Chrome (two separate browser profiles, debug 1/1 preset) two guests were paired, the session screen showed the timer ring and partner card, "End session" showed the ended-early screen on one side and "Your partner left" on the other.
+
+## Fix: Android "stretch" overscroll (found in emulator testing, Phase 4/5)
+- **Problem:** On Android 12+, pulling a list past its end stretched the whole content (avatar, tiles, icons), mostly on Profile, slightly on Home and History.
+- **Files:** `lib/main.dart` (`scrollBehavior` on `MaterialApp`).
+- **How it works:** Flutter decides overscroll effects in one place, the app's `ScrollBehavior`. We copy the default Material behaviour with `overscroll: false` (no stretch or glow) and `ClampingScrollPhysics` (scrolling stops exactly at the edge). Because it is set on `MaterialApp`, every list on every screen gets it, including the Session screen; no screen sets its own physics.
+- **Screenshot:** not needed (behaviour fix). Mention it as a bug found during testing.
+
+## Email verification (non-blocking; scope change approved by the student, Nov 2026)
+- **Requirement:** after creating an account the user gets a verification email; Profile shows whether the email is verified and can resend it. No feature is blocked for unverified users, and the database rules are unchanged.
+- **Files:** `lib/services/auth_service.dart` (`createAccount`, `sendVerification`, `verificationWait`, `verificationCooldown`, `reloadUser`), `lib/screens/profile_screen.dart` (`_resendVerification`, chip, `AppLifecycleListener`), `lib/screens/main_tabs.dart` (reload when the Profile tab opens), `lib/services/validators.dart` (`validateEmail`, new `too-many-requests` message), `test/validators_test.dart` (V12-V14).
+- **How it works:** After `linkWithCredential` succeeds, `createAccount` calls Firebase's `sendEmailVerification()`. If sending fails, the account is still kept, because verification is optional. Firebase only updates `emailVerified` on the phone when the user is reloaded, so the app calls `user.reload()` when Profile is first built, every time the Profile tab is selected, and when the app comes back to the foreground (the user has just clicked the link in the mail app). `reload()` fires `userChanges()`, so the Profile chip updates by itself. "Resend verification email" waits 60 seconds between sends (our own cooldown, kept in the service so it survives leaving the screen). Firebase also rate-limits and returns `too-many-requests`, which gets a friendly message.
+- **Stricter email check:** `validateEmail` now needs `local@domain.tld`: no spaces, no empty domain parts (so no `..`), and a top-level domain of at least 2 letters.
+- **APIs:** `User.sendEmailVerification`, `User.reload`, `User.emailVerified`, `FirebaseAuth.userChanges`, Flutter `AppLifecycleListener`.
+- **Tests:** V12-V14 (unit). Sending and the chip are tested manually (UAT tasks 21-22).
+- **Screenshot:** Profile with "Not verified" and the resend row; Profile with "Verified".
+
+## History: 7-day focus chart (polish)
+- **Files:** `lib/services/history_logic.dart` (`focusMinutesByDay`), `lib/screens/history_screen.dart` (`WeekChart`), `test/history_logic_test.dart` (H8-H11), `test/week_chart_test.dart` (H12).
+- **How it works:** `focusMinutesByDay` is a pure function. It takes the existing history list and today's date and returns 7 numbers, from six days ago up to today. Each completed session adds `focusMin x cycles` to the day it started. Ended-early sessions are skipped, the same rule as the "Focused" total, because they do not record when they stopped. The day difference is rounded to whole days so a daylight-saving hour cannot shift a session into the wrong bar. `WeekChart` draws one `Container` per day; its height is the day's minutes divided by the busiest day's minutes. No chart package and no new database data.
+- **Tests:** H8-H11 (logic) and H12 (the chart fits a 320 px phone and shows the right weekday letters).
+- **Screenshot:** History tab with a few days of sessions.
+
+## Profile: badges (polish)
+- **Files:** `lib/services/badge_logic.dart` (`badges`, `earnedBadges`), `lib/services/streak_logic.dart` (`longestStreak`), `lib/screens/profile_screen.dart` (`_badges`, `_BadgePill`), `test/badge_logic_test.dart` (B1-B9).
+- **How it works:** Badges are not stored anywhere; the phone works them out from the history it already reads. `earnedBadges` looks only at completed sessions and returns the ids of the badges earned: First session (1 completed), 3-day streak, 10 sessions, Deep focus (a completed 50/10 session) and 5 hours (300 focus minutes). The streak badge uses `longestStreak`, the longest run of consecutive days ever, so a badge does not disappear when the current streak breaks. On Profile, earned badges are coloured and locked ones are grey with a lock; tapping a locked one tells you how to earn it.
+- **Limitation:** because badges come from history, deleting your data removes them too, and a guest who signs in to another account loses them with the guest history.
+- **Tests:** B1-B9 (unit).
+- **Screenshot:** Profile with some badges earned and some locked.
+
+## Session polish: haptics, smooth ring, minutes studied
+- **Files:** `lib/screens/session_screen.dart` (`_check`, ring in `build`), `lib/screens/summary_screen.dart`.
+- **How it works:** Inside `_check`, which already notices when my phase changes (to write studying/break), the phone now also calls `HapticFeedback.vibrate()`. It vibrates on a real change (focus to break, break to focus, and at the finish) but not on the first tick after the screen opens. It uses the phone's own touch-feedback setting and needs no permission. The ring value still comes from `remainingInPhase`; a `TweenAnimationBuilder` animates each one-second step over that second, so the ring moves smoothly. Nothing new is written to Firebase. The "Session complete" text now says "You studied together for X min", where X = focus minutes x cycles, the same number as the Focused tile.
+- **Tests:** manual only (UAT task 25); haptics cannot be felt on the emulator.
+- **Screenshot:** Session complete screen.
+
+## Checks after Phase 4/5 fixes
+- `flutter analyze`: no issues. `flutter test`: 88/88 passed (V12-V14, H8-H12, B1-B9 added). `flutter build apk` succeeded (`build/app/outputs/flutter-apk/app-release.apk`, 47.8 MB). Not yet tested on a real phone (UAT tasks 21-27).

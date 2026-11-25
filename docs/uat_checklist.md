@@ -82,3 +82,15 @@ Use a test email address you can open. The Email/Password sign-in method must be
 | 18 | Reset password | Sign in → Forgot password? → enter the email → Send reset link. "Check your email" appears and the email arrives | | |
 | 19 | Sign in over a guest with history | As a new guest, finish a session, then Profile → I already have an account → sign in. A warning dialog appears before the guest is replaced | | |
 | 20 | Delete my data | Settings → Privacy & data → Delete my data → confirm. An account user must enter the password; a guest does not. The Welcome screen appears and signing in with the old account no longer works | | |
+
+## 5. Fixes and polish after Phase 4/5 testing (use a real Android phone)
+
+| # | Task | What should happen | Pass/Fail | Comments |
+|---|---|---|---|---|
+| 21 | Verification email | Create an account with an email you can open. A verification email arrives (check spam). Profile shows "Not verified" and a "Resend verification email" row. Everything else (find a partner, history) still works | | |
+| 22 | Verify and refresh | Open the link in the email, return to the app. Profile shows "Verified" (switch to another tab and back if needed) and the resend row disappears | | |
+| 23 | Resend cooldown | Tap "Resend verification email" twice quickly. The first shows "Verification email sent"; the second asks you to wait some seconds | | |
+| 24 | No stretch when scrolling | On Profile, History, Home and the Session screen, pull past the top and bottom. The content never stretches; it simply stops | | |
+| 25 | Session polish | During a session the ring moves smoothly. When focus turns into break (and back) the phone vibrates. "Session complete" says "You studied together for X min" | | |
+| 26 | 7-day chart | After a completed session, History shows "Last 7 days" with today's bar (the rightmost, darker) showing the minutes | | |
+| 27 | Badges | Profile shows "Badges" with locked ones in grey. After the first completed session "First session" is coloured. Tapping a locked badge says how to unlock it | | |
