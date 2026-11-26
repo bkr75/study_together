@@ -285,3 +285,13 @@ No data-model, rules or dependency change.
 
 ### Checks after step 9.0
 - `flutter analyze`: no issues. `flutter test`: 183/183 passed. `flutter build apk` succeeded (`build/app/outputs/flutter-apk/app-release.apk`, 49.5 MB). Not run on a phone or in a browser (UAT tasks 61-65).
+
+## Phase 9.1: icon package swap (dependency compatibility)
+- **Why (plain English):** the icon package `phosphor_flutter` 2.1.0 has not been updated for a long time. Its icons are a subclass of Flutter's own `IconData` class. From Flutter 3.44 (Dart 3.12), `IconData` is a `final class`, which means other code may no longer extend it. So on the newest Flutter the whole app fails to compile; a Codemagic iOS build on current stable showed this. Supervisors may install the newest Flutter, so the app has to build there too.
+- **What replaced it:** `phosphoricons_flutter` ^1.1.1 (MIT, verified publisher, 160/160 pub points, published Oct 2026). It contains the same Phosphor icon fonts; the Regular and Duotone font files are byte-for-byte identical to the old package's. Plain icons are ordinary `IconData` (no subclass), and duotone icons are a separate class holding two `IconData` layers (fill and outline). Its `PhosphorIcon` widget draws the faint fill layer behind the outline, exactly as before, with the same `duotoneSecondaryColor` and `duotoneSecondaryOpacity` options. So no screen code had to change its behaviour.
+- **One place for icons:** `lib/theme/app_icons.dart` is now the only file that imports the icon package. It gives every icon a name by meaning (`AppIcons.lamp`, `AppIcons.journey`, `AppIcons.badgeLocked`...) and re-exports the `PhosphorIcon` widget. If the package ever has to change again, only that file and `pubspec.yaml` change. This was used straight away: the swap commit touches only those two files (plus its test).
+- **Proof that nothing looks different:** test A1 compares all 43 icon names with codepoints generated from the old package's source (same fill and outline glyphs, same font). A2 checks the regular chevron.
+- **Environment:** `pubspec.yaml` now states `sdk: ">=3.11.0 <4.0.0"` and `flutter: ">=3.41.2"`, matching what was tested locally (Flutter 3.41.2 / Dart 3.11.0). The `compat-stable` workflow in `codemagic.yaml` runs analyze, the tests and an APK build on the latest stable Flutter.
+
+### Checks after Phase 9.1
+- Local Flutter 3.41.2 / Dart 3.11.0: `flutter analyze` no issues; `flutter test` 185/185 passed; `flutter build apk` succeeded (49.5 MB). Not yet built on the latest stable Flutter (run the Codemagic `compat-stable` workflow); not run on a phone.

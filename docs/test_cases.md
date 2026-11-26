@@ -260,3 +260,12 @@ H1 runs the real Home tab inside the real tab frame, with the app's bundled Frau
 | N2 | `PillNav` | Paper fade behind the pill | 360 px | gradient ends in `paper`, full 360 px wide, covers the pill vertically | same | Pass |
 
 Source: `flutter test` run, 183/183 passed in total (164 above + H1 ×6 + S1-S6 + P8 ×6 + N2).
+
+### Phase 9.1 icon package swap (`test/app_icons_test.dart`)
+
+| ID | Function/Feature | Test description | Input | Expected result | Actual result | Status |
+|---|---|---|---|---|---|---|
+| A1 | `AppIcons` (duotone) | Every icon keeps the glyphs it had with the old package | All 43 duotone entries; expected codepoints generated from the phosphor_flutter 2.1.0 source | Same fill and outline codepoints, font `PhosphorDuotone` | same (43/43) | Pass |
+| A2 | `AppIcons.chevron` | Still the regular caret-right | — | codepoint 0xe13a, font `PhosphorRegular` | same | Pass |
+
+Source: `flutter test` run, 185/185 passed in total (183 above + A1 + A2).

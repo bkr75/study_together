@@ -45,7 +45,7 @@ The old coral #E8704F / cream #FFF6EC are retired (2.9:1 contrast, and a generic
 - At most ONE filled primary button per screen. Secondary = outlined/text.
 - Home uses one full-bleed lamp hero, NOT a stack of identical cards.
 - Touch targets >= 48x48 dp, 8 dp gap. Text >= 4.5:1.
-- Icons: `phosphor_flutter` (duotone) replaces Material icons. This is the ONLY allowed new dependency (MIT); say why in report_notes.md.
+- Icons: Phosphor duotone replaces Material icons. This is the ONLY allowed new dependency (MIT); say why in report_notes.md. Package: `phosphoricons_flutter` since Phase 9.1 (was `phosphor_flutter` 2.1.0, which does not compile on Flutter >= 3.44). Use icons only through `lib/theme/app_icons.dart`.
   Exception approved by the student (26 Nov 2026): `shared_preferences` (Flutter team, BSD) to store the local "Reduce motion" switch, because nothing already installed can persist local data.
 - No progress ring. Time remaining = shrinking "pool of light" between the lamps, plus a thin linear progress line for accessibility.
 
