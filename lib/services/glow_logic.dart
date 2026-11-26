@@ -1,8 +1,9 @@
 // PURE Dart: no Flutter, no Firebase. How bright each lamp is (DESIGN.md 1).
 import 'timer_logic.dart';
 
-/// warm = studying, cool = on a break, none = lamp out.
-enum GlowTint { warm, cool, none }
+/// warm = studying, cool = on a break, flicker = left the app during focus
+/// (shared flame, DESIGN.md 17), none = lamp out.
+enum GlowTint { warm, cool, flicker, none }
 
 /// Brightness (0.0 = out, 1.0 = full glow) and tint of one lamp.
 class GlowSpec {
@@ -17,6 +18,9 @@ class GlowSpec {
 GlowSpec glowFor(String? state) => switch (state) {
   'studying' => const GlowSpec(1.0, GlowTint.warm),
   'break' => const GlowSpec(0.35, GlowTint.cool),
+  // Shown only after the 10 s grace (flame_logic.shownState): dim, and the
+  // painter makes it flicker; it is still on, the student can come back.
+  'away' => const GlowSpec(0.3, GlowTint.flicker),
   _ => const GlowSpec(0.0, GlowTint.none),
 };
 
@@ -30,6 +34,7 @@ String progressLabel(Duration left, String? partnerState) {
     'studying' => 'partner studying',
     'break' => 'partner on a break',
     'ended' => 'partner left',
+    'away' => 'partner away from the app',
     _ => 'partner joining',
   };
   return '${unit(secs ~/ 60, 'minute')} ${unit(secs % 60, 'second')} '

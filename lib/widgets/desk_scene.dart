@@ -1,7 +1,9 @@
 import 'dart:math';
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter/material.dart';
 import '../services/glow_logic.dart';
 import '../services/motion_settings.dart';
+import '../services/streak_logic.dart';
 import '../theme/app_haptics.dart';
 import '../theme/app_theme.dart';
 import 'lamp.dart';
@@ -34,6 +36,11 @@ class DeskScene extends StatefulWidget {
   final double? poolFraction;
   final double radius;
 
+  /// Live streak (DESIGN.md 18): each side's streak in days puts things in
+  /// the room (roomItems). 0 = an empty desk.
+  final int myStreak;
+  final int partnerStreak;
+
   /// Home: makes my unlit lamp interactive. Pulling its chain down (drag) or
   /// tapping the lamp calls this; the caller then runs [DeskSceneState.switchOn]
   /// (the same path as the "Light your lamp" button, which always stays as
@@ -51,6 +58,8 @@ class DeskScene extends StatefulWidget {
     this.overlay,
     this.poolFraction,
     this.radius = 0,
+    this.myStreak = 0,
+    this.partnerStreak = 0,
   });
 
   @override
@@ -185,6 +194,10 @@ class DeskSceneState extends State<DeskScene>
                 myColor: lampColor(isMine: true, tint: myTint),
                 partnerLevel: partnerLevel,
                 partnerColor: lampColor(isMine: false, tint: partnerTint),
+                myItems: roomItems(widget.myStreak),
+                partnerItems: widget.partnerFaint
+                    ? const {}
+                    : roomItems(widget.partnerStreak),
               ),
             ),
           ),
@@ -231,6 +244,11 @@ class DeskSceneState extends State<DeskScene>
                 size: g.partnerSize,
                 breath: widget.breath,
                 showLabel: false,
+                brass:
+                    !widget.partnerFaint &&
+                    roomItems(
+                      widget.partnerStreak,
+                    ).contains(RoomItem.brassLamp),
               ),
             ),
           ),
@@ -247,6 +265,9 @@ class DeskSceneState extends State<DeskScene>
                   size: g.mySize,
                   breath: widget.breath,
                   showLabel: false,
+                  brass: roomItems(
+                    widget.myStreak,
+                  ).contains(RoomItem.brassLamp),
                 )
               : Semantics(
                   label: myLevel > 0 ? 'Your lamp, lit' : 'Your lamp, out',
@@ -267,6 +288,9 @@ class DeskSceneState extends State<DeskScene>
                         painter: LampPainter(
                           level: myLevel,
                           color: AppColors.lamp,
+                          brass: roomItems(
+                            widget.myStreak,
+                          ).contains(RoomItem.brassLamp),
                           pull: max(switchPull(_switch.value), _drag),
                           breath: myLevel > 0 ? widget.breath : null,
                         ),
@@ -314,8 +338,10 @@ class DeskSceneState extends State<DeskScene>
 /// when the wall has no window). Pure maths, unit tested.
 Offset starPath(DeskGeometry g, double t) {
   final s = g.size;
-  final start = Offset((g.myX + g.partnerX) / 2,
-      g.deskTop + (s.height - g.deskTop) * 0.35);
+  final start = Offset(
+    (g.myX + g.partnerX) / 2,
+    g.deskTop + (s.height - g.deskTop) * 0.35,
+  );
   final end = g.window?.center ?? Offset(s.width * 0.86, s.height * 0.16);
   final control = Offset(start.dx, end.dy); // up first, then across
   final e = Curves.easeInOutCubic.transform(t.clamp(0.0, 1.0));
@@ -330,67 +356,92 @@ Offset starPath(DeskGeometry g, double t) {
 class StarBirth extends StatelessWidget {
   final Animation<double> progress; // 0 = not born, 1 = resting in window
   final bool lit;
+  final bool twin; // shared flame: nobody left, so two stars rise together
   final bool hasCaption;
-  const StarBirth(
-      {super.key,
-      required this.progress,
-      required this.lit,
-      this.hasCaption = false});
+  const StarBirth({
+    super.key,
+    required this.progress,
+    required this.lit,
+    this.twin = false,
+    this.hasCaption = false,
+  });
 
   @override
   Widget build(BuildContext context) => IgnorePointer(
-        child: ExcludeSemantics(
-          child: LayoutBuilder(
-            builder: (context, box) => CustomPaint(
-              size: box.biggest,
-              painter: _StarPainter(
-                DeskGeometry.of(box.biggest, hasCaption: hasCaption),
-                progress,
-                lit,
-              ),
-            ),
+    child: ExcludeSemantics(
+      child: LayoutBuilder(
+        builder: (context, box) => CustomPaint(
+          size: box.biggest,
+          painter: _StarPainter(
+            DeskGeometry.of(box.biggest, hasCaption: hasCaption),
+            progress,
+            lit,
+            twin,
           ),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 class _StarPainter extends CustomPainter {
   final DeskGeometry g;
   final Animation<double> t;
   final bool lit;
-  _StarPainter(this.g, this.t, this.lit) : super(repaint: t);
+  final bool twin;
+  _StarPainter(this.g, this.t, this.lit, this.twin) : super(repaint: t);
 
   @override
   void paint(Canvas canvas, Size size) {
     final v = t.value;
     if (v <= 0) return;
+    if (!twin) return _star(canvas, starPath(g, v), v);
+    // Twin star: two stars rise side by side and settle close together,
+    // joined by a thread of light (the partners' lamps, both steady).
     final c = starPath(g, v);
+    final apart = 24 - 14 * v; // they draw closer as they rise
+    final a = c + Offset(-apart / 2, 2), b = c + Offset(apart / 2, -2);
+    canvas.drawLine(
+      a,
+      b,
+      Paint()
+        ..color = AppColors.lamp.withValues(alpha: 0.5)
+        ..strokeWidth = 1,
+    );
+    _star(canvas, a, v);
+    _star(canvas, b, v, color: AppColors.seaglass);
+  }
+
+  void _star(Canvas canvas, Offset c, double v, {Color? color}) {
     // Big soft glow while it rises, settling to the night-sky star size.
     double lerp(double a, double b) => a + (b - a) * v;
     final glow = lit ? lerp(26, 7) : lerp(16, 3);
     final core = lit ? lerp(5, 2.2) : lerp(3, 1.2);
-    final tint = lit ? AppColors.lamp : AppColors.mutedOnDark;
+    final tint = lit ? (color ?? AppColors.lamp) : AppColors.mutedOnDark;
     canvas.drawCircle(
       c,
       glow,
       Paint()
-        ..shader = RadialGradient(colors: [
-          tint.withValues(alpha: lit ? lerp(0.7, 0.35) : 0.3),
-          tint.withValues(alpha: 0),
-        ]).createShader(Rect.fromCircle(center: c, radius: glow)),
+        ..shader = RadialGradient(
+          colors: [
+            tint.withValues(alpha: lit ? lerp(0.7, 0.35) : 0.3),
+            tint.withValues(alpha: 0),
+          ],
+        ).createShader(Rect.fromCircle(center: c, radius: glow)),
     );
     canvas.drawCircle(
-        c,
-        core,
-        Paint()
-          ..color = lit
-              ? AppColors.star
-              : AppColors.mutedOnDark.withValues(alpha: 0.8));
+      c,
+      core,
+      Paint()
+        ..color = lit
+            ? AppColors.star
+            : AppColors.mutedOnDark.withValues(alpha: 0.8),
+    );
   }
 
   @override
   bool shouldRepaint(_StarPainter old) =>
-      old.lit != lit || old.g.size != g.size || old.t != t;
+      old.lit != lit || old.twin != twin || old.g.size != g.size || old.t != t;
 }
 
 /// Chain position during the switch run: down and back up in the first 30%.
@@ -549,12 +600,17 @@ class RoomPainter extends CustomPainter {
   final Color myColor; // amber, or the cooler tone on a break
   final double partnerLevel;
   final Color partnerColor;
+  // Live streak (DESIGN.md 18): what each streak has put in the room.
+  final Set<RoomItem> myItems;
+  final Set<RoomItem> partnerItems;
   const RoomPainter({
     required this.geometry,
     required this.myLevel,
     this.myColor = AppColors.lamp,
     required this.partnerLevel,
     required this.partnerColor,
+    this.myItems = const {},
+    this.partnerItems = const {},
   });
 
   // Star positions as fractions of the window.
@@ -611,6 +667,147 @@ class RoomPainter extends CustomPainter {
         ..color = edgeGlow
         ..strokeWidth = 1,
     );
+
+    // Live streak: my things to the left of my lamp, my partner's to the
+    // right of theirs. Sizes follow each lamp, so they fit every scene.
+    final s = g.mySize, ps = g.partnerSize;
+    if (myItems.contains(RoomItem.shelf)) _shelf(canvas, s);
+    if (myItems.contains(RoomItem.tea)) {
+      _tea(canvas, Offset(g.myX - s * 0.55, g.myBaseY), s);
+    }
+    if (myItems.contains(RoomItem.plant)) {
+      _plant(
+        canvas,
+        Offset(max(s * 0.1, g.myX - s * 0.85), g.myBaseY),
+        s,
+        grown: myItems.contains(RoomItem.shelf),
+      );
+    }
+    if (partnerItems.contains(RoomItem.tea)) {
+      _tea(canvas, Offset(g.partnerX + ps * 0.6, g.partnerBaseY), ps);
+    }
+    if (partnerItems.contains(RoomItem.plant)) {
+      _plant(
+        canvas,
+        Offset(
+          min(size.width - ps * 0.1, g.partnerX + ps * 0.95),
+          g.partnerBaseY,
+        ),
+        ps,
+        grown: partnerItems.contains(RoomItem.shelf),
+      );
+    }
+  }
+
+  /// Streak day 1: a cup of tea with a little steam, standing on the desk.
+  void _tea(Canvas canvas, Offset base, double s) {
+    final w = s * 0.12, h = s * 0.10;
+    final cup = RRect.fromLTRBR(
+      base.dx - w / 2,
+      base.dy - h,
+      base.dx + w / 2,
+      base.dy,
+      Radius.circular(w * 0.2),
+    );
+    canvas.drawRRect(cup, Paint()..color = AppColors.mutedOnDark);
+    canvas.drawArc(
+      Rect.fromCircle(
+        center: Offset(base.dx + w / 2, base.dy - h / 2),
+        radius: h * 0.28,
+      ),
+      -pi / 2,
+      pi,
+      false,
+      Paint()
+        ..color = AppColors.mutedOnDark
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = max(1.0, s * 0.012),
+    );
+    final steam = Paint()
+      ..color = AppColors.star.withValues(alpha: 0.35)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = max(1.0, s * 0.01)
+      ..strokeCap = StrokeCap.round;
+    for (final dx in [-w * 0.18, w * 0.18]) {
+      final x = base.dx + dx, y = base.dy - h - s * 0.02;
+      canvas.drawPath(
+        Path()
+          ..moveTo(x, y)
+          ..quadraticBezierTo(x - s * 0.025, y - s * 0.04, x, y - s * 0.07)
+          ..quadraticBezierTo(x + s * 0.025, y - s * 0.1, x, y - s * 0.13),
+        steam,
+      );
+    }
+  }
+
+  /// Day 3: a small plant in a clay pot; from day 7 it has grown.
+  void _plant(Canvas canvas, Offset base, double s, {required bool grown}) {
+    final k = grown ? 1.45 : 1.0;
+    final pw = s * 0.13 * k, ph = s * 0.11 * k;
+    canvas.drawPath(
+      Path()
+        ..moveTo(base.dx - pw / 2, base.dy - ph)
+        ..lineTo(base.dx + pw / 2, base.dy - ph)
+        ..lineTo(base.dx + pw * 0.36, base.dy)
+        ..lineTo(base.dx - pw * 0.36, base.dy)
+        ..close(),
+      Paint()..color = Color.lerp(AppColors.inkRaised, AppColors.lamp, 0.45)!,
+    );
+    final leaf = Paint()..color = AppColors.success.withValues(alpha: 0.85);
+    final top = Offset(base.dx, base.dy - ph);
+    for (final (angle, len) in [
+      (-0.9, 0.16),
+      (-0.3, 0.2),
+      (0.35, 0.18),
+      (0.95, 0.14),
+      if (grown) (0.0, 0.26),
+    ]) {
+      canvas.save();
+      canvas.translate(top.dx, top.dy);
+      canvas.rotate(angle);
+      final l = s * len * k;
+      canvas.drawOval(
+        Rect.fromCenter(center: Offset(0, -l / 2), width: l * 0.38, height: l),
+        leaf,
+      );
+      canvas.restore();
+    }
+  }
+
+  /// Day 7: a wall shelf of books to the left of my lamp.
+  void _shelf(Canvas canvas, double s) {
+    final g = geometry;
+    // On the wall to the left of my lamp, at the height of its shade.
+    final y = g.myBaseY - s * 0.92;
+    final bookH = s * 0.16;
+    if (y - bookH < g.top + 4) return; // no room on this wall
+    final x0 = g.size.width * 0.03,
+        x1 = g.myX - s * 0.32; // ends before the shade
+    if (x1 - x0 < s * 0.25) return; // too narrow here
+    canvas.drawLine(
+      Offset(x0, y),
+      Offset(x1, y),
+      Paint()
+        ..color = AppColors.mutedOnDark.withValues(alpha: 0.6)
+        ..strokeWidth = max(1.5, s * 0.015),
+    );
+    final colours = [
+      AppColors.seaglass,
+      AppColors.lamp,
+      AppColors.mutedOnDark,
+      AppColors.star,
+      AppColors.seaglass,
+    ];
+    var x = x0 + s * 0.04;
+    for (var i = 0; i < colours.length && x < x1 - s * 0.05; i++) {
+      final w = s * (0.045 + 0.012 * (i % 2));
+      final h = bookH * (0.75 + 0.25 * ((i * 7) % 3) / 2);
+      canvas.drawRRect(
+        RRect.fromLTRBR(x, y - h, x + w, y, const Radius.circular(1.5)),
+        Paint()..color = colours[i].withValues(alpha: 0.7),
+      );
+      x += w + s * 0.012;
+    }
   }
 
   /// A window on the wall: the night sky (stars, a crescent moon) is only
@@ -644,6 +841,26 @@ class RoomPainter extends CustomPainter {
       moon,
       Paint()..color = AppColors.star.withValues(alpha: 0.8 * sky),
     );
+    // Day 30: city lights below the sky, small windows lit in amber.
+    if (myItems.contains(RoomItem.city)) {
+      final unit = w.width / 9;
+      for (var i = 0; i < 9; i++) {
+        final bh = w.height * (0.2 + 0.18 * ((i * 5) % 4) / 3);
+        final r = Rect.fromLTWH(w.left + i * unit, w.bottom - bh, unit - 1, bh);
+        canvas.drawRect(r, Paint()..color = AppColors.inkRaised);
+        if (i.isEven) {
+          canvas.drawRect(
+            Rect.fromLTWH(
+              r.left + unit * 0.3,
+              r.top + bh * 0.25,
+              unit * 0.3,
+              unit * 0.3,
+            ),
+            Paint()..color = AppColors.lamp.withValues(alpha: 0.8),
+          );
+        }
+      }
+    }
     canvas.restore();
     // Frame, cross bars and sill.
     final frame = Paint()
@@ -669,6 +886,8 @@ class RoomPainter extends CustomPainter {
       old.myColor != myColor ||
       old.partnerLevel != partnerLevel ||
       old.partnerColor != partnerColor ||
+      !setEquals(old.myItems, myItems) ||
+      !setEquals(old.partnerItems, partnerItems) ||
       old.geometry.size != geometry.size;
 }
 

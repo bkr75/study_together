@@ -83,7 +83,21 @@
         "states": {
           "$uid": {
             ".write": "auth != null && auth.uid === $uid",
-            ".validate": "(newData.val() === 'studying' || newData.val() === 'break' || newData.val() === 'ended') && newData.parent().parent().child('members').child($uid).exists()"
+            ".validate": "(newData.val() === 'studying' || newData.val() === 'break' || newData.val() === 'away' || newData.val() === 'ended') && newData.parent().parent().child('members').child($uid).exists()"
+          }
+        },
+        // DESIGN.md 17 (shared flame): when I left the app during focus
+        // (server time, never in the future) and how many absences counted.
+        "awaySince": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.isNumber() && newData.val() <= now && newData.parent().parent().child('members').child($uid).exists()"
+          }
+        },
+        "awayCount": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 1000 && newData.parent().parent().child('members').child($uid).exists()"
           }
         },
         // DESIGN.md 16: written ONCE (!data.exists()), only by that member,

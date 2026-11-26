@@ -73,9 +73,12 @@ class _BreathingState extends State<Breathing>
 /// the cool grey so it reads "dimmer and cooler", not a different person.
 Color lampColor({required bool isMine, required GlowTint tint}) {
   final base = isMine ? AppColors.lamp : AppColors.seaglass;
-  return tint == GlowTint.cool
-      ? Color.lerp(base, AppColors.mutedOnDark, 0.5)!
-      : base;
+  return switch (tint) {
+    GlowTint.cool => Color.lerp(base, AppColors.mutedOnDark, 0.5)!,
+    // Away: mostly grey, a little of its own colour left.
+    GlowTint.flicker => Color.lerp(base, AppColors.mutedOnDark, 0.7)!,
+    _ => base,
+  };
 }
 
 /// One desk lamp with its glow, plus its label (nickname or "You").
@@ -90,6 +93,7 @@ class LampWidget extends StatelessWidget {
   final double size;
   final bool twoLineLabel; // keep room for 2 label lines (side-by-side lamps)
   final bool showLabel; // false in the desk scenes, where Semantics is enough
+  final bool brass; // live streak, day 14: a polished brass base and stem
   const LampWidget({
     super.key,
     required this.state,
@@ -100,6 +104,7 @@ class LampWidget extends StatelessWidget {
     this.size = 96,
     this.twoLineLabel = false,
     this.showLabel = true,
+    this.brass = false,
   });
 
   String get _spoken {
@@ -137,6 +142,8 @@ class LampWidget extends StatelessWidget {
                   level: level,
                   color: color,
                   calm: spec.tint == GlowTint.cool,
+                  flicker: spec.tint == GlowTint.flicker,
+                  brass: brass,
                   breath: breath,
                 ),
               ),
@@ -177,6 +184,12 @@ class LampWidget extends StatelessWidget {
   }
 }
 
+/// Brightness factor (0.35..1) of a flickering lamp at breathing time [t]
+/// (0..1, the 10 s loop): two fast waves multiplied, so the light wavers
+/// unevenly like a weak bulb instead of pulsing smoothly. Pure, tested.
+double flickerAt(double t) =>
+    0.35 + 0.65 * (sin(2 * pi * 19 * t) * sin(2 * pi * 7 * t)).abs();
+
 /// Paints a real desk lamp on a 100 x 115 grid, scaled to the widget size:
 /// weighted base, stem, a metal dome shade with a pull chain, and (when lit)
 /// a bulb, a soft cone of light and a pool of light on the desk.
@@ -187,12 +200,16 @@ class LampPainter extends CustomPainter {
   final double level; // 0 = out, 1 = full glow
   final Color color;
   final bool calm; // break: smaller breathing amplitude
+  final bool flicker; // away (shared flame): an uneven, unsettled light
+  final bool brass; // live streak, day 14
   final Animation<double>? breath;
   final double pull; // 0 = chain at rest, 1 = pulled down
   LampPainter({
     required this.level,
     required this.color,
     this.calm = false,
+    this.flicker = false,
+    this.brass = false,
     this.breath,
     this.pull = 0,
   }) : super(repaint: breath);
@@ -208,6 +225,10 @@ class LampPainter extends CustomPainter {
     canvas.scale(size.width / 100);
     final wave = breath == null ? 0.0 : sin(2 * pi * breath!.value);
     final pulse = 1 + (calm ? 0.04 : 0.10) * wave;
+    // Away: the light wavers; with motion off it is simply dim (no flicker).
+    final level = flicker && breath != null
+        ? this.level * flickerAt(breath!.value)
+        : this.level;
     final lit = level > 0;
 
     if (lit) {
@@ -256,7 +277,11 @@ class LampPainter extends CustomPainter {
 
     // Base and stem: always visible (mutedOnDark is 6.9:1 on ink), so an
     // unlit lamp is still recognisable. The top of the base catches the light.
-    final metal = Paint()..color = AppColors.mutedOnDark;
+    // Day 14 of the streak: the metal turns to polished brass.
+    final metal = Paint()
+      ..color = brass
+          ? Color.lerp(AppColors.mutedOnDark, AppColors.lamp, 0.55)!
+          : AppColors.mutedOnDark;
     canvas.drawRRect(
       RRect.fromLTRBR(30, _deskY - 6, 70, _deskY, const Radius.circular(3)),
       metal,
@@ -374,6 +399,8 @@ class LampPainter extends CustomPainter {
       old.level != level ||
       old.color != color ||
       old.calm != calm ||
+      old.flicker != flicker ||
+      old.brass != brass ||
       old.breath != breath ||
       old.pull != pull;
 }

@@ -171,3 +171,7 @@ Use a test email address you can open. The Email/Password sign-in method must be
 | 72 | Thank-you | Each tester taps one "Thank ..." phrase. Within a few seconds the other phone shows "<name> sent you" with that phrase. It can be sent only once | | |
 | 73 | Night sky | Profile shows "N lamps lit" and one star per session: bright for finished, small and dim for ended early | | |
 | 74 | Whole app dark | Settings, Privacy, Sign in and Create account are dark too; all text is readable | | |
+| 75 | Shared flame: quick look | During focus, tester A opens another app for about 5 seconds and comes back. On B's phone A's lamp never flickers | | |
+| 76 | Shared flame: away | During focus, A leaves the app for 30 seconds. After about 10 seconds B sees A's lamp dim and flicker, with "Away from the app". When A returns, the lamp is lit again on both phones and A sees "Your lamp flickered while you were away" | | |
+| 77 | Twin star | Complete a short session (1/1) where nobody leaves the app: Summary says "Neither of you left the app: a twin star", and Profile's night sky shows two stars joined by a line. After a session with an absence: a single star | | |
+| 78 | Live streak | A tester with a streak of 1 sees a cup of tea next to their lamp; Summary says "Next on your desk: a small plant in 2 days." (Longer streaks: plant at 3, shelf at 7.) | | |

@@ -15,7 +15,9 @@ import 'session_screen.dart';
 class WaitingScreen extends StatefulWidget {
   final Preset preset;
   final String? intent; // optional "working on" id, passed on to the session
-  const WaitingScreen({super.key, required this.preset, this.intent});
+  final int streak; // my live streak, for the things in my room
+  const WaitingScreen(
+      {super.key, required this.preset, this.intent, this.streak = 0});
 
   @override
   State<WaitingScreen> createState() => _WaitingScreenState();

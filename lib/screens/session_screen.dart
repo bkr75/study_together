@@ -7,6 +7,7 @@ import '../models/quick_messages.dart';
 import '../models/report_model.dart';
 import '../models/session_extras.dart';
 import '../models/session_model.dart';
+import '../services/flame_logic.dart';
 import '../services/glow_logic.dart';
 import '../services/history_logic.dart';
 import '../services/history_service.dart';
@@ -48,6 +49,12 @@ class _SessionScreenState extends State<SessionScreen> {
   bool _partnerLeft = false; // UI only: puts the partner's lamp out
   Timer? _ignitionTick; // UI only: exact 3-2-1 steps
   bool _ignitedBuzz = false; // UI only: the "lamps lit" haptic fired
+  // Shared flame (DESIGN.md 17).
+  late final AppLifecycleListener _life;
+  DateTime? _awayAt; // when I left the app during focus; null = here
+  int _myAway = 0; // my absences that counted (> 10 s)
+  DateTime? _steadySince; // server time the flame last steadied
+  bool _partnerWasFlickering = false;
 
   @override
   void initState() {
@@ -87,6 +94,8 @@ class _SessionScreenState extends State<SessionScreen> {
       _checkQuick(s);
     }));
     _subs.add(serverOffset().listen((o) => setState(() => _offset = o)));
+    // Leaving the app (another app, home screen, locked phone, hidden tab).
+    _life = AppLifecycleListener(onHide: _left, onShow: _back);
     // The ticker only refreshes the UI and re-checks; it never writes by itself.
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
       setState(() {});
@@ -94,8 +103,47 @@ class _SessionScreenState extends State<SessionScreen> {
     });
   }
 
+  DateTime get _serverNow => DateTime.now().add(_offset);
+
+  /// I left the app. During focus (after the 3-2-1) this is written at once
+  /// with the server time; my partner's phone only shows it after the grace
+  /// period (flame_logic.shownState), so a quick glance is never seen.
+  void _left() {
+    final s = _session, elapsed = _elapsed;
+    if (_done || s == null || elapsed == null || _awayAt != null) return;
+    final phase = currentPhase(elapsed, s.focusMin, s.breakMin, s.cycles);
+    if (!shouldMarkAway(phase, igniting: ignitionPhase(elapsed) != null)) {
+      return;
+    }
+    _awayAt = DateTime.now();
+    setAway(widget.sessionId, _uid)
+        .catchError((Object e) => debugPrint('away not saved: $e'));
+  }
+
+  /// I came back: my lamp is lit again at once. An absence longer than the
+  /// grace counts (it flickered for my partner) and I am told so, gently.
+  void _back() {
+    final since = _awayAt;
+    if (since == null) return;
+    _awayAt = null;
+    if (countsAsAway(DateTime.now().difference(since))) {
+      _myAway++;
+      _steadySince = _serverNow;
+      setAwayCount(widget.sessionId, _uid, _myAway)
+          .catchError((Object e) => debugPrint('away count not saved: $e'));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('Your lamp flickered while you were away. '
+                'Welcome back.')));
+      }
+    }
+    _lastWritten = null; // rewrite my real state (studying or break)
+    _check();
+  }
+
   @override
   void dispose() {
+    _life.dispose();
     _ticker?.cancel();
     _ignitionTick?.cancel();
     for (final s in _subs) {
@@ -151,6 +199,16 @@ class _SessionScreenState extends State<SessionScreen> {
       });
       return;
     }
+
+    // Shared flame: a partner who starts or stops flickering resets the
+    // "steady" counter (UI only, nothing is written).
+    final flick = isFlickering(partnerState, s.awaySince[s.partnerOf(_uid)],
+        _serverNow.millisecondsSinceEpoch);
+    if (flick != _partnerWasFlickering) _steadySince = _serverNow;
+    _partnerWasFlickering = flick;
+
+    // While I am away my state stays "away" (written in _left).
+    if (_awayAt != null) return;
 
     // Write my state only when the phase changed.
     final wanted = phase == Phase.focus ? 'studying' : 'break';
@@ -430,8 +488,13 @@ class _SessionScreenState extends State<SessionScreen> {
   /// Partner state as the lamp should show it. Once "partner left" was
   /// decided in _check (which can also come from status "ended"), the lamp
   /// goes out even if the partner's own state was never written.
-  String? _partnerLampState(SessionModel? s) =>
-      _partnerLeft ? 'ended' : s?.states[s.partnerOf(_uid)];
+  String? _partnerLampState(SessionModel? s) {
+    if (_partnerLeft) return 'ended';
+    final p = s?.partnerOf(_uid);
+    // "away" shows only after the 10 s grace (shared flame).
+    return shownState(s?.states[p], s?.awaySince[p],
+        _serverNow.millisecondsSinceEpoch);
+  }
 
   /// The two lamps on the table with the pool of light between them, the
   /// partner's status chip, and the partner's streak. Never shows an email
@@ -454,11 +517,22 @@ class _SessionScreenState extends State<SessionScreen> {
       Breathing(
         builder: (context, breath) => Column(children: [
           CycleDots(dots, breath: breath),
+          // Shared flame: how long both lamps have burned without a flicker
+          // (focus only, once the lamps are lit). A reason not to leave.
+          if (focus && ignition == null && s?.startedAt != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              'Steady flame · ${steadyMinutes(_steadySince ?? s!.startedAt!.add(const Duration(seconds: 3)), _serverNow)} min',
+              style: AppText.caption.copyWith(color: mutedOf(context)),
+            ),
+          ],
           const SizedBox(height: 16),
           SizedBox(
             height: deskH,
             child: DeskScene(
               myState: myState ?? 'off',
+              myStreak: s?.streaks[_uid] ?? 0,
+              partnerStreak: streak ?? 0,
               partnerState: ignition != null && partnerState != 'ended'
                   ? 'off' // dark until both ignite on the same frame
                   : partnerState,

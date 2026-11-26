@@ -341,3 +341,28 @@ Source: `flutter test` run, 209/209 passed in total (205 above + C17-C20).
 | R13 | `DeskLabel` intent line | Intent shown; both chips level when only one side has an intent | You (Code) / Anonymous student (none), 320 px | "Code" shown; both "Studying" chips at the same top | same | Pass |
 
 Source: `flutter test` run, 215/215 passed in total (209 above + I1-I4 + R12 + R13).
+
+### Phase 10.7 Shared flame (`test/flame_logic_test.dart`) and live streak (`test/live_streak_test.dart`)
+
+| ID | Function/Feature | Test description | Input | Expected result | Actual result | Status |
+|---|---|---|---|---|---|---|
+| F1 | `shouldMarkAway` | Leaving counts only during focus, after the 3-2-1 | focus/igniting, focus, rest, finished | true only for focus, not igniting | same | Pass |
+| F2 | `isFlickering` | Flicker only after the 10 s grace | away at +9.999 s, +10 s; no time; studying | false, true, false, false | same | Pass |
+| F3 | `shownState` | Inside the grace "away" shows as studying | away +3 s, +15 s; break; ended; null | studying, away, break, ended, null | same | Pass |
+| F4 | `countsAsAway` | An absence counts from 10 s | 9 s, 10 s, 5 min | false, true, true | same | Pass |
+| F5 | `steadyFlame` | Twin star only if every member stayed | {}, {a:0,b:0}, {b:1}, no members | true, true, false, false | same | Pass |
+| F6 | `steadyMinutes` | Whole minutes, never negative | 18 min 59 s; since in the future | 18; 0 | same | Pass |
+| F7 | `flickerAt` | Wavers between 35% and 100%, unevenly | 1001 points of one loop | all in 0.35-1.0; > 20 changes of direction | same | Pass |
+| F8 | `glowFor`, `progressLabel` | "away" = dim flicker glow and its own spoken text | "away" | level 0.3, `GlowTint.flicker`; "... partner away from the app" | same | Pass |
+| F9 | `SessionModel.fromMap` | Reads awaySince / awayCount, skips bad values | awaySince {a: 5000, b: "x"}, awayCount {a: 2} | {a: 5000}, {a: 2}; not a steady flame | same | Pass |
+| F10 | `skyStars` | A steady full session is a twin star; ended early never is | done+steady, done, early+steady | twin = true, false, false | same | Pass |
+| L1 | `liveStreak` | Same as the plain streak while no rest night is earned | 6 short histories | equal to `currentStreak` | same | Pass |
+| L2 | `liveStreak` | 7 days in a row earn one rest night | 7 days; 6 days | 7 days, 1 rest; 0 rests | same | Pass |
+| L3 | `liveStreak` | A missed day spends the rest night; the streak survives | 7 days, 1 missed, 7 days | 14 days, 1 rest left | same | Pass |
+| L4 | `liveStreak` | A missed day without a rest night breaks it | 3 days, gap, 2 days | 2 days, 0 rests | same | Pass |
+| L5 | `liveStreak` | At most 2 rest nights | 30 days | 2 rests | same | Pass |
+| L6 | `liveStreak` | No session yet today is not a missed day | 7 days up to yesterday | 7 days, 1 rest | same | Pass |
+| L7 | `roomItems` | Items appear at 1, 3, 7, 14, 30 days | 0, 1, 3, 13, 30 | {}, {tea}, {tea, plant}, {tea, plant, shelf}, all | same | Pass |
+| L8 | `newRoomItem`, `nextRoomItem` | The item of the day and the next one | 7, 8; 5, 30 | shelf, none; (shelf, 2 days), none | same | Pass |
+
+Source: `flutter test` run, 233/233 passed in total (215 above + F1-F10 + L1-L8).

@@ -6,6 +6,7 @@ import '../models/history_entry.dart';
 import '../models/preset.dart';
 import '../models/session_extras.dart';
 import '../models/session_model.dart';
+import '../services/flame_logic.dart';
 import '../services/history_service.dart';
 import '../services/motion_settings.dart';
 import '../services/save_prompt.dart';
@@ -52,7 +53,55 @@ class SummaryScreen extends StatefulWidget {
 class _SummaryScreenState extends State<SummaryScreen>
     with SingleTickerProviderStateMixin {
   final _uid = FirebaseAuth.instance.currentUser!.uid;
-  late final Stream<List<HistoryEntry>> _history = watchHistory(_uid);
+  // My history, read once into state: the desk shows my streak's things and
+  // the streak lines below use the same list (one listener, not two).
+  StreamSubscription<List<HistoryEntry>>? _histSub;
+  List<HistoryEntry>? _hist;
+
+  /// Live streak (DESIGN.md 18): the streak chip, what is new on my desk
+  /// today (only on the day's first completed session, when the streak
+  /// just reached that day), my rest nights, and what comes next.
+  List<Widget> _streakNews(List<HistoryEntry> history) {
+    final now = DateTime.now();
+    final st = liveStreakFromHistory(history, now);
+    final firstToday = history
+            .where((h) =>
+                h.completed &&
+                h.startedAt.year == now.year &&
+                h.startedAt.month == now.month &&
+                h.startedAt.day == now.day)
+            .length ==
+        1;
+    final fresh = firstToday ? newRoomItem(st.days) : null;
+    final next = nextRoomItem(st.days);
+    final muted = AppText.caption.copyWith(color: mutedOf(context));
+    return [
+      Center(
+          child: StreakChip(
+              'Streak: ${st.days} day${st.days == 1 ? '' : 's'}')),
+      if (fresh != null) ...[
+        const SizedBox(height: 10),
+        Text('New on your desk: ${roomItemName[fresh]}.',
+            textAlign: TextAlign.center, style: AppText.bodyLarge),
+      ],
+      if (st.restsLeft > 0) ...[
+        const SizedBox(height: 6),
+        Text(
+            'You have ${st.restsLeft} rest night${st.restsLeft == 1 ? '' : 's'}: '
+            'one missed day will not break your streak.',
+            textAlign: TextAlign.center,
+            style: muted),
+      ],
+      if (next != null) ...[
+        const SizedBox(height: 6),
+        Text(
+            'Next on your desk: ${roomItemName[next.$1]} in ${next.$2} '
+            'day${next.$2 == 1 ? '' : 's'}.',
+            textAlign: TextAlign.center,
+            style: muted),
+      ],
+    ];
+  }
   // Live session: my saved check-in / kudos and the partner's kudos.
   StreamSubscription<SessionModel>? _sub;
   SessionModel? _live;
@@ -74,6 +123,9 @@ class _SummaryScreenState extends State<SummaryScreen>
     ).then((show) {
       if (show && mounted) setState(() => _saveBanner = true);
     });
+    _histSub = watchHistory(_uid).listen((h) {
+      if (mounted) setState(() => _hist = h);
+    });
     _sub = watchSession(widget.sessionId).listen((s) {
       if (!mounted) return;
       setState(() {
@@ -93,6 +145,7 @@ class _SummaryScreenState extends State<SummaryScreen>
   @override
   void dispose() {
     _sub?.cancel();
+    _histSub?.cancel();
     _star.dispose();
     super.dispose();
   }
@@ -136,6 +189,9 @@ class _SummaryScreenState extends State<SummaryScreen>
     // Partner shown only by nickname; without one, the shorter copy.
     final partner = s.names[partnerUid];
     final received = partnerUid == null ? null : live.kudos[partnerUid];
+    // Shared flame (DESIGN.md 17): a full session where nobody left the app
+    // gives a twin star.
+    final twin = done && steadyFlame(s.members, s.awayCount);
     return Scaffold(
       body: SafeArea(
         child: FillScroll(children: [
@@ -152,6 +208,10 @@ class _SummaryScreenState extends State<SummaryScreen>
                     animation: _star,
                     builder: (context, _) => DeskScene(
                       myState: 'studying',
+                      myStreak: _hist == null
+                          ? 0
+                          : streakFromHistory(_hist!, DateTime.now()),
+                      partnerStreak: s.streaks[partnerUid] ?? 0,
                       partnerState: done ? 'studying' : 'ended',
                       partnerName: partner ?? 'Anonymous student',
                       breath: breath,
@@ -161,7 +221,8 @@ class _SummaryScreenState extends State<SummaryScreen>
                   ),
                 ),
               ),
-              Positioned.fill(child: StarBirth(progress: _star, lit: done)),
+              Positioned.fill(
+                  child: StarBirth(progress: _star, lit: done, twin: twin)),
             ]),
           ),
           const SizedBox(height: 24),
@@ -193,9 +254,11 @@ class _SummaryScreenState extends State<SummaryScreen>
             Padding(
               padding: const EdgeInsets.only(top: 6),
               child: Text(
-                  done
-                      ? 'A new star is in your night sky.'
-                      : 'A small star is in your night sky. It still counts.',
+                  twin
+                      ? 'Neither of you left the app: a twin star.'
+                      : done
+                          ? 'A new star is in your night sky.'
+                          : 'A small star is in your night sky. It still counts.',
                   style: AppText.caption.copyWith(color: mutedOf(context))),
             ),
           const SizedBox(height: 20),
@@ -243,15 +306,7 @@ class _SummaryScreenState extends State<SummaryScreen>
               ),
             ]),
             const SizedBox(height: 14),
-            StreamBuilder<List<HistoryEntry>>(
-              stream: _history,
-              builder: (context, snap) {
-                if (!snap.hasData) return const SizedBox.shrink();
-                final n = streakFromHistory(snap.data!, DateTime.now());
-                return Center(
-                    child: StreakChip('Streak: $n day${n == 1 ? '' : 's'}'));
-              },
-            ),
+            if (_hist != null) ..._streakNews(_hist!),
           ],
           // Same banner as Profile, inline (no sheet), below the stats.
           if (_saveBanner) ...[

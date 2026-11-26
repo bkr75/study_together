@@ -43,6 +43,7 @@ class _HomeScreenState extends State<HomeScreen> {
   // "What are you working on?" (optional). Kept on this phone until the
   // session opens; then written once to sessions/{id}/intents/{uid}.
   String? _intent;
+  int _streak = 0; // my live streak, passed on to the waiting room
 
   /// One sideways row: a quiet "Working on" label, then the fixed intents.
   /// Tapping the chosen one again clears it (it is optional).
@@ -93,13 +94,14 @@ class _HomeScreenState extends State<HomeScreen> {
   /// Its height is flexible: it takes the space left on the screen (at least
   /// 112) and the scene sizes its lamps to fit, so Home needs no scrolling on
   /// a 360 x 640 phone. DeskScene reports no intrinsic height (see FillScroll).
-  Widget _room() {
+  Widget _room(int streak) {
     final p = _selected;
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 112),
       child: DeskScene(
         key: _scene,
         partnerFaint: true,
+        myStreak: streak, // live streak: my things in the room
         onLight: _light,
         caption: Text(
           '${p.focusMin} min focus · ${p.breakMin} min break · '
@@ -117,7 +119,8 @@ class _HomeScreenState extends State<HomeScreen> {
     await _scene.currentState?.switchOn();
     if (mounted) {
       await Navigator.push(context,
-          inkRoute(WaitingScreen(preset: _selected, intent: _intent)));
+          inkRoute(WaitingScreen(
+              preset: _selected, intent: _intent, streak: _streak)));
     }
     _scene.currentState?.reset();
     _lighting = false;
@@ -188,6 +191,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 final history = snap.data ?? const <HistoryEntry>[];
                 final now = DateTime.now();
                 final streak = streakFromHistory(history, now);
+                _streak = streak; // remembered for the waiting screen (no rebuild)
                 return Column(
                   children: [
                     Expanded(
@@ -205,7 +209,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                     greeting: _greeting, streak: streak),
                               ),
                               // Edge to edge: the room is the screen.
-                              Expanded(child: _room()),
+                              Expanded(child: _room(streak)),
                               // The desk surface continues under the controls:
                               // they sit ON the desk, in front of the lamps.
                               ColoredBox(

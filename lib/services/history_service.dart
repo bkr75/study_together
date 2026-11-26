@@ -1,6 +1,7 @@
 import '../models/history_entry.dart';
 import '../models/session_model.dart';
 import 'database_provider.dart';
+import 'flame_logic.dart';
 import 'streak_logic.dart';
 
 /// My history, newest first.
@@ -39,4 +40,6 @@ Future<void> saveHistory(String uid, String sessionId, SessionModel s,
       // My intent, if I chose one (DESIGN.md 16). The outcome is added later
       // by setMyOutcome with update(), after the check-in on Summary.
       if (s.intents[uid] != null) 'intent': s.intents[uid],
+      // Twin star in the night sky: a full session where nobody left.
+      if (completed) 'steady': steadyFlame(s.members, s.awayCount),
     });

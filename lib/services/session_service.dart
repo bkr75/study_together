@@ -62,6 +62,18 @@ Future<void> setMyOutcome(String sessionId, String uid, String outcome) =>
       'users/$uid/history/$sessionId/outcome': outcome,
     });
 
+/// Shared flame (DESIGN.md 17): I left the app during focus. One atomic
+/// write, so the partner never sees "away" without the time it began.
+Future<void> setAway(String sessionId, String uid) =>
+    database.ref('sessions/$sessionId').update({
+      'states/$uid': 'away',
+      'awaySince/$uid': ServerValue.timestamp,
+    });
+
+/// How many of my absences counted (longer than the grace period).
+Future<void> setAwayCount(String sessionId, String uid, int count) =>
+    database.ref('sessions/$sessionId/awayCount/$uid').set(count);
+
 /// The thank-you I send my partner (stored under MY uid; they read it).
 Future<void> sendKudos(String sessionId, String uid, String kudos) =>
     database.ref('sessions/$sessionId/kudos/$uid').set(kudos);

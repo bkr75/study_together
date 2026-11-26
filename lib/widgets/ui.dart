@@ -567,6 +567,8 @@ class StatusChip extends StatelessWidget {
 Widget statusChipFor(String? state) => switch (state) {
   'studying' => const StatusChip.studying(),
   'break' => const StatusChip.onBreak(),
+  // Shared flame: left the app during focus (after the 10 s grace).
+  'away' => const StatusChip('Away from the app'),
   null => const SizedBox.shrink(), // not joined yet
   _ => const StatusChip.ended(),
 };

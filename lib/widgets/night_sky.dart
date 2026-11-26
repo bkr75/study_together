@@ -51,7 +51,8 @@ class NightSky extends StatelessWidget {
           Text(
             history.isEmpty
                 ? 'Your first session will be your first star.'
-                : 'One star per session. Bright: finished. Small: ended early.',
+                : 'One star per session. Bright: finished. Small: ended '
+                      'early. Twin: neither of you left the app.',
             style: AppText.caption.copyWith(color: muted),
           ),
         ],
@@ -75,7 +76,18 @@ class NightSkyPainter extends CustomPainter {
     canvas.clipRRect(glass);
     for (final s in stars) {
       final c = Offset(s.x * size.width, s.y * size.height);
-      if (s.lit) {
+      if (s.twin) {
+        // Twin star: two close stars and a thread of light between them.
+        final a = c + const Offset(-5, 1), b = c + const Offset(5, -1);
+        canvas.drawLine(
+            a,
+            b,
+            Paint()
+              ..color = AppColors.lamp.withValues(alpha: 0.5)
+              ..strokeWidth = 1);
+        canvas.drawCircle(a, 2.2, Paint()..color = AppColors.star);
+        canvas.drawCircle(b, 2.2, Paint()..color = AppColors.seaglass);
+      } else if (s.lit) {
         canvas.drawCircle(
           c,
           7,

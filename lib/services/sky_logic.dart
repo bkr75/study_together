@@ -7,7 +7,8 @@ import '../models/history_entry.dart';
 class SkyStar {
   final double x, y;
   final bool lit;
-  const SkyStar(this.x, this.y, this.lit);
+  final bool twin; // shared flame: nobody left during that session
+  const SkyStar(this.x, this.y, this.lit, {this.twin = false});
 }
 
 /// Most stars drawn; the newest sessions are kept (a phone sky stays calm).
@@ -32,7 +33,7 @@ List<SkyStar> skyStars(List<HistoryEntry> history) => [
   for (final h in history.take(maxStars))
     () {
       final (x, y) = starSpot(h.sessionId);
-      return SkyStar(x, y, h.completed);
+      return SkyStar(x, y, h.completed, twin: h.completed && h.steady);
     }(),
 ];
 

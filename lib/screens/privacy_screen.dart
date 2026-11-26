@@ -112,6 +112,9 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
         _group('What your partner sees', const [
           'Your nickname, or "Anonymous student" if you are a guest.',
           'Your timer state and streak during the session.',
+          'If you leave the app for more than 10 seconds during focus, your '
+              'lamp flickers for your partner. They never see which app you '
+              'opened.',
         ]),
         const SizedBox(height: 16),
         Text(

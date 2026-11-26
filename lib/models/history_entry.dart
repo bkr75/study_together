@@ -11,8 +11,10 @@ class HistoryEntry {
   final bool completed; // false = ended early
   final String? intent; // optional, see session_extras.dart
   final String? outcome; // optional, my own check-in
+  final bool steady; // full session where nobody left: a twin star
 
   HistoryEntry({
+    this.steady = false,
     this.intent,
     this.outcome,
     required this.sessionId,
@@ -35,5 +37,6 @@ class HistoryEntry {
         // Older entries have neither; a bad value is ignored, not a crash.
         intent: isIntent(data['intent']) ? data['intent'] as String : null,
         outcome: isOutcome(data['outcome']) ? data['outcome'] as String : null,
+        steady: data['steady'] == true,
       );
 }
