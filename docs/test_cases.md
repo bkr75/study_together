@@ -269,3 +269,16 @@ Source: `flutter test` run, 183/183 passed in total (164 above + H1 ×6 + S1-S6 
 | A2 | `AppIcons.chevron` | Still the regular caret-right | — | codepoint 0xe13a, font `PhosphorRegular` | same | Pass |
 
 Source: `flutter test` run, 185/185 passed in total (183 above + A1 + A2).
+
+### Phase 10.1 Room light (`test/desk_scene_test.dart`)
+
+| ID | Function/Feature | Test description | Input | Expected result | Actual result | Status |
+|---|---|---|---|---|---|---|
+| R1 | `switchPull` | Chain goes down and back up in the first 30% | t = 0, 0.15, 0.3, 1 | 0, 1, 0, 0 | 0, 1, 0, 0 | Pass |
+| R2 | `switchLevel` | Dark while the chain is pulled, full at the end | t = 0, 0.25, 1, 2 | 0, 0, 1, 1 | 0, 0, 1, 1 | Pass |
+| R3 | `switchLevel` | One short flicker, then brighter | t = 0.33, 0.38, 0.45 | 0.38 dimmer than 0.33; 0.45 brighter than 0.33 | as expected | Pass |
+| R4 | `DeskGeometry.of` | Lamps fit inside the scene | 272 x 112, 312 x 300, 364 x 520 (with caption) | size 0-180; lamp below the caption; bases on the desk; both lamps inside sideways; partner smaller | as expected for all 3 sizes | Pass |
+| R5 | `DeskSceneState.switchOn` / `reset` | Reduce motion: lamp lights at once, nothing keeps animating; reset turns it off | 300 x 240, Reduce motion on | "Your lamp, out" -> "Your lamp, lit" -> "Your lamp, out"; no running animation | same | Pass |
+| R6 | `DeskSceneState.switchOn` | Motion on: the switch finishes and settles, no overflow at the 112 px minimum | 300 x 112 | lamp lit, `pumpAndSettle` ends, no exception | same | Pass |
+
+Source: `flutter test` run, 193/193 passed in total (185 above + R1-R3 + R4 ×3 + R5 + R6).

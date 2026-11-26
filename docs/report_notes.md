@@ -295,3 +295,16 @@ No data-model, rules or dependency change.
 
 ### Checks after Phase 9.1
 - Local Flutter 3.41.2 / Dart 3.11.0: `flutter analyze` no issues; `flutter test` 185/185 passed; `flutter build apk` succeeded (49.5 MB). Not yet built on the latest stable Flutter (run the Codemagic `compat-stable` workflow); not run on a phone.
+
+## Phase 10.1: Room light, part 1 (new lamp, desk scene, Welcome, Home, haptics)
+Approved by the student on 26 Nov 2026 (DESIGN.md section 12). Visual only: no data-model, rules, pairing or timer change, and no new dependency.
+- **Requirement:** supports FR1 and FR2 (the pairing and status ideas are shown as light) and the usability goals in Chapter 4.4 (interface design).
+- **Files and key names:** `lib/widgets/lamp.dart` (`LampPainter`, new `pull` and `showLabel`), `lib/widgets/desk_scene.dart` (`DeskScene`, `DeskSceneState.switchOn` / `reset`, `DeskGeometry.of`, `RoomPainter`, `switchPull`, `switchLevel`), `lib/theme/app_haptics.dart` (`AppHaptics`), `lib/screens/welcome_screen.dart`, `lib/screens/home_screen.dart` (`_hero`, `_light`). `lib/widgets/app_logo.dart` was deleted (no longer used).
+- **How it works (plain English):** The lamp is drawn with Flutter's `Canvas`: shapes (paths, Bezier curves, ellipses) and gradients, so there are no image files. The desk scene is a `Stack`: a `RoomPainter` draws the dark room, the stars and the desk; each lit lamp adds a big soft circle of its own colour on the wall, so the whole room looks lit. `DeskGeometry.of` is a pure function that decides where the lamps stand and how big they are for any box size, so the scene fits the small Home hero (112 px) and the tall Welcome screen. When the user taps "Light your lamp" or "Continue as guest", one `AnimationController` runs from 0 to 1 in 650 ms; `switchPull` turns that value into the chain position and `switchLevel` into the brightness (dark while the chain is pulled, one short flicker, then a smooth ease-out). The button's action only continues after the animation, so the user sees the lamp turn on before the next screen. If "Reduce motion" or the phone's "remove animations" is on, the lamp is simply on.
+- **Haptics:** `AppHaptics` is the one place where vibration strength is chosen; screens call it by meaning (`select`, `switchOn`). One haptic per tap, never during an animation frame.
+- **APIs:** `CustomPainter`, `AnimationController`, `TweenAnimationBuilder`, `MaskFilter.blur`, `HapticFeedback`, `MediaQuery.disableAnimationsOf`.
+- **Screenshots for the report:** Welcome (partner lamp glowing, mine out), Home hero (both lamps out), Waiting (my new lamp lit).
+- **Tests:** R1-R6 in `test/desk_scene_test.dart`.
+
+### Checks after Phase 10.1
+- `flutter analyze`: no issues. `flutter test`: 193/193 passed. Seen in the browser (Chrome, 375 x 812): Welcome, Home and Waiting. Not run on a phone: the haptics and the feel of the switch-on moment still need a real device.
