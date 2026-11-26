@@ -182,9 +182,12 @@ class SettingsRow extends StatelessWidget {
             ?trailing,
             if (trailing == null && onTap != null) ...[
               const SizedBox(width: 8),
-              PhosphorIcon(
-                PhosphorIconsDuotone.caretRight,
-                color: mutedOf(context),
+              // Regular weight: the duotone caret's filled layer looked
+              // like a triangle at this size.
+              const PhosphorIcon(
+                PhosphorIconsRegular.caretRight,
+                size: 18,
+                color: AppColors.mutedOnLight,
               ),
             ],
           ],
