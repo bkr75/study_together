@@ -37,6 +37,14 @@ void main() {
       'C14 mutedOnLight on surfaceMuted': (AppColors.mutedOnLight, AppColors.surfaceMuted),
       'C15 successText on surfaceMuted': (AppColors.successText, AppColors.surfaceMuted),
       'C16 lamp thumb on ink track (toggle on)': (AppColors.lamp, AppColors.ink),
+      // Night pages (DESIGN.md 14-15).
+      'C17 success on inkRaised (history rows, Privacy ticks)':
+          (AppColors.success, AppColors.inkRaised),
+      'C18 alertOnDark on inkRaised (Delete in a dialog)':
+          (AppColors.alertOnDark, AppColors.inkRaised),
+      'C19 alertOnDark on ink': (AppColors.alertOnDark, AppColors.ink),
+      'C20 ink on lamp (selected pill, checkbox tick)':
+          (AppColors.ink, AppColors.lamp),
     };
     text.forEach((name, pair) {
       test('$name >= 4.5', () {

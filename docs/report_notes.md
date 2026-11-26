@@ -344,3 +344,14 @@ Visual only; reads the same history as before, no data-model, rules or dependenc
 
 ### Checks after Phase 10.4
 - `flutter analyze`: no issues. `flutter test`: 205/205 passed. The night sky, the week chart and the session list were rendered on the ink theme with the real fonts in a temporary widget test and checked by eye; that test was deleted. The full Journey and Profile pages need Firebase, so they were not rendered; check them on the phone.
+
+## Phase 10.5: The whole app is night (Settings and account screens)
+Visual only (DESIGN.md 15). No data-model, rules, dependency or logic change.
+- **Requirement:** consistency of the interface design (Chapter 4.4) and IR 2.4.9 (WCAG contrast).
+- **Files and key names:** `lib/main.dart` (`theme: inkTheme()`), `lib/theme/app_theme.dart` (`AppColors.alertOnDark`), `lib/screens/sign_in_screen.dart`, `create_account_screen.dart`, `reset_password_screen.dart`, `privacy_screen.dart`, `lib/widgets/custom_preset_dialog.dart`; `PaperFade` removed from `lib/widgets/ui.dart`.
+- **How it works (plain English):** The app's default theme is now the dark one, so every screen that is opened, not only the tabs, uses the same night colours. A few screens had fixed light-theme colours (grey text, dark-green ticks, a dark checkbox); these now ask the theme for the right colour or use the dark-only colour. A red "Delete" written in the normal red would only reach about 3:1 contrast on the dark dialog, which fails WCAG, so a lighter red is used for that text only and is checked by an automatic contrast test.
+- **Screenshots for the report:** Sign in, Create account, Privacy & data.
+- **Tests:** C17-C20 (`test/contrast_test.dart`).
+
+### Checks after Phase 10.5
+- `flutter analyze`: no issues. `flutter test`: 209/209 passed. Sign in, Create account and Privacy were rendered on the ink theme with the real fonts in a temporary widget test and checked by eye; that test was deleted. Settings needs Firebase, so it was not rendered; check it on the phone.

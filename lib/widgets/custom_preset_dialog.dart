@@ -22,8 +22,9 @@ Future<Preset?> showCustomPresetDialog(BuildContext context) {
                 tooltip: label,
                 style: IconButton.styleFrom(
                     backgroundColor: AppColors.lampSoft,
-                    foregroundColor: AppColors.ink,
-                    disabledBackgroundColor: AppColors.line),
+                    foregroundColor: Theme.of(context).colorScheme.onSurface,
+                    disabledBackgroundColor:
+                        Theme.of(context).colorScheme.outlineVariant),
                 icon: PhosphorIcon(icon, size: 20),
                 onPressed: to == null ? null : () => setState(() => onPick(to)),
               );
@@ -37,7 +38,7 @@ Future<Preset?> showCustomPresetDialog(BuildContext context) {
                     children: [
                       Text(title, style: AppText.body),
                       Text(range,
-                          style: AppText.caption.copyWith(color: AppColors.mutedOnLight)),
+                          style: AppText.caption.copyWith(color: mutedOf(context))),
                     ]),
               ),
               round(AppIcons.decrease, 'Less $title',

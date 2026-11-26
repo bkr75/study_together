@@ -28,7 +28,9 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: appTheme(),
+      // The whole app is the room at night (DESIGN.md 15): every screen,
+      // including Settings and the account screens, uses the ink theme.
+      theme: inkTheme(),
       // No Android "stretch" overscroll anywhere: it stretched the whole
       // Profile/Home/History content. Clamping stops scrolling at the edges.
       scrollBehavior: const MaterialScrollBehavior()

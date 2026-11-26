@@ -317,3 +317,14 @@ Source: `flutter test` run, 200/200 passed in total (196 above + R9 + R10 + R11 
 | N2 (updated) | `PillNav` | Fade behind the pill matches the page | tab 0, tab 1 at 360 px | inkRaised on Home, ink on Journey; full width; covers the pill | same | Pass |
 
 Source: `flutter test` run, 205/205 passed in total (200 above + K1-K5).
+
+### Phase 10.5 The whole app is night (`test/contrast_test.dart`)
+
+| ID | Function/Feature | Test description | Input | Expected result | Actual result | Status |
+|---|---|---|---|---|---|---|
+| C17 | Colour tokens | success as text/icon on inkRaised | success on inkRaised | >= 4.5 | passes | Pass |
+| C18 | Colour tokens | Destructive text in a dark dialog | alertOnDark on inkRaised | >= 4.5 | passes | Pass |
+| C19 | Colour tokens | Destructive text on ink | alertOnDark on ink | >= 4.5 | passes | Pass |
+| C20 | Colour tokens | Selected pill / checkbox tick | ink on lamp | >= 4.5 | passes | Pass |
+
+Source: `flutter test` run, 209/209 passed in total (205 above + C17-C20).

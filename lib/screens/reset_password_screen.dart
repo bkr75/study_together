@@ -55,8 +55,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
             const Center(
               child: IconTile.circle(AppIcons.email,
                   size: 96,
-                  background: AppColors.lampSoft,
-                  color: AppColors.ink),
+                  background: AppColors.lampSoft),
             ),
             const SizedBox(height: 24),
             const Text('Check your email',
@@ -66,7 +65,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                 'We sent a reset link to ${_email.text.trim()}. '
                 'It can take a minute to arrive.',
                 textAlign: TextAlign.center,
-                style: AppText.body.copyWith(color: AppColors.mutedOnLight)),
+                style: AppText.body.copyWith(color: mutedOf(context))),
             const Spacer(),
             FilledButton(
                 onPressed: () => Navigator.pop(context),
@@ -87,7 +86,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
           const Text('Forgot your password?', style: AppText.h1),
           const SizedBox(height: 14),
           Text("Enter your email and we'll send you a link to reset it.",
-              style: AppText.body.copyWith(color: AppColors.mutedOnLight)),
+              style: AppText.body.copyWith(color: mutedOf(context))),
           const SizedBox(height: 14),
           AppTextField(
             label: 'Email',

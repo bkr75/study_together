@@ -73,7 +73,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
           Text(
               'Optional. Create an account so your history and streak follow '
               'you to any device.',
-              style: AppText.body.copyWith(color: AppColors.mutedOnLight)),
+              style: AppText.body.copyWith(color: mutedOf(context))),
           const SizedBox(height: 14),
           AppTextField(
             label: 'Display name (optional)',
@@ -103,7 +103,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
             validator: validatePassword,
           ),
           const SizedBox(height: 8),
-          // Checkbox: 26 px rounded square, filled ink when on.
+          // Checkbox: 26 px rounded square; on = lit (lamp fill, ink tick).
           Semantics(
             checked: _agreed,
             child: InkWell(
@@ -115,15 +115,15 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                     width: 26,
                     height: 26,
                     decoration: BoxDecoration(
-                      color: _agreed ? AppColors.ink : AppColors.surface,
+                      color: _agreed ? AppColors.lamp : Colors.transparent,
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
-                          color: _agreed ? AppColors.ink : AppColors.mutedOnLight,
+                          color: _agreed ? AppColors.lamp : AppColors.mutedOnDark,
                           width: 1.5),
                     ),
                     child: _agreed
                         ? const PhosphorIcon(AppIcons.done,
-                            size: 18, color: AppColors.star)
+                            size: 18, color: AppColors.ink)
                         : null,
                   ),
                   const SizedBox(width: 10),
@@ -132,7 +132,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                         'I agree to the privacy notice and to be kind during '
                         'sessions.',
                         style:
-                            AppText.bodySmall.copyWith(color: AppColors.mutedOnLight)),
+                            AppText.bodySmall.copyWith(color: mutedOf(context))),
                   ),
                 ]),
               ),
@@ -170,7 +170,7 @@ class AccountCreatedScreen extends StatelessWidget {
           const Spacer(),
           const Center(
             child: IconTile.circle(AppIcons.done,
-                size: 96, background: AppColors.seaglassSoft, color: AppColors.successText),
+                size: 96, background: AppColors.seaglassSoft, color: AppColors.success),
           ),
           const SizedBox(height: 24),
           const Text("You're all set!",
@@ -178,13 +178,13 @@ class AccountCreatedScreen extends StatelessWidget {
           const SizedBox(height: 12),
           Text('Your account is ready. Your history and streak are now saved.',
               textAlign: TextAlign.center,
-              style: AppText.body.copyWith(color: AppColors.mutedOnLight)),
+              style: AppText.body.copyWith(color: mutedOf(context))),
           const SizedBox(height: 20),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: cardDecoration(context),
             child: Row(children: [
-              const PhosphorIcon(AppIcons.email, color: AppColors.ink),
+              const PhosphorIcon(AppIcons.email),
               const SizedBox(width: 12),
               Expanded(
                 child: Text('Signed in as $email',

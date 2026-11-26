@@ -18,6 +18,7 @@ class AppColors {
   static const successText = Color(0xFF1F7A5A); // success TEXT on light
   static const alert = Color(0xFFE5484D); // fills/icons on dark only
   static const alertText = Color(0xFFC62F34); // alert TEXT + destructive buttons on light
+  static const alertOnDark = Color(0xFFFF8A8F); // destructive TEXT on ink/inkRaised (5.5:1+)
 
   // Derived tints: the same hues with lower alpha, for borders and soft
   // backgrounds. Never used as text colours.

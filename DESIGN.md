@@ -132,3 +132,10 @@ All three tabs are now night pages; sections 3 and 11 are overridden for Journey
 4. **Night sky on Profile** (the constellation of section 6 and 11.9, now built): "N lamps lit" as a big number, then a window onto the sky with one star per session in the user's own history: completed = bright star with a soft amber glow, ended early = small dim star (size AND brightness differ, not colour alone). Positions come from `starSpot(sessionId)` (FNV-1a hash, the same on every phone); at most 120 stars, newest kept. One sentence for screen readers. Order on Profile: identity -> stats -> night sky -> badges -> settings rows (11.10).
 5. Badges on ink: earned = lamp tint, duotone icon lit in amber, text in the text colour; locked = card, muted text, lock icon.
 6. Nav pill: night look on every tab (ink pill on the desk colour on Home; raised-ink pill on the ink page of Journey and Profile).
+
+## 15. The whole app is night (approved by the student, 26 Nov 2026)
+Section 3 ("Light vs dark") is replaced: every screen uses the ink theme. `main.dart` sets `theme: inkTheme()`, so Settings, Privacy, Sign in, Create account, Reset password, Account created and the custom-length sheet are ink too.
+1. Paper-only colours in those screens now follow the theme (`mutedOf(context)`, `colorScheme.onSurface`), or use the dark-only tokens: `success` for ticks, lamp fill + ink tick for the agreement checkbox (on) / mutedOnDark outline (off).
+2. New token `alertOnDark` (#FF8A8F): destructive TEXT on ink or inkRaised (5.5:1 on inkRaised). `alert` and `alertText` fail as text on ink (about 3:1). The filled danger button is unchanged (white on alertText, 5.4:1).
+3. `appTheme()` (paper) is kept only because older widget tests build with it; no screen uses it. `PaperFade` was removed (unused).
+4. Contrast tests C17-C20 cover the new pairs.

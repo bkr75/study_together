@@ -79,7 +79,7 @@ class _SignInScreenState extends State<SignInScreen> {
           const Text('Welcome back', style: AppText.h1),
           const SizedBox(height: 14),
           Text('Sign in to get your history and streak back.',
-              style: AppText.body.copyWith(color: AppColors.mutedOnLight)),
+              style: AppText.body.copyWith(color: mutedOf(context))),
           if (_error != null) ...[
             const SizedBox(height: 14),
             ErrorBanner(_error!),
@@ -112,7 +112,7 @@ class _SignInScreenState extends State<SignInScreen> {
                           ResetPasswordScreen(initialEmail: _email.text))),
               child: Text('Forgot password?',
                   style: AppText.bodySmall.copyWith(
-                      fontWeight: FontWeight.w700, color: AppColors.ink)),
+                      fontWeight: FontWeight.w700)),
             ),
           ),
           const Spacer(),

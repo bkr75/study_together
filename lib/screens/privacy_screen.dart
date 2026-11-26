@@ -28,7 +28,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               child: Row(children: [
-                PhosphorIcon(icon, size: 20, color: AppColors.successText),
+                PhosphorIcon(icon, size: 20, color: AppColors.success),
                 const SizedBox(width: 18),
                 Expanded(child: Text(l, style: AppText.bodySmall)),
               ]),
@@ -46,7 +46,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
         title: const Text('Confirm it is you'),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           Text('Enter your password to delete your account.',
-              style: AppText.bodySmall.copyWith(color: AppColors.mutedOnLight)),
+              style: AppText.bodySmall.copyWith(color: mutedOf(context))),
           const SizedBox(height: 12),
           AppTextField(
               label: 'Password',
@@ -58,7 +58,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
           TextButton(
               onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
           TextButton(
-              style: TextButton.styleFrom(foregroundColor: AppColors.alertText),
+              style: TextButton.styleFrom(foregroundColor: AppColors.alertOnDark),
               onPressed: () => Navigator.pop(ctx, controller.text),
               child: const Text('Delete')),
         ],
@@ -119,7 +119,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
             'Anonymous session records (timer settings, status and the '
             'nickname shown in that session) and reports may remain, because '
             'they are shared with your partner and kept for safety.',
-            style: AppText.bodySmall.copyWith(color: AppColors.mutedOnLight)),
+            style: AppText.bodySmall.copyWith(color: mutedOf(context))),
         const Spacer(),
         const SizedBox(height: 24),
         FilledButton(

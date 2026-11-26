@@ -25,25 +25,6 @@ MaterialPageRoute<T> inkRoute<T>(Widget screen) => MaterialPageRoute<T>(
 double tabBottomInset(BuildContext context) =>
     MediaQuery.paddingOf(context).bottom + 16;
 
-/// Transparent-to-paper gradient (top to bottom). Put it over the end of a
-/// scrolling area so content fades out instead of being cut mid-line.
-/// Taps pass through it.
-class PaperFade extends StatelessWidget {
-  const PaperFade({super.key});
-  @override
-  Widget build(BuildContext context) => IgnorePointer(
-    child: DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [AppColors.paper.withValues(alpha: 0), AppColors.paper],
-        ),
-      ),
-    ),
-  );
-}
-
 /// Card: white on paper, inkRaised on ink, thin border.
 BoxDecoration cardDecoration(BuildContext context) {
   final c = Theme.of(context).colorScheme;
