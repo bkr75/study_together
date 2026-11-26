@@ -68,8 +68,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
       children: [
         const Text('Journey', style: AppText.h1),
         const SizedBox(height: 16),
-        if (FirebaseAuth.instance.currentUser?.isAnonymous ?? true) ...[
-          // Guest only: the whole banner opens Create account.
+        // Guest with something worth keeping (1+ completed session) only;
+        // the whole banner opens Create account. Profile always shows its own.
+        if ((FirebaseAuth.instance.currentUser?.isAnonymous ?? true) &&
+            all.any((h) => h.completed)) ...[
           InkWell(
             borderRadius: BorderRadius.circular(16),
             onTap: () => Navigator.push(context,
@@ -125,10 +127,13 @@ class _HistoryScreenState extends State<HistoryScreen> {
     );
   }
 
-  /// Nothing in the history at all: a centred note and the way to start.
+  /// Nothing in the history at all: the same "Journey" title as the filled
+  /// page, then a centred note and the way to start.
   Widget _empty() => Padding(
-        padding: EdgeInsets.fromLTRB(24, 24, 24, tabBottomInset(context)),
-        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+        padding: EdgeInsets.fromLTRB(24, 8, 24, tabBottomInset(context)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('Journey', style: AppText.h1),
+          const Spacer(),
           const HairlineNote('No sessions yet'),
           const SizedBox(height: 12),
           Text(
@@ -142,6 +147,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 onPressed: widget.onFindPartner,
                 child: const Text('Light your lamp')),
           ),
+          const Spacer(),
         ]),
       );
 
