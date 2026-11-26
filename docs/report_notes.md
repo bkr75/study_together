@@ -320,3 +320,15 @@ Visual only: the timer, pairing, status writes, report and history code are unch
 
 ### Checks after Phase 10.2
 - `flutter analyze`: no issues. `flutter test`: 196/196 passed. The four Session states were rendered with the real fonts in a temporary widget test and checked by eye (studying, break, partner left, 3-2-1); that test was deleted afterwards. Not yet run as a real two-device session: the match moment and haptics need the UAT devices.
+
+## Phase 10.3: Home is the room + pull the chain
+Visual and interaction only; no data-model, rules, pairing or timer change (DESIGN.md 13).
+- **Requirement:** FR1 (start matching), FR4 (duration presets + Custom, last session links to history), and the accessibility commitments of IR section 2.4.9.
+- **Files and key names:** `lib/screens/home_screen.dart` (`_room`, `_light` with the `_lighting` guard, `LastSessionLine`, ink `_Pill`), `lib/widgets/desk_scene.dart` (`onLight`, `_dragUpdate`, `_dragEnd`, `dragTravel`, `pullThreshold`, `DeskGeometry.window`, `RoomPainter._window`), `lib/screens/main_tabs.dart` (`PillNav` night look on Home), `lib/theme/app_theme.dart` (`AppColors.night`), `lib/widgets/lamp.dart` (longer chain drop).
+- **How it works (plain English):** Home now uses the dark theme and the desk scene fills the width of the screen; the controls sit on a strip of the desk colour, so the page looks like one room instead of a page with a picture on it. The lamp listens for a vertical drag with a `GestureDetector`: each movement adds to a value between 0 and 1 (finger distance / 56 px) that is drawn as the chain being pulled. When the finger lifts, the code checks that value: at 60% or more it calls the same `_light` function as the button (lamp lights, then the waiting screen opens); below that the chain springs back and nothing happens. Because dragging is hard for some users, the same action is available with a single tap on the lamp or on the "Light your lamp" button, and the lamp is announced to screen readers as a button. The stars are now drawn only inside a window whose position is computed by `DeskGeometry.window` from the space above the lamp shades.
+- **APIs:** `GestureDetector` (`onVerticalDragUpdate`, `onVerticalDragEnd`, `onTap`), `Semantics` (`button`, `hint`, `onTap`), `Path.combine` (crescent moon), `AnnotatedRegion<SystemUiOverlayStyle>`.
+- **Screenshots for the report:** Home with no sessions, Home with a last session and a streak, Home while pulling the chain.
+- **Tests:** R9-R11 (new); N2 now checks both nav looks; H1 (Home fits one screen) unchanged and passing.
+
+### Checks after Phase 10.3
+- `flutter analyze`: no issues. `flutter test`: 200/200 passed. Home was rendered with the real fonts in a temporary widget test (360 x 640 empty, 412 x 860 with history, 412 x 860 mid-pull) and checked by eye; that test was deleted. Not yet tried on a phone: the feel of the pull (56 px travel, 60% threshold) should be checked during UAT.

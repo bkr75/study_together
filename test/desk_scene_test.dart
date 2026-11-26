@@ -22,8 +22,87 @@ Widget scene(GlobalKey<DeskSceneState> key, Size size) => MaterialApp(
   ),
 );
 
+/// Home-style scene whose lamp can be pulled; counts how often it was lit.
+Widget pullable(GlobalKey<DeskSceneState> key, List<int> lit) => MaterialApp(
+  theme: inkTheme(),
+  home: Scaffold(
+    body: Center(
+      child: SizedBox(
+        width: 320,
+        height: 300,
+        child: DeskScene(
+          key: key,
+          partnerFaint: true,
+          onLight: () {
+            lit.add(1);
+            key.currentState!.switchOn();
+          },
+        ),
+      ),
+    ),
+  ),
+);
+
+/// Centre of my lamp in a 320 x 300 scene centred on the test screen.
+Offset myLamp(WidgetTester tester) {
+  final scene = tester.getRect(find.byType(DeskScene));
+  final g = DeskGeometry.of(scene.size);
+  return scene.topLeft +
+      Offset(g.myX, g.myBaseY - g.mySize * 0.6); // the shade/chain area
+}
+
 void main() {
   tearDown(() => reduceMotion.value = false);
+
+  group('Pull chain (Home)', () {
+    testWidgets('R9: a short pull springs back and does not light the lamp', (
+      tester,
+    ) async {
+      final key = GlobalKey<DeskSceneState>(), lit = <int>[];
+      await tester.pumpWidget(pullable(key, lit));
+      // 40% of the travel: below the 60% threshold.
+      await tester.drag(
+        find.bySemanticsLabel('Your lamp, out'),
+        Offset(0, DeskSceneState.dragTravel * 0.4),
+      );
+      await tester.pumpAndSettle();
+      expect(lit, isEmpty);
+      expect(find.bySemanticsLabel('Your lamp, out'), findsOneWidget);
+    });
+
+    testWidgets('R10: a full pull lights the lamp once', (tester) async {
+      final key = GlobalKey<DeskSceneState>(), lit = <int>[];
+      await tester.pumpWidget(pullable(key, lit));
+      await tester.dragFrom(
+        myLamp(tester),
+        const Offset(0, DeskSceneState.dragTravel + 20),
+      );
+      await tester.pumpAndSettle();
+      expect(lit, [1]);
+      expect(find.bySemanticsLabel('Your lamp, lit'), findsOneWidget);
+      // Lit: no longer pullable, a second pull does nothing.
+      await tester.dragFrom(
+        myLamp(tester),
+        const Offset(0, DeskSceneState.dragTravel + 20),
+      );
+      await tester.pumpAndSettle();
+      expect(lit, [1]);
+    });
+
+    testWidgets('R11: one-tap alternative: the lamp is a labelled button and '
+        'a tap lights it (no dragging needed)', (tester) async {
+      final key = GlobalKey<DeskSceneState>(), lit = <int>[];
+      await tester.pumpWidget(pullable(key, lit));
+      final lamp = find.bySemanticsLabel('Your lamp, out');
+      expect(
+        tester.getSemantics(lamp),
+        isSemantics(isButton: true, hint: 'Lights your lamp'),
+      );
+      await tester.tap(lamp);
+      await tester.pumpAndSettle();
+      expect(lit, [1]);
+    });
+  });
 
   group('Switch-on curve (pure)', () {
     test('R1: chain goes down and back up in the first 30%', () {

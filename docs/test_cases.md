@@ -293,3 +293,14 @@ Source: `flutter test` run, 193/193 passed in total (185 above + R1-R3 + R4 ×3 
 | P5 (updated) | `DeskLabels` + `DeskLabel` | "You" and partner chips have the same top and height | 320 / 360 / 412 px, text x1.0 and x1.3 | equal top and height, two "Studying" chips | same (6/6) | Pass |
 
 Source: `flutter test` run, 196/196 passed in total (193 above + R7 + R8 ×2).
+
+### Phase 10.3 Home is the room + pull the chain (`test/desk_scene_test.dart`, `test/pill_nav_test.dart`)
+
+| ID | Function/Feature | Test description | Input | Expected result | Actual result | Status |
+|---|---|---|---|---|---|---|
+| R9 | `DeskSceneState._dragEnd` | A short pull springs back and does not light the lamp | drag 40% of 56 px on my lamp | `onLight` not called; "Your lamp, out" | same | Pass |
+| R10 | `DeskSceneState._dragUpdate` / `_dragEnd` | A full pull lights the lamp once; a second pull does nothing | drag 76 px, twice | `onLight` called once; "Your lamp, lit" | same | Pass |
+| R11 | `DeskScene` Semantics (IR 2.4.9, WCAG 2.5.7) | One-tap alternative: the lamp is a labelled button and a tap lights it | tap on "Your lamp, out" | button flag, hint "Lights your lamp"; `onLight` called once | same | Pass |
+| N2 (updated) | `PillNav` | Page-coloured fade spans the full width behind the pill | tab 0 and tab 1 at 360 px | fade ends in `inkRaised` on Home, `paper` on Journey; 360 px wide; covers the pill | same for both | Pass |
+
+Source: `flutter test` run, 200/200 passed in total (196 above + R9 + R10 + R11 + N2 for the second tab).

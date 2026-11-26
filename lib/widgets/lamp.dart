@@ -331,7 +331,7 @@ class LampPainter extends CustomPainter {
 
     // Pull chain hanging from the right of the shade; the bead drops when
     // the lamp is switched on.
-    final drop = 7 * pull;
+    final drop = 26 * pull;
     final chain = Paint()
       ..color = AppColors.mutedOnDark
       ..strokeWidth = 0.9;

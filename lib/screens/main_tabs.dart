@@ -76,16 +76,22 @@ class PillNav extends StatelessWidget {
   static const pillKey = Key('pillNav'); // the pill itself (tests measure it)
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    // Paper fade behind the pill: content scrolling under it dissolves into
-    // the page, so cards never peek out at the pill's sides. The fade is
-    // solid paper from halfway down, including the gesture-bar inset.
+  Widget build(BuildContext context) {
+    // Home is the room at night (DESIGN.md 13), so on Home the pill sits on
+    // the desk: ink pill, star icons. The other tabs keep the paper pill.
+    final night = index == 0;
+    final page = night ? AppColors.inkRaised : AppColors.paper;
+    final pillColor = night ? AppColors.ink : AppColors.surface;
+    return DecoratedBox(
+    // Page-coloured fade behind the pill: content scrolling under it
+    // dissolves into the page, so cards never peek out at the pill's sides.
+    // The fade is solid from halfway down, including the gesture-bar inset.
     decoration: BoxDecoration(
       gradient: LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         stops: const [0, 0.5],
-        colors: [AppColors.paper.withValues(alpha: 0), AppColors.paper],
+        colors: [page.withValues(alpha: 0), page],
       ),
     ),
     child: SafeArea(
@@ -95,9 +101,10 @@ class PillNav extends StatelessWidget {
       child: DecoratedBox(
         key: pillKey,
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: pillColor,
           borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: AppColors.line),
+          border: Border.all(
+              color: night ? AppColors.lineOnDark : AppColors.line),
           boxShadow: [
             BoxShadow(
               color: AppColors.ink.withValues(alpha: 0.10),
@@ -133,15 +140,17 @@ class PillNav extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: i == index
                               ? AppColors.lampSoft
-                              : AppColors.surface,
+                              : pillColor,
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: Center(
                           child: PhosphorIcon(
                             icon,
                             color: i == index
-                                ? AppColors.ink
-                                : AppColors.mutedOnLight,
+                                ? (night ? AppColors.star : AppColors.ink)
+                                : (night
+                                    ? AppColors.mutedOnDark
+                                    : AppColors.mutedOnLight),
                           ),
                         ),
                       ),
@@ -155,4 +164,5 @@ class PillNav extends StatelessWidget {
     ),
     ),
   );
+  }
 }

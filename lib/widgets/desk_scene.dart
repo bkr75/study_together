@@ -33,8 +33,15 @@ class DeskScene extends StatefulWidget {
   /// the time left in the phase (1 = phase just started). Null = no pool.
   final double? poolFraction;
   final double radius;
+
+  /// Home: makes my unlit lamp interactive. Pulling its chain down (drag) or
+  /// tapping the lamp calls this; the caller then runs [DeskSceneState.switchOn]
+  /// (the same path as the "Light your lamp" button, which always stays as
+  /// the one-tap alternative to dragging).
+  final VoidCallback? onLight;
   const DeskScene({
     super.key,
+    this.onLight,
     this.myState,
     this.partnerState,
     this.partnerName = 'Another student',
@@ -59,25 +66,55 @@ class DeskSceneState extends State<DeskScene>
     duration: const Duration(milliseconds: 650),
   );
 
+  // How far the user's finger has pulled the chain (0..1), see [onLight].
+  double _drag = 0;
+
+  /// Finger travel for a full pull, and how far counts as "pulled".
+  static const dragTravel = 56.0;
+  static const pullThreshold = 0.6;
+
   /// Pulls the chain and lights my lamp. Completes when the light is full;
   /// with motion off the lamp is simply on at once. Calling it again while
   /// it runs skips to the end (a tap never has to wait out the animation).
+  /// After a finger pull the chain is already down, so the run starts where
+  /// the chain springs back up.
   Future<void> switchOn() async {
     if (_switch.isAnimating || _switch.value > 0) {
       _switch.value = 1;
       return;
     }
-    AppHaptics.switchOn(); // one haptic, on the tap that commits
+    AppHaptics.switchOn(); // one haptic, on the action that commits
+    final pulledByHand = _drag > 0;
+    setState(() => _drag = 0);
     if (!animationsOn(context)) {
       _switch.value = 1;
       return;
     }
+    if (pulledByHand) _switch.value = 0.2; // chain on its way back up
     await _switch.forward().orCancel.catchError((_) {});
   }
 
   /// Lamp back off (e.g. after returning from the waiting screen).
   void reset() {
+    if (mounted) setState(() => _drag = 0);
     if (mounted) _switch.value = 0;
+  }
+
+  bool get _pullable =>
+      widget.onLight != null && widget.myState == null && _switch.value == 0;
+
+  void _dragUpdate(DragUpdateDetails d) {
+    if (!_pullable) return;
+    setState(() => _drag = (_drag + d.delta.dy / dragTravel).clamp(0.0, 1.0));
+  }
+
+  void _dragEnd(DragEndDetails _) {
+    if (!_pullable) return;
+    if (_drag >= pullThreshold) {
+      widget.onLight!(); // commits; the caller runs switchOn()
+    } else {
+      setState(() => _drag = 0); // not far enough: the chain goes back up
+    }
   }
 
   @override
@@ -213,20 +250,43 @@ class DeskSceneState extends State<DeskScene>
                 )
               : Semantics(
                   label: myLevel > 0 ? 'Your lamp, lit' : 'Your lamp, out',
+                  // Screen readers: the lamp is a button that does the same
+                  // as "Light your lamp" (no dragging needed).
+                  button: _pullable,
+                  onTap: _pullable ? widget.onLight : null,
+                  hint: _pullable ? 'Lights your lamp' : null,
                   excludeSemantics: true,
-                  child: RepaintBoundary(
-                    child: CustomPaint(
-                      size: Size(g.mySize, g.mySize * 1.15),
-                      painter: LampPainter(
-                        level: myLevel,
-                        color: AppColors.lamp,
-                        pull: switchPull(_switch.value),
-                        breath: myLevel > 0 ? widget.breath : null,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: _pullable ? widget.onLight : null,
+                    onVerticalDragUpdate: _pullable ? _dragUpdate : null,
+                    onVerticalDragEnd: _pullable ? _dragEnd : null,
+                    child: RepaintBoundary(
+                      child: CustomPaint(
+                        size: Size(g.mySize, g.mySize * 1.15),
+                        painter: LampPainter(
+                          level: myLevel,
+                          color: AppColors.lamp,
+                          pull: max(switchPull(_switch.value), _drag),
+                          breath: myLevel > 0 ? widget.breath : null,
+                        ),
                       ),
                     ),
                   ),
                 ),
         ),
+        // "Pull" next to the chain bead, only while the lamp can be pulled.
+        if (_pullable && g.mySize >= 72)
+          Positioned(
+            left: g.myX + g.mySize * 0.16 + 8,
+            top: g.myBaseY - g.mySize * 1.10 + g.mySize * 0.60,
+            child: ExcludeSemantics(
+              child: Text(
+                'pull',
+                style: AppText.caption.copyWith(color: AppColors.mutedOnDark),
+              ),
+            ),
+          ),
         if (widget.overlay != null)
           Positioned(
             left: g.myX,
@@ -327,6 +387,7 @@ class DeskGeometry {
   final double deskTop; // back edge of the desk
   final double myX, myBaseY, mySize;
   final double partnerX, partnerBaseY, partnerSize;
+  final double top; // first y free for drawing (below the caption)
   const DeskGeometry._(
     this.size,
     this.deskTop,
@@ -336,7 +397,30 @@ class DeskGeometry {
     this.partnerX,
     this.partnerBaseY,
     this.partnerSize,
+    this.top,
   );
+
+  /// The window on the wall, top right, above both lamp shades (the shade
+  /// starts at grid y 24 of the lamp). Null when there is not enough wall
+  /// (e.g. the small Home room on a short phone).
+  Rect? get window {
+    final shadeTop = min(
+      myBaseY - mySize * (1.10 - 0.24),
+      partnerBaseY - partnerSize * (1.10 - 0.24),
+    );
+    final bottom = shadeTop - 16;
+    final height = bottom - (top + 6);
+    if (height < 48) return null;
+    final width = min(size.width * 0.30, height * 1.1);
+    if (width < 44) return null;
+    final right = size.width * 0.92;
+    return Rect.fromLTRB(
+      right - width,
+      bottom - min(height, width * 1.25),
+      right,
+      bottom,
+    );
+  }
 
   factory DeskGeometry.of(Size s, {bool hasCaption = false}) {
     final deskH = max(14.0, s.height * 0.16);
@@ -358,12 +442,13 @@ class DeskGeometry {
       s.width * partnerXf,
       partnerBase,
       mySize * 0.78,
+      top,
     );
   }
 }
 
-/// The room behind the lamps: ink walls washed by each lamp's colour, a few
-/// stars that fade as the room lights up, and the desk with a lit edge.
+/// The room behind the lamps: ink walls washed by each lamp's colour, a
+/// window with the night sky in it, and the desk with a lit edge.
 class RoomPainter extends CustomPainter {
   final DeskGeometry geometry;
   final double myLevel;
@@ -378,28 +463,22 @@ class RoomPainter extends CustomPainter {
     required this.partnerColor,
   });
 
+  // Star positions as fractions of the window.
   static const _stars = [
-    (0.08, 0.10, 1.4),
-    (0.24, 0.26, 1.0),
-    (0.40, 0.07, 1.2),
-    (0.58, 0.20, 1.0),
-    (0.80, 0.06, 1.4),
-    (0.93, 0.30, 1.1),
-    (0.14, 0.46, 1.0),
-    (0.86, 0.48, 0.9),
+    (0.14, 0.18, 1.2),
+    (0.38, 0.62, 1.0),
+    (0.22, 0.80, 0.9),
+    (0.58, 0.14, 1.0),
+    (0.86, 0.70, 1.1),
+    (0.44, 0.34, 0.8),
   ];
 
   @override
   void paint(Canvas canvas, Size size) {
     final g = geometry;
     canvas.drawRect(Offset.zero & size, Paint()..color = AppColors.ink);
-
-    // Stars: fainter as the room fills with light (a lit room hides the sky).
-    final starAlpha = 0.28 * (1 - 0.7 * max(myLevel, partnerLevel));
-    final star = Paint()..color = AppColors.star.withValues(alpha: starAlpha);
-    for (final (x, y, r) in _stars) {
-      canvas.drawCircle(Offset(x * size.width, y * size.height), r, star);
-    }
+    final window = g.window;
+    if (window != null) _window(canvas, window);
 
     // Each lit lamp washes the wall around it with its colour.
     void wash(double x, double baseY, double lampSize, Color c, double level) {
@@ -437,6 +516,56 @@ class RoomPainter extends CustomPainter {
       Paint()
         ..color = edgeGlow
         ..strokeWidth = 1,
+    );
+  }
+
+  /// A window on the wall: the night sky (stars, a crescent moon) is only
+  /// seen through it, so the scene reads as a room, not as open sky. The
+  /// sky fades a little as the room fills with lamp light.
+  void _window(Canvas canvas, Rect w) {
+    final glass = RRect.fromRectAndRadius(w, const Radius.circular(6));
+    canvas.drawRRect(glass, Paint()..color = AppColors.night);
+    final sky = 1 - 0.6 * max(myLevel, partnerLevel);
+    canvas.save();
+    canvas.clipRRect(glass);
+    final star = Paint()..color = AppColors.star.withValues(alpha: 0.5 * sky);
+    for (final (x, y, r) in _stars) {
+      canvas.drawCircle(
+        Offset(w.left + x * w.width, w.top + y * w.height),
+        r,
+        star,
+      );
+    }
+    // Crescent: a disc minus a slightly shifted disc.
+    final r = min(w.width, w.height) * 0.12;
+    final c = Offset(w.left + w.width * 0.74, w.top + w.height * 0.32);
+    final moon = Path.combine(
+      PathOperation.difference,
+      Path()..addOval(Rect.fromCircle(center: c, radius: r)),
+      Path()..addOval(
+        Rect.fromCircle(center: c + Offset(-r * 0.45, -r * 0.2), radius: r),
+      ),
+    );
+    canvas.drawPath(
+      moon,
+      Paint()..color = AppColors.star.withValues(alpha: 0.8 * sky),
+    );
+    canvas.restore();
+    // Frame, cross bars and sill.
+    final frame = Paint()
+      ..color = AppColors.mutedOnDark.withValues(alpha: 0.45)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+    canvas.drawRRect(glass, frame);
+    final bar = Paint()
+      ..color = AppColors.mutedOnDark.withValues(alpha: 0.35)
+      ..strokeWidth = 1.5;
+    canvas.drawLine(w.topCenter, w.bottomCenter, bar);
+    canvas.drawLine(w.centerLeft, w.centerRight, bar);
+    canvas.drawLine(
+      Offset(w.left - 4, w.bottom + 3),
+      Offset(w.right + 4, w.bottom + 3),
+      frame..strokeCap = StrokeCap.round,
     );
   }
 

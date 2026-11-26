@@ -8,6 +8,7 @@ class AppColors {
   static const paper = Color(0xFFEEF0F6); // tab screens background
   static const surface = Color(0xFFFFFFFF); // cards on paper
   static const surfaceMuted = Color(0xFFF3F4F8); // grouped lists (DESIGN.md 11.5)
+  static const night = Color(0xFF151A30); // the sky in the room's window (DESIGN.md 13)
   static const lamp = Color(0xFFFFB23F); // YOUR lamp, streak, highlights
   static const seaglass = Color(0xFF8FD6C8); // PARTNER's lamp
   static const star = Color(0xFFF2EFE8); // text on ink
