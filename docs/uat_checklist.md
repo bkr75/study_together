@@ -135,3 +135,15 @@ Use a test email address you can open. The Email/Password sign-in method must be
 | 51 | Profile | Order: name, three tiles (Total focus, Together, Best streak), badges, then a list ending with Settings | | |
 | 52 | Settings and Privacy | Settings shows the groups Session, General, Account and privacy, About as soft grey rounded lists. Switches on are a dark track with an amber knob. Check that the grey lists stand out enough from the background | | |
 | 53 | Welcome | Three rows (Study next to someone; No chat, no camera, no pressure; Your progress is saved), one dark "Continue as guest", "I have an account" opens Sign in, and "Free. No ads." | | |
+
+## 9. Visual fixes (Phase 8.5, real phone; also try Settings → Display → Font size larger)
+
+| # | Task | What should happen | Pass/Fail | Comments |
+|---|---|---|---|---|
+| 54 | Home header | The greeting never runs into the streak chip (a long greeting ends with "..."). With no streak there is no chip at all | | |
+| 55 | Nothing behind the nav | On Home, Journey and Profile scroll to the bottom: "Light your lamp" and the last Profile row (Settings) are fully visible above the floating pill, with a small gap | | |
+| 56 | Arrows | Settings and Privacy rows end with a thin grey ">" arrow, not a triangle | | |
+| 57 | Journey title and banner | A new guest with no sessions sees the title "Journey" and no "History stays on this device" banner. After one completed session the banner appears. Profile always shows its own banner for guests | | |
+| 58 | Session sides | Under your lamp and your partner's lamp there is the same kind of status chip, at the same height. The Quick messages header is small grey text; the switch and buttons still work | | |
+| 59 | Home hero | Two dark lamps (yours, and a fainter "Partner" one) and a few very faint dots like stars. Nothing moves | | |
+| 60 | Avatar | Profile shows a small lamp on a sea-green circle (guest or no nickname), or the nickname's first letter | | |

@@ -230,4 +230,15 @@ The ratios in "Actual result" come from the same WCAG formula, run on the token 
 
 J6 runs in the computer's own time zone, so it checks that day keys are built by calendar date; it does not simulate a real daylight-saving change.
 
-Source: `flutter test` run, 145/145 passed in total (5 pairing + 10 timer + 9 streak + 5 report + 12 history + 9 badges + 9 custom preset + 15 quick messages + 14 account validators + 4 reduce motion + 16 contrast + 14 glow and cycle dots + 8 ignition + 6 lamp widgets + 1 nav + 7 Journey + 1 month chart).
+### Phase 8.5 layout fixes (`test/layout_fixes_test.dart`)
+
+P1, P2 and P5 each run 6 times: widths 320, 360 and 412 px, text scale 1.0 and 1.3. The test font is wider than Fraunces and DM Sans, so these are stricter than a real phone.
+
+| ID | Function/Feature | Test description | Input | Expected result | Actual result | Status |
+|---|---|---|---|---|---|---|
+| P1 | `HomeHeader` | Greeting never overlaps the streak chip; chip only from 1 day | "Good afternoon", streak 12, then streak 0 | No overflow; greeting ends left of the chip; with 0 no chip and no "streak" text | same (6/6) | Pass |
+| P2 | `TabsFrame`, `tabBottomInset` | Last item of a tab ends at least 16 px above the floating nav | Long list, 24 px gesture bar, scrolled to the end | Last button bottom + 16 <= nav pill top; pill above the gesture bar | same (6/6) | Pass |
+| P5 | `LampSide` | "You" and the partner both get a status chip, aligned | "You" vs "Anonymous student" (2 lines), both studying | 2 "Studying" chips with the same top and height; no overflow | same (6/6) | Pass |
+| P7 | `Avatar` | Initial with a nickname, lamp glyph without | "sam", then "  " | "S"; then no text and the duotone lamp icon | same | Pass |
+
+Source: `flutter test` run, 164/164 passed in total (the 145 above + 19 Phase 8.5 runs: P1 ×6, P2 ×6, P5 ×6, P7 ×1).

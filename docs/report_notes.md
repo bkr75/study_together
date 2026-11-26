@@ -258,3 +258,18 @@ The lamp illustrations (two lamps and the shrinking pool of light on Session), t
 
 ### Checks after Phase 8
 - `flutter analyze`: no issues. `flutter test`: 145/145 passed. `flutter build apk` succeeded (`build/app/outputs/flutter-apk/app-release.apk`, 49.7 MB). Not run in a browser or on a phone in this phase (UAT tasks 46-53).
+
+## Phase 8.5: visual fixes from real device screenshots
+Found by the student on a real phone after Phase 8. No change to pairing, timer, glow logic, data model or dependencies.
+- **Home header** (`HomeHeader` in `home_screen.dart`): the greeting is `Flexible` with one line and an ellipsis, so it can never run into the streak chip at ~400 px. The chip is shown only from a 1-day streak; "No streak yet" was removed.
+- **Floating nav** (`TabsFrame` in `main_tabs.dart`, `tabBottomInset` in `ui.dart`): the tab Scaffold now uses `extendBody`, so the page shows around the pill. Flutter then reports the nav's height (safe-area inset included) as bottom padding; each tab adds 16 px to that for the end of its content, so the last button or row always sits above the pill.
+- **Row arrows:** the duotone caret's filled layer looked like a triangle, so rows use the regular-weight caret (18 px, `mutedOnLight`).
+- **Journey:** the empty state keeps the "Journey" title. The guest banner appears only after one completed session (nothing to lose before that); Profile keeps its own banner.
+- **Session** (`LampSide` in `lamp.dart`): "You" now has the same status chip as the partner, and both lamps reserve two label lines, so the chips line up even when the partner's name wraps. My chip follows my own phase. The quick-messages header is small muted text; its behaviour is unchanged.
+- **Home hero:** a faint, unlit partner lamp beside mine and seven very faint static star dots (a `CustomPainter` that never repaints). Nothing animates.
+- **Avatar:** a small duotone lamp on the seaglass circle, or the nickname's initial.
+- **Tests:** P1, P2 and P5 at 320, 360 and 412 px with text scale 1.0 and 1.3, plus P7. These test the shared widgets, not the full tab screens (those need Firebase).
+- **Screenshots:** Home (header, hero), Session (both chips), Journey empty, Profile avatar.
+
+### Checks after Phase 8.5
+- `flutter analyze`: no issues. `flutter test`: 164/164 passed. `flutter build apk` succeeded (`build/app/outputs/flutter-apk/app-release.apk`, 49.5 MB). Not run in a browser or on a phone in this phase (UAT tasks 54-60).
