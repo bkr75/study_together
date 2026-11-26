@@ -308,6 +308,91 @@ class DeskSceneState extends State<DeskScene>
   );
 }
 
+/// Star birth (DESIGN.md 7.3 and 16): where the new star is at time [t]
+/// (0..1). It starts in the pool of light on the desk between the lamps and
+/// rises on a gentle curve into the room's window (or the top right corner
+/// when the wall has no window). Pure maths, unit tested.
+Offset starPath(DeskGeometry g, double t) {
+  final s = g.size;
+  final start = Offset((g.myX + g.partnerX) / 2,
+      g.deskTop + (s.height - g.deskTop) * 0.35);
+  final end = g.window?.center ?? Offset(s.width * 0.86, s.height * 0.16);
+  final control = Offset(start.dx, end.dy); // up first, then across
+  final e = Curves.easeInOutCubic.transform(t.clamp(0.0, 1.0));
+  final a = Offset.lerp(start, control, e)!;
+  final b = Offset.lerp(control, end, e)!;
+  return Offset.lerp(a, b, e)!; // quadratic Bezier
+}
+
+/// Draws the star of [starPath] over a [DeskScene] of the same size.
+/// [lit]: a finished session gives a bright star with an amber glow, an
+/// ended-early one a small dim star (as in the Profile night sky).
+class StarBirth extends StatelessWidget {
+  final Animation<double> progress; // 0 = not born, 1 = resting in window
+  final bool lit;
+  final bool hasCaption;
+  const StarBirth(
+      {super.key,
+      required this.progress,
+      required this.lit,
+      this.hasCaption = false});
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+        child: ExcludeSemantics(
+          child: LayoutBuilder(
+            builder: (context, box) => CustomPaint(
+              size: box.biggest,
+              painter: _StarPainter(
+                DeskGeometry.of(box.biggest, hasCaption: hasCaption),
+                progress,
+                lit,
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
+class _StarPainter extends CustomPainter {
+  final DeskGeometry g;
+  final Animation<double> t;
+  final bool lit;
+  _StarPainter(this.g, this.t, this.lit) : super(repaint: t);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final v = t.value;
+    if (v <= 0) return;
+    final c = starPath(g, v);
+    // Big soft glow while it rises, settling to the night-sky star size.
+    double lerp(double a, double b) => a + (b - a) * v;
+    final glow = lit ? lerp(26, 7) : lerp(16, 3);
+    final core = lit ? lerp(5, 2.2) : lerp(3, 1.2);
+    final tint = lit ? AppColors.lamp : AppColors.mutedOnDark;
+    canvas.drawCircle(
+      c,
+      glow,
+      Paint()
+        ..shader = RadialGradient(colors: [
+          tint.withValues(alpha: lit ? lerp(0.7, 0.35) : 0.3),
+          tint.withValues(alpha: 0),
+        ]).createShader(Rect.fromCircle(center: c, radius: glow)),
+    );
+    canvas.drawCircle(
+        c,
+        core,
+        Paint()
+          ..color = lit
+              ? AppColors.star
+              : AppColors.mutedOnDark.withValues(alpha: 0.8));
+  }
+
+  @override
+  bool shouldRepaint(_StarPainter old) =>
+      old.lit != lit || old.g.size != g.size || old.t != t;
+}
+
 /// Chain position during the switch run: down and back up in the first 30%.
 double switchPull(double t) => t >= 0.3 ? 0 : sin(pi * t / 0.3);
 
@@ -326,7 +411,8 @@ double switchLevel(double t) {
 class DeskLabel extends StatelessWidget {
   final String name;
   final String? chipState; // "studying" / "break" / "ended"; null = no chip
-  const DeskLabel(this.name, this.chipState, {super.key});
+  final String? intent; // "Revise", "Code"... (DESIGN.md 16); null = none
+  const DeskLabel(this.name, this.chipState, {super.key, this.intent});
 
   @override
   Widget build(BuildContext context) => Column(
@@ -343,6 +429,14 @@ class DeskLabel extends StatelessWidget {
             style: AppText.label,
           ),
         ],
+      ),
+      // One caption line, always reserved, so both chips stay level whether
+      // or not each side chose what they are working on.
+      Text(
+        intent ?? ' ',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: AppText.caption.copyWith(color: mutedOf(context)),
       ),
       const SizedBox(height: 6),
       FittedBox(fit: BoxFit.scaleDown, child: statusChipFor(chipState)),

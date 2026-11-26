@@ -328,3 +328,16 @@ Source: `flutter test` run, 205/205 passed in total (200 above + K1-K5).
 | C20 | Colour tokens | Selected pill / checkbox tick | ink on lamp | >= 4.5 | passes | Pass |
 
 Source: `flutter test` run, 209/209 passed in total (205 above + C17-C20).
+
+### Phase 10.6 Intent, check-in, thank-you, star (`test/session_extras_test.dart`, `test/desk_scene_test.dart`)
+
+| ID | Function/Feature | Test description | Input | Expected result | Actual result | Status |
+|---|---|---|---|---|---|---|
+| I1 | `isIntent`, `isOutcome`, `isKudos` | Only ids from the fixed lists are valid | every id; "Revise" (a label), "hack", null, 3; ids from another list | ids true, everything else false | same | Pass |
+| I2 | `SessionModel.fromMap` | Reads intents, outcomes, kudos; drops bad values | intents {a: code, b: "free text!"}, outcomes {a: progress}, kudos {b: great, a: 42} | {a: code}, {a: progress}, {b: great} | same | Pass |
+| I3 | `SessionModel.fromMap` | Older sessions without the new fields still load | session without them | three empty maps | same | Pass |
+| I4 | `HistoryEntry.fromMap` | Keeps a valid intent/outcome; ignores bad or missing | read/finished; x/7; none | read/finished; null/null; null/null | same | Pass |
+| R12 | `starPath` | The star rises from the pool between the lamps into the window; it only goes up; without a window it ends inside the scene | 327 x 260 scene; 300 x 112 scene | starts on the desk between the lamps, ends at the window centre, y never increases; small scene ends inside 300 x 112 | same | Pass |
+| R13 | `DeskLabel` intent line | Intent shown; both chips level when only one side has an intent | You (Code) / Anonymous student (none), 320 px | "Code" shown; both "Studying" chips at the same top | same | Pass |
+
+Source: `flutter test` run, 215/215 passed in total (209 above + I1-I4 + R12 + R13).

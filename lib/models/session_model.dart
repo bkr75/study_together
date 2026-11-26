@@ -1,4 +1,5 @@
 import 'quick_messages.dart';
+import 'session_extras.dart';
 
 /// Plain-Dart view of sessions/{id} (section 5).
 class SessionModel {
@@ -14,8 +15,15 @@ class SessionModel {
   final Map<String, String> names; // uid -> nickname (account users only)
   final Map<String, bool> quickEnabled; // uid -> opted in to quick messages (FR5)
   final Map<String, QuickMessage> quick; // uid -> latest quick message only
+  // DESIGN.md 16: fixed ids only (session_extras.dart), each written once.
+  final Map<String, String> intents; // uid -> what they are working on
+  final Map<String, String> outcomes; // uid -> how it went (own check-in)
+  final Map<String, String> kudos; // uid -> the thank-you THEY sent
 
   SessionModel({
+    this.intents = const {},
+    this.outcomes = const {},
+    this.kudos = const {},
     required this.members,
     required this.focusMin,
     required this.breakMin,
@@ -33,6 +41,9 @@ class SessionModel {
   factory SessionModel.fromMap(Map data) {
     final started = data['startedAt'];
     return SessionModel(
+      intents: validPerUid(data['intents'], isIntent),
+      outcomes: validPerUid(data['outcomes'], isOutcome),
+      kudos: validPerUid(data['kudos'], isKudos),
       members: ((data['members'] as Map?) ?? {}).keys.cast<String>().toList(),
       focusMin: data['focusMin'] as int,
       breakMin: data['breakMin'] as int,

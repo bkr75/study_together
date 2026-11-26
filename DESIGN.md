@@ -139,3 +139,11 @@ Section 3 ("Light vs dark") is replaced: every screen uses the ink theme. `main.
 2. New token `alertOnDark` (#FF8A8F): destructive TEXT on ink or inkRaised (5.5:1 on inkRaised). `alert` and `alertText` fail as text on ink (about 3:1). The filled danger button is unchanged (white on alertText, 5.4:1).
 3. `appTheme()` (paper) is kept only because older widget tests build with it; no screen uses it. `PaperFade` was removed (unused).
 4. Contrast tests C17-C20 cover the new pairs.
+
+## 16. Intent, check-in, thank-you and star birth (approved by the student, 26 Nov 2026)
+Builds the loop already approved in sections 6, 7.3 and 9 (CLAUDE.md section 5 data model). No free text anywhere: only fixed ids, drawn from `lib/models/session_extras.dart`.
+1. **Home, "Working on"** (in the 48 px row reserved since step 9.0): Revise / Practice / Write / Read / Code / Other, optional, single choice, tap again to clear. 36 px chips with a 48 px touch target. Kept on the phone until the session opens, then written once to `sessions/{id}/intents/{uid}` and saved in my history entry.
+2. **Session:** each lamp's label shows the intent on a caption line under the name (the line is always reserved, so both status chips stay level).
+3. **Summary, "How did it go?"** (Finished it / Made progress / Not today): choosing is the commit of the session's end. One `success` haptic, the pool of light on the desk shrinks while a star rises from it on a curve into the window (`starPath`, 1.2 s ease-in-out), and stays there; ended early = a small dim star. Saved once to `sessions/{id}/outcomes/{uid}` and `users/{uid}/history/{id}/outcome` in one multi-path `update()`. With motion off the star is simply in the window. If saving fails, the choice is undone and a snackbar says so.
+4. **Summary, "Thank <name>"** (Steady company / Thanks for studying with me / Great focus): sent once to `sessions/{id}/kudos/{uid}`, `sent` haptic. The partner's thank-you appears live in a seaglass-bordered card ("<name> sent you"), announced to screen readers.
+5. **Rules:** `intents`, `outcomes`, `kudos` under `sessions/{id}`: written only by that uid, only once (`!data.exists()`), only a fixed id (`.matches(...)`), only by a member. Must be deployed (`firebase deploy --only database`, or paste `database.rules.json` in the console); until then these writes are refused and the app says so.

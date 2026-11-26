@@ -1,4 +1,5 @@
 import 'preset.dart';
+import 'session_extras.dart';
 
 /// One row of users/{uid}/history/{sessionId}. Plain Dart, no Firebase.
 class HistoryEntry {
@@ -8,8 +9,12 @@ class HistoryEntry {
   final int breakMin;
   final int cycles;
   final bool completed; // false = ended early
+  final String? intent; // optional, see session_extras.dart
+  final String? outcome; // optional, my own check-in
 
   HistoryEntry({
+    this.intent,
+    this.outcome,
     required this.sessionId,
     required this.startedAt,
     required this.focusMin,
@@ -27,5 +32,8 @@ class HistoryEntry {
         breakMin: data['breakMin'] as int,
         cycles: data['cycles'] as int,
         completed: data['completed'] as bool,
+        // Older entries have neither; a bad value is ignored, not a crash.
+        intent: isIntent(data['intent']) ? data['intent'] as String : null,
+        outcome: isOutcome(data['outcome']) ? data['outcome'] as String : null,
       );
 }

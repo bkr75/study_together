@@ -49,6 +49,23 @@ Future<void> endSession(String sessionId, String uid) =>
 Future<void> setQuickEnabled(String sessionId, String uid, bool on) =>
     database.ref('sessions/$sessionId/quickEnabled/$uid').set(on);
 
+/// DESIGN.md 16: what I am working on (a fixed id). The rules allow each of
+/// these three to be written once, by me, from the fixed list only.
+Future<void> setMyIntent(String sessionId, String uid, String intent) =>
+    database.ref('sessions/$sessionId/intents/$uid').set(intent);
+
+/// My check-in, also kept in my own history entry (update(), so the entry
+/// written when the session ended is not replaced).
+Future<void> setMyOutcome(String sessionId, String uid, String outcome) =>
+    database.ref().update({
+      'sessions/$sessionId/outcomes/$uid': outcome,
+      'users/$uid/history/$sessionId/outcome': outcome,
+    });
+
+/// The thank-you I send my partner (stored under MY uid; they read it).
+Future<void> sendKudos(String sessionId, String uid, String kudos) =>
+    database.ref('sessions/$sessionId/kudos/$uid').set(kudos);
+
 /// FR5: overwrites my one and only quick message (no history is kept).
 Future<void> sendQuick(String sessionId, String uid, String code) => database
     .ref('sessions/$sessionId/quick/$uid')

@@ -5,6 +5,7 @@ import '../theme/app_icons.dart';
 import '../theme/app_haptics.dart';
 import '../models/quick_messages.dart';
 import '../models/report_model.dart';
+import '../models/session_extras.dart';
 import '../models/session_model.dart';
 import '../services/glow_logic.dart';
 import '../services/history_logic.dart';
@@ -26,7 +27,8 @@ import 'summary_screen.dart';
 
 class SessionScreen extends StatefulWidget {
   final String sessionId;
-  const SessionScreen({super.key, required this.sessionId});
+  final String? intent; // chosen on Home (optional), written once below
+  const SessionScreen({super.key, required this.sessionId, this.intent});
 
   @override
   State<SessionScreen> createState() => _SessionScreenState();
@@ -67,6 +69,13 @@ class _SessionScreenState extends State<SessionScreen> {
         validateDisplayName(user.displayName) == null) {
       setMyName(widget.sessionId, _uid, user.displayName!.trim())
           .catchError((Object e) => debugPrint('name not saved: $e'));
+    }
+    // What I am working on (DESIGN.md 16). Write-once in the rules, so a
+    // second attempt (e.g. after a reload) is simply refused.
+    final intent = widget.intent;
+    if (isIntent(intent)) {
+      setMyIntent(widget.sessionId, _uid, intent!)
+          .catchError((Object e) => debugPrint('intent not saved: $e'));
     }
     // Share only my streak number; the partner never reads my history.
     myStreak(_uid)
@@ -119,7 +128,8 @@ class _SessionScreenState extends State<SessionScreen> {
             .catchError((Object e) => debugPrint('status not saved: $e'));
       }
       Navigator.pushReplacement(
-          context, inkRoute(SummaryScreen(session: s, completed: true)));
+          context, inkRoute(SummaryScreen(
+              sessionId: widget.sessionId, session: s, completed: true)));
       return;
     }
 
@@ -305,7 +315,8 @@ class _SessionScreenState extends State<SessionScreen> {
           (_) => false);
     } else {
       Navigator.pushReplacement(
-          context, inkRoute(SummaryScreen(session: s, completed: false)));
+          context, inkRoute(SummaryScreen(
+              sessionId: widget.sessionId, session: s, completed: false)));
     }
   }
 
@@ -471,8 +482,11 @@ class _SessionScreenState extends State<SessionScreen> {
       const SizedBox(height: 10),
       DeskLabels(
         // My chip follows my phase, also during the 3-2-1 ('off').
-        mine: DeskLabel('You', myState == null ? null : (focus ? 'studying' : 'break')),
-        partner: DeskLabel(_partnerName(s), partnerState),
+        mine: DeskLabel('You',
+            myState == null ? null : (focus ? 'studying' : 'break'),
+            intent: intentLabels[s?.intents[_uid] ?? widget.intent]),
+        partner: DeskLabel(_partnerName(s), partnerState,
+            intent: intentLabels[s?.intents[partner]]),
       ),
       PartnerStreak(streak),
     ]);

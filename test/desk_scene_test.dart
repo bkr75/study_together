@@ -231,4 +231,53 @@ void main() {
       expect(them.dx, closeTo(DeskGeometry.partnerXf * w, 0.5));
     });
   }
+
+  test('R12: the star rises from the pool on the desk into the window', () {
+    final g = DeskGeometry.of(const Size(327, 260));
+    final w = g.window;
+    expect(w, isNotNull, reason: 'the Summary desk is tall enough for one');
+    final start = starPath(g, 0), end = starPath(g, 1);
+    expect(start.dy, greaterThan(g.deskTop)); // on the desk
+    expect(start.dx, closeTo((g.myX + g.partnerX) / 2, 0.01)); // between lamps
+    expect(end.dx, closeTo(w!.center.dx, 0.01));
+    expect(end.dy, closeTo(w.center.dy, 0.01));
+    // It only ever goes up on the way.
+    var last = start.dy;
+    for (var i = 1; i <= 20; i++) {
+      final y = starPath(g, i / 20).dy;
+      expect(y, lessThanOrEqualTo(last + 1e-9));
+      last = y;
+    }
+    // No window (short scene): it still ends inside the scene, top right.
+    final small = DeskGeometry.of(const Size(300, 112));
+    expect(small.window, isNull);
+    final e = starPath(small, 1);
+    expect(e.dx, inInclusiveRange(0, 300));
+    expect(e.dy, inInclusiveRange(0, 112));
+  });
+
+  testWidgets('R13: the intent line is shown and both chips stay level when '
+      'only one side chose an intent', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: inkTheme(),
+        home: const Scaffold(
+          body: SizedBox(
+            width: 320,
+            child: DeskLabels(
+              mine: DeskLabel('You', 'studying', intent: 'Code'),
+              partner: DeskLabel('Anonymous student', 'studying'),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.text('Code'), findsOneWidget);
+    final chips = find.text('Studying');
+    expect(
+      tester.getRect(chips.at(0)).top,
+      closeTo(tester.getRect(chips.at(1)).top, 0.01),
+    );
+  });
 }

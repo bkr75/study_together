@@ -85,6 +85,26 @@
             ".write": "auth != null && auth.uid === $uid",
             ".validate": "(newData.val() === 'studying' || newData.val() === 'break' || newData.val() === 'ended') && newData.parent().parent().child('members').child($uid).exists()"
           }
+        },
+        // DESIGN.md 16: written ONCE (!data.exists()), only by that member,
+        // and only an id from the fixed list. Members read them with the session.
+        "intents": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && !data.exists()",
+            ".validate": "newData.isString() && newData.val().matches(/^(revise|practice|write|read|code|other)$/) && newData.parent().parent().child('members').child($uid).exists()"
+          }
+        },
+        "outcomes": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && !data.exists()",
+            ".validate": "newData.isString() && newData.val().matches(/^(finished|progress|not_today)$/) && newData.parent().parent().child('members').child($uid).exists()"
+          }
+        },
+        "kudos": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && !data.exists()",
+            ".validate": "newData.isString() && newData.val().matches(/^(steady|thanks|great)$/) && newData.parent().parent().child('members').child($uid).exists()"
+          }
         }
       }
     },

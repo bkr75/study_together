@@ -14,7 +14,8 @@ import 'session_screen.dart';
 /// Waiting (ink): your lamp is lit while we look for a partner.
 class WaitingScreen extends StatefulWidget {
   final Preset preset;
-  const WaitingScreen({super.key, required this.preset});
+  final String? intent; // optional "working on" id, passed on to the session
+  const WaitingScreen({super.key, required this.preset, this.intent});
 
   @override
   State<WaitingScreen> createState() => _WaitingScreenState();
@@ -55,7 +56,8 @@ class _WaitingScreenState extends State<WaitingScreen> {
     if (linger) await Future<void>.delayed(const Duration(milliseconds: 600));
     if (!mounted) return;
     Navigator.pushReplacement(
-        context, inkRoute(SessionScreen(sessionId: sessionId)));
+        context,
+        inkRoute(SessionScreen(sessionId: sessionId, intent: widget.intent)));
   }
 
   Future<void> _cancel() async {

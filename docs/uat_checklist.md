@@ -157,3 +157,17 @@ Use a test email address you can open. The Email/Password sign-in method must be
 | 63 | Summary banner | New install as a guest: end a session early. No banner. Then complete a full session: a "Save your progress" banner appears below the stats, with an outlined "Create account" button (no pop-up). Complete another session: the banner does not appear again | | |
 | 64 | Partner's streak | With a partner who has no streak, nothing is shown under the lamps. With a partner who has a streak, "Partner's streak: N days" appears | | |
 | 65 | Nav fade | On Journey or Profile scroll so cards pass under the floating pill: they fade into the page and do not show at the pill's sides | | |
+
+## 11. Phase 10 "Room light" (real phones, two testers; try with the phone's "Remove animations" off, then on)
+
+| # | Task | What should happen | Pass/Fail | Comments |
+|---|---|---|---|---|
+| 66 | Welcome | First start shows a dark room: another student's lamp glowing, yours dark. "Continue as guest" lights your lamp, then Home opens | | |
+| 67 | Pull the chain | On Home, drag your lamp's chain down and let go: the lamp lights and the waiting screen opens. A short pull springs back and does nothing. Tapping the lamp or "Light your lamp" also works | | |
+| 68 | Working on | On Home pick "Working on: Code" (tap again to clear it). In the session your partner sees "Code" under your name, and you see theirs | | |
+| 69 | Someone sat down | Tester A waits; tester B starts the same session length. On A's phone the empty seat's lamp lights dimly with "Someone sat down beside you." and a short vibration, then the session opens | | |
+| 70 | Session room | Both lamps light together after 3-2-1. On a break your lamp dims and cools. If one tester ends the session, their lamp goes out on the other phone | | |
+| 71 | Check-in and star | On Summary choose "How did it go?": a star rises from the desk into the window (with animations off it simply appears). The choice cannot be changed | | |
+| 72 | Thank-you | Each tester taps one "Thank ..." phrase. Within a few seconds the other phone shows "<name> sent you" with that phrase. It can be sent only once | | |
+| 73 | Night sky | Profile shows "N lamps lit" and one star per session: bright for finished, small and dim for ended early | | |
+| 74 | Whole app dark | Settings, Privacy, Sign in and Create account are dark too; all text is readable | | |

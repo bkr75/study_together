@@ -36,4 +36,7 @@ Future<void> saveHistory(String uid, String sessionId, SessionModel s,
       'breakMin': s.breakMin,
       'cycles': s.cycles,
       'completed': completed,
+      // My intent, if I chose one (DESIGN.md 16). The outcome is added later
+      // by setMyOutcome with update(), after the check-in on Summary.
+      if (s.intents[uid] != null) 'intent': s.intents[uid],
     });

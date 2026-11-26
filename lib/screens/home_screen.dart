@@ -4,6 +4,7 @@ import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import '../theme/app_icons.dart';
 import '../models/history_entry.dart';
 import '../models/preset.dart';
+import '../models/session_extras.dart';
 import '../services/history_logic.dart';
 import '../services/history_service.dart';
 import '../services/streak_logic.dart';
@@ -39,6 +40,28 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   Preset _selected = presets.first;
   Preset? _custom; // last custom choice, shown inside the "Custom" pill
+  // "What are you working on?" (optional). Kept on this phone until the
+  // session opens; then written once to sessions/{id}/intents/{uid}.
+  String? _intent;
+
+  /// One sideways row: a quiet "Working on" label, then the fixed intents.
+  /// Tapping the chosen one again clears it (it is optional).
+  Widget _intents() => SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(spacing: 8, children: [
+          Text('Working on',
+              style: AppText.caption.copyWith(color: mutedOf(context))),
+          for (final e in intentLabels.entries)
+            _Pill(
+              label: e.value,
+              spoken: 'Working on: ${e.value}',
+              selected: _intent == e.key,
+              compact: true,
+              onTap: () => setState(
+                  () => _intent = _intent == e.key ? null : e.key),
+            ),
+        ]),
+      );
   late final Stream<List<HistoryEntry>> _history =
       widget.history ?? watchHistory(FirebaseAuth.instance.currentUser!.uid);
 
@@ -93,7 +116,8 @@ class _HomeScreenState extends State<HomeScreen> {
     _lighting = true;
     await _scene.currentState?.switchOn();
     if (mounted) {
-      await Navigator.push(context, inkRoute(WaitingScreen(preset: _selected)));
+      await Navigator.push(context,
+          inkRoute(WaitingScreen(preset: _selected, intent: _intent)));
     }
     _scene.currentState?.reset();
     _lighting = false;
@@ -196,12 +220,12 @@ class _HomeScreenState extends State<HomeScreen> {
                                       const SectionLabel('Session length'),
                                       _durations(),
                                       const SizedBox(height: 12),
-                                      // Reserved for the intent chips (Phase 9
-                                      // item 2). Its height is already in the
-                                      // layout, so adding them later will not
-                                      // push anything off the screen.
-                                      const SizedBox(
-                                          key: Key('intentSlot'), height: 48),
+                                      // The intent chips, in the 48 px row that
+                                      // was reserved for them (DESIGN.md 16).
+                                      SizedBox(
+                                          key: const Key('intentSlot'),
+                                          height: 48,
+                                          child: _intents()),
                                       const SizedBox(height: 12),
                                       _last(history, now),
                                     ],
@@ -352,12 +376,14 @@ class _Pill extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
   final AppIcon? icon;
+  final bool compact; // intent chips: 36 px to look, still a 48 px target
   const _Pill({
     required this.label,
     required this.spoken,
     required this.selected,
     required this.onTap,
     this.icon,
+    this.compact = false,
   });
 
   @override
@@ -378,7 +404,10 @@ class _Pill extends StatelessWidget {
         },
         child: Container(
           height: 48,
-          padding: const EdgeInsets.symmetric(horizontal: 18),
+          alignment: Alignment.center,
+          child: Container(
+          height: compact ? 36 : 48,
+          padding: EdgeInsets.symmetric(horizontal: compact ? 14 : 18),
           decoration: ShapeDecoration(
             color: selected ? AppColors.lamp : Colors.transparent,
             shape: StadiumBorder(
@@ -396,6 +425,7 @@ class _Pill extends StatelessWidget {
               ],
               Text(label, style: AppText.label.copyWith(color: fg)),
             ],
+          ),
           ),
         ),
       ),

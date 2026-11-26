@@ -18,4 +18,10 @@ abstract final class AppHaptics {
 
   /// A partner sat down: their lamp lit up.
   static void partnerJoined() => HapticFeedback.mediumImpact();
+
+  /// The check-in on Summary: the session's star is born.
+  static void success() => HapticFeedback.mediumImpact();
+
+  /// A thank-you was sent to the partner.
+  static void sent() => HapticFeedback.lightImpact();
 }
