@@ -134,6 +134,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
+        bottom: false, // tabBottomInset keeps the button above the nav
         child: StreamBuilder<List<HistoryEntry>>(
           stream: _history,
           builder: (context, snap) {
@@ -159,7 +160,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(24, 8, 24, 8),
+                padding:
+                    EdgeInsets.fromLTRB(24, 8, 24, tabBottomInset(context)),
                 child: SizedBox(
                   width: double.infinity,
                   child: FilledButton(

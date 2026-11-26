@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:study_together/screens/home_screen.dart';
+import 'package:study_together/screens/main_tabs.dart';
 import 'package:study_together/theme/app_theme.dart';
 import 'package:study_together/widgets/ui.dart';
 
@@ -55,6 +56,52 @@ void main() {
         expect(tester.takeException(), isNull);
         expect(find.byType(StreakChip), findsNothing);
         expect(find.textContaining('streak'), findsNothing);
+      });
+
+      testWidgets('P2: last item of a tab ends 16 px above the floating nav '
+          '(${w.toInt()} px, x$s)', (tester) async {
+        // A phone with a 24 px gesture bar at the bottom.
+        tester.view.padding = const FakeViewPadding(bottom: 24);
+        await pumpAt(
+          tester,
+          w,
+          s,
+          TabsFrame(
+            index: 0,
+            onSelect: (_) {},
+            // Same shape as the real tabs: own Scaffold, SafeArea(bottom:
+            // false), list padded with tabBottomInset.
+            child: Scaffold(
+              body: SafeArea(
+                bottom: false,
+                child: Builder(
+                  builder: (context) => ListView(
+                    padding: EdgeInsets.fromLTRB(
+                        24, 8, 24, tabBottomInset(context)),
+                    children: [
+                      const SizedBox(height: 1500),
+                      FilledButton(
+                          key: const Key('last'),
+                          onPressed: () {},
+                          child: const Text('Light your lamp')),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.drag(find.byType(ListView), const Offset(0, -3000));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        final last = tester.getRect(find.byKey(const Key('last')));
+        final pill = tester.getRect(find
+            .descendant(
+                of: find.byType(PillNav), matching: find.byType(DecoratedBox))
+            .first);
+        expect(last.bottom + 16, lessThanOrEqualTo(pill.top + 0.01));
+        // ...and the pill itself sits above the 24 px gesture bar.
+        expect(pill.bottom, lessThanOrEqualTo(800 - 24));
       });
     }
   }

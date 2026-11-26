@@ -206,8 +206,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
         final verified = user?.emailVerified ?? false;
         return Scaffold(
           body: SafeArea(
+            bottom: false, // tabBottomInset keeps the last row above the nav
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
+              padding: EdgeInsets.fromLTRB(24, 8, 24, tabBottomInset(context)),
               children: [
                 const Text('Profile', style: AppText.h1),
                 const SizedBox(height: 14),

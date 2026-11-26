@@ -18,6 +18,13 @@ MaterialPageRoute<T> inkRoute<T>(Widget screen) => MaterialPageRoute<T>(
   ),
 );
 
+/// Bottom padding for the end of a tab body: floating nav height + safe-area
+/// inset (both reported as bottom padding by TabsFrame's Scaffold) + 16, so
+/// the last button or row is never hidden behind the pill. Tabs use
+/// SafeArea(bottom: false) so this padding is still there to read.
+double tabBottomInset(BuildContext context) =>
+    MediaQuery.paddingOf(context).bottom + 16;
+
 /// Card: white on paper, inkRaised on ink, thin border.
 BoxDecoration cardDecoration(BuildContext context) {
   final c = Theme.of(context).colorScheme;

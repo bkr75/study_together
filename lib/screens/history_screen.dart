@@ -64,7 +64,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
       groups.putIfAbsent(dayLabel(h.startedAt, now), () => []).add(h);
     }
     return ListView(
-      padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+      padding: EdgeInsets.fromLTRB(24, 8, 24, tabBottomInset(context)),
       children: [
         const Text('Journey', style: AppText.h1),
         const SizedBox(height: 16),
@@ -127,7 +127,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   /// Nothing in the history at all: a centred note and the way to start.
   Widget _empty() => Padding(
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.fromLTRB(24, 24, 24, tabBottomInset(context)),
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
           const HairlineNote('No sessions yet'),
           const SizedBox(height: 12),
@@ -149,6 +149,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
+        bottom: false, // tabBottomInset keeps the end above the nav
         child: StreamBuilder<List<HistoryEntry>>(
           stream: _history,
           builder: (context, snap) {

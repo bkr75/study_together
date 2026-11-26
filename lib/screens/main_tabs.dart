@@ -26,15 +26,37 @@ class _MainTabsState extends State<MainTabs> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: IndexedStack(index: _index, children: [
+    return TabsFrame(
+      index: _index,
+      onSelect: _select,
+      child: IndexedStack(index: _index, children: [
         HomeScreen(onOpenJourney: () => _select(1)),
         HistoryScreen(onFindPartner: () => _select(0)),
         const ProfileScreen(),
       ]),
-      bottomNavigationBar: PillNav(index: _index, onSelect: _select),
     );
   }
+}
+
+/// The tab body with the floating [PillNav] over it. extendBody lets the
+/// page show around the pill; Scaffold then reports the nav's height
+/// (safe-area inset included) as bottom padding, which [tabBottomInset] uses.
+class TabsFrame extends StatelessWidget {
+  final int index;
+  final ValueChanged<int> onSelect;
+  final Widget child;
+  const TabsFrame(
+      {super.key,
+      required this.index,
+      required this.onSelect,
+      required this.child});
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        extendBody: true,
+        body: child,
+        bottomNavigationBar: PillNav(index: index, onSelect: onSelect),
+      );
 }
 
 /// Floating pill bottom navigation (DESIGN.md 11.2): inset from the edges,
