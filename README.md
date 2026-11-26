@@ -18,6 +18,7 @@ The web version is live at **https://study-together-fyp.web.app** (Firebase Host
 
 ## Tech stack
 - Flutter 3.41.2 (stable), Dart 3.11.0. Targets: Android and Web (Chrome).
+- Tested with Flutter 3.41.2 / Dart 3.11.0. Newer stable releases are allowed by `pubspec.yaml` (`sdk: <4.0.0`); the `compat-stable` workflow in `codemagic.yaml` builds on the latest stable to check this.
 - Firebase: Authentication (Anonymous) and Realtime Database.
 - State management: plain `StatefulWidget` + `StreamBuilder`.
 

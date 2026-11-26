@@ -1,4 +1,26 @@
 workflows:
+  # Proves the project compiles on the LATEST stable Flutter (Phase 9.1):
+  # prints the versions, then analyze, unit tests and a release APK.
+  compat-stable:
+    name: Compatibility check (latest stable Flutter)
+    instance_type: linux_x2
+    max_build_duration: 30
+    environment:
+      flutter: stable
+    scripts:
+      - name: Versions
+        script: flutter --version
+      - name: Get packages
+        script: flutter pub get
+      - name: Analyze
+        script: flutter analyze
+      - name: Unit tests
+        script: flutter test
+      - name: Build APK
+        script: flutter build apk --release
+    artifacts:
+      - build/app/outputs/flutter-apk/app-release.apk
+
   ios-unsigned:
     name: iOS unsigned IPA (for Sideloadly)
     instance_type: mac_mini_m2
