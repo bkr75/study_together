@@ -5,27 +5,44 @@ import '../services/motion_settings.dart';
 import '../theme/app_haptics.dart';
 import '../theme/app_theme.dart';
 import 'lamp.dart';
+import 'ui.dart';
 
 /// "Room light" (DESIGN.md 12): a night desk seen from the side. My lamp
 /// stands in front, my partner's a little further back. When a lamp is lit,
 /// its colour washes over the whole room and the stars outside fade, so the
 /// light IS the interface: a lit room means someone is studying.
 ///
-/// My lamp starts out; [DeskSceneState.switchOn] pulls its chain and lights
-/// it (the moment of committing to study). Nothing here repeats on its own
-/// except the partner's breathing glow, and only when [breath] is given.
+/// Two ways to drive my lamp:
+/// - [myState] null (Home, Welcome): my lamp starts out and
+///   [DeskSceneState.switchOn] pulls its chain and lights it (the moment of
+///   committing to study).
+/// - [myState] given (Waiting, Session, Summary): my lamp follows that
+///   status, exactly like the partner's ("studying"/"break"/anything else =
+///   out), fading over 600 ms.
+/// Nothing here repeats on its own except the breathing glow, and only when
+/// [breath] is given.
 class DeskScene extends StatefulWidget {
+  final String? myState; // null = switch mode (see above)
   final String? partnerState; // "studying"/"break"/"ended"; null = empty seat
+  final String partnerName; // for the screen reader only
   final bool partnerFaint; // Home: only a hint of a partner who may come
   final Animation<double>? breath; // null = static glow
   final Widget? caption; // small text at the top of the scene
+  final Widget? overlay; // centred above the desk, between the lamps (3-2-1)
+  /// Session: the pool of light on the desk between the lamps shrinks with
+  /// the time left in the phase (1 = phase just started). Null = no pool.
+  final double? poolFraction;
   final double radius;
   const DeskScene({
     super.key,
+    this.myState,
     this.partnerState,
+    this.partnerName = 'Another student',
     this.partnerFaint = false,
     this.breath,
     this.caption,
+    this.overlay,
+    this.poolFraction,
     this.radius = 0,
   });
 
@@ -71,6 +88,10 @@ class DeskSceneState extends State<DeskScene>
 
   @override
   Widget build(BuildContext context) {
+    final fade = animationsOn(context)
+        ? const Duration(milliseconds: 600)
+        : Duration.zero;
+    final controlled = widget.myState != null;
     // A Stack whose only child is Positioned reports no intrinsic height, so
     // the scene can live inside FillScroll's IntrinsicHeight (see Home).
     return Stack(
@@ -78,24 +99,30 @@ class DeskSceneState extends State<DeskScene>
         Positioned.fill(
           child: ClipRRect(
             borderRadius: BorderRadius.circular(widget.radius),
-            child: AnimatedBuilder(
-              animation: _switch,
-              builder: (context, _) => TweenAnimationBuilder<double>(
-                // The partner lamp fades its own light (600 ms, in LampWidget);
-                // the room follows it at the same pace.
-                tween: Tween(end: glowFor(widget.partnerState).level),
-                duration: animationsOn(context)
-                    ? const Duration(milliseconds: 600)
-                    : Duration.zero,
-                curve: Curves.easeOut,
-                builder: (context, partnerLevel, _) => LayoutBuilder(
-                  builder: (context, box) => _scene(
-                    box.biggest,
-                    switchLevel(_switch.value),
-                    widget.partnerFaint ? 0.0 : partnerLevel,
+            // The lamps fade their own light (600 ms, in LampWidget); the
+            // room follows them at the same pace.
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(end: glowFor(widget.myState).level),
+              duration: fade,
+              curve: Curves.easeOut,
+              builder: (context, myStateLevel, _) =>
+                  TweenAnimationBuilder<double>(
+                    tween: Tween(end: glowFor(widget.partnerState).level),
+                    duration: fade,
+                    curve: Curves.easeOut,
+                    builder: (context, partnerLevel, _) => AnimatedBuilder(
+                      animation: _switch,
+                      builder: (context, _) => LayoutBuilder(
+                        builder: (context, box) => _scene(
+                          box.biggest,
+                          controlled
+                              ? myStateLevel
+                              : switchLevel(_switch.value),
+                          widget.partnerFaint ? 0.0 : partnerLevel,
+                        ),
+                      ),
+                    ),
                   ),
-                ),
-              ),
             ),
           ),
         ),
@@ -106,6 +133,9 @@ class DeskSceneState extends State<DeskScene>
   Widget _scene(Size s, double myLevel, double partnerLevel) {
     final g = DeskGeometry.of(s, hasCaption: widget.caption != null);
     final partnerTint = glowFor(widget.partnerState).tint;
+    final myTint = widget.myState == null
+        ? GlowTint.warm
+        : glowFor(widget.myState).tint;
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -115,12 +145,26 @@ class DeskSceneState extends State<DeskScene>
               painter: RoomPainter(
                 geometry: g,
                 myLevel: myLevel,
+                myColor: lampColor(isMine: true, tint: myTint),
                 partnerLevel: partnerLevel,
                 partnerColor: lampColor(isMine: false, tint: partnerTint),
               ),
             ),
           ),
         ),
+        if (widget.poolFraction != null)
+          Positioned.fill(
+            child: ExcludeSemantics(
+              child: RepaintBoundary(
+                child: _DeskPool(
+                  g,
+                  widget.poolFraction!,
+                  myLevel,
+                  lampColor(isMine: true, tint: myTint),
+                ),
+              ),
+            ),
+          ),
         if (widget.caption != null)
           Positioned(
             left: 16,
@@ -146,7 +190,7 @@ class DeskSceneState extends State<DeskScene>
               child: LampWidget(
                 state: widget.partnerFaint ? null : widget.partnerState,
                 isMine: false,
-                label: 'Another student',
+                label: widget.partnerName,
                 size: g.partnerSize,
                 breath: widget.breath,
                 showLabel: false,
@@ -158,22 +202,39 @@ class DeskSceneState extends State<DeskScene>
           g.myX,
           g.myBaseY,
           g.mySize,
-          Semantics(
-            label: myLevel > 0 ? 'Your lamp, lit' : 'Your lamp, out',
-            excludeSemantics: true,
-            child: RepaintBoundary(
-              child: CustomPaint(
-                size: Size(g.mySize, g.mySize * 1.15),
-                painter: LampPainter(
-                  level: myLevel,
-                  color: AppColors.lamp,
-                  pull: switchPull(_switch.value),
-                  breath: myLevel > 0 ? widget.breath : null,
+          widget.myState != null
+              ? LampWidget(
+                  state: widget.myState,
+                  isMine: true,
+                  label: 'You',
+                  size: g.mySize,
+                  breath: widget.breath,
+                  showLabel: false,
+                )
+              : Semantics(
+                  label: myLevel > 0 ? 'Your lamp, lit' : 'Your lamp, out',
+                  excludeSemantics: true,
+                  child: RepaintBoundary(
+                    child: CustomPaint(
+                      size: Size(g.mySize, g.mySize * 1.15),
+                      painter: LampPainter(
+                        level: myLevel,
+                        color: AppColors.lamp,
+                        pull: switchPull(_switch.value),
+                        breath: myLevel > 0 ? widget.breath : null,
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-            ),
-          ),
         ),
+        if (widget.overlay != null)
+          Positioned(
+            left: g.myX,
+            width: g.partnerX - g.myX,
+            top: 0,
+            bottom: s.height - g.deskTop,
+            child: Center(child: widget.overlay),
+          ),
       ],
     );
   }
@@ -200,9 +261,68 @@ double switchLevel(double t) {
   return flicker ? warm * 0.35 : warm;
 }
 
+/// Name (up to two lines; the space is always reserved so both chips line
+/// up) and status chip, for one side of [DeskLabels].
+class DeskLabel extends StatelessWidget {
+  final String name;
+  final String? chipState; // "studying" / "break" / "ended"; null = no chip
+  const DeskLabel(this.name, this.chipState, {super.key});
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      Stack(
+        alignment: Alignment.topCenter,
+        children: [
+          const Opacity(opacity: 0, child: Text('.\n.', style: AppText.label)),
+          Text(
+            name,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: AppText.label,
+          ),
+        ],
+      ),
+      const SizedBox(height: 6),
+      FittedBox(fit: BoxFit.scaleDown, child: statusChipFor(chipState)),
+    ],
+  );
+}
+
+/// Labels (name + status chip) centred under each lamp of a [DeskScene] of
+/// the same width, so "You" and the partner line up with their own lamp.
+/// Each label gets the same width, never wider than the gap between lamps.
+class DeskLabels extends StatelessWidget {
+  final Widget mine;
+  final Widget partner;
+  const DeskLabels({super.key, required this.mine, required this.partner});
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final w = box.maxWidth;
+      final gap = (DeskGeometry.partnerXf - DeskGeometry.myXf) * w;
+      final lw = min(128.0, gap - 8);
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(width: max(0.0, DeskGeometry.myXf * w - lw / 2)),
+          SizedBox(width: lw, child: mine),
+          SizedBox(width: gap - lw),
+          SizedBox(width: lw, child: partner),
+        ],
+      );
+    },
+  );
+}
+
 /// Where everything sits in a scene of size [s]. Pure maths, unit tested:
 /// the lamps must always fit, from the 112 px Home minimum upwards.
 class DeskGeometry {
+  /// Lamp centres as a fraction of the width (also used by [DeskLabels]).
+  static const myXf = 0.36, partnerXf = 0.68;
+
   final Size size;
   final double deskTop; // back edge of the desk
   final double myX, myBaseY, mySize;
@@ -232,10 +352,10 @@ class DeskGeometry {
     return DeskGeometry._(
       s,
       deskTop,
-      s.width * 0.36,
+      s.width * myXf,
       myBase,
       mySize,
-      s.width * 0.68,
+      s.width * partnerXf,
       partnerBase,
       mySize * 0.78,
     );
@@ -247,11 +367,13 @@ class DeskGeometry {
 class RoomPainter extends CustomPainter {
   final DeskGeometry geometry;
   final double myLevel;
+  final Color myColor; // amber, or the cooler tone on a break
   final double partnerLevel;
   final Color partnerColor;
   const RoomPainter({
     required this.geometry,
     required this.myLevel,
+    this.myColor = AppColors.lamp,
     required this.partnerLevel,
     required this.partnerColor,
   });
@@ -298,7 +420,7 @@ class RoomPainter extends CustomPainter {
     }
 
     wash(g.partnerX, g.partnerBaseY, g.partnerSize, partnerColor, partnerLevel);
-    wash(g.myX, g.myBaseY, g.mySize, AppColors.lamp, myLevel);
+    wash(g.myX, g.myBaseY, g.mySize, myColor, myLevel);
 
     // The desk: a slightly raised surface with a hairline back edge that
     // catches the light of whichever lamp is on.
@@ -306,7 +428,7 @@ class RoomPainter extends CustomPainter {
     canvas.drawRect(desk, Paint()..color = AppColors.inkRaised);
     final edgeGlow = Color.lerp(
       AppColors.lineOnDark,
-      AppColors.lamp,
+      myColor,
       (0.6 * myLevel).clamp(0.0, 1.0),
     )!;
     canvas.drawLine(
@@ -321,7 +443,68 @@ class RoomPainter extends CustomPainter {
   @override
   bool shouldRepaint(RoomPainter old) =>
       old.myLevel != myLevel ||
+      old.myColor != myColor ||
       old.partnerLevel != partnerLevel ||
       old.partnerColor != partnerColor ||
       old.geometry.size != geometry.size;
+}
+
+/// Session: the shared pool of light on the desk between the two lamps. Its
+/// width is the part of the phase still left, so it shrinks as time passes
+/// (the old PoolOfLight, now lying on the desk). It glides over each second,
+/// or jumps when motion is reduced. Decorative: the progress line under the
+/// scene carries the screen-reader text.
+class _DeskPool extends StatelessWidget {
+  final DeskGeometry geometry;
+  final double fraction;
+  final double level;
+  final Color color;
+  const _DeskPool(this.geometry, this.fraction, this.level, this.color);
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    tween: Tween(end: fraction.clamp(0.0, 1.0)),
+    duration: animationsOn(context)
+        ? const Duration(seconds: 1)
+        : Duration.zero,
+    builder: (context, f, _) =>
+        CustomPaint(painter: _DeskPoolPainter(geometry, f, level, color)),
+  );
+}
+
+class _DeskPoolPainter extends CustomPainter {
+  final DeskGeometry g;
+  final double fraction, level;
+  final Color color;
+  const _DeskPoolPainter(this.g, this.fraction, this.level, this.color);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (level <= 0 || fraction <= 0) return;
+    final cx = (g.myX + g.partnerX) / 2;
+    final rx = (g.partnerX - g.myX) * 0.9 * fraction;
+    final ry = 3 + (size.height - g.deskTop) * 0.22 * fraction;
+    canvas.save();
+    canvas.translate(cx, g.deskTop + (size.height - g.deskTop) * 0.35);
+    canvas.scale(max(rx, 0.01), ry);
+    canvas.drawCircle(
+      Offset.zero,
+      1,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [
+            color.withValues(alpha: 0.55 * level),
+            color.withValues(alpha: 0),
+          ],
+        ).createShader(Rect.fromCircle(center: Offset.zero, radius: 1)),
+    );
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_DeskPoolPainter old) =>
+      old.fraction != fraction ||
+      old.level != level ||
+      old.color != color ||
+      old.g.size != g.size;
 }

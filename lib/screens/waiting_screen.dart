@@ -2,8 +2,11 @@ import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../models/preset.dart';
+import '../services/motion_settings.dart';
 import '../services/pairing_service.dart';
+import '../theme/app_haptics.dart';
 import '../theme/app_theme.dart';
+import '../widgets/desk_scene.dart';
 import '../widgets/lamp.dart';
 import '../widgets/ui.dart';
 import 'session_screen.dart';
@@ -26,6 +29,7 @@ class _WaitingScreenState extends State<WaitingScreen> {
   final _since = DateTime.now();
   Timer? _ticker;
   bool _keepWaiting = false; // "Keep waiting" hides the still-looking hint
+  bool _found = false; // UI only: a partner was matched, session opening
 
   @override
   void initState() {
@@ -42,7 +46,13 @@ class _WaitingScreenState extends State<WaitingScreen> {
   Future<void> _onMatch(String? sessionId) async {
     if (sessionId == null || _opened) return;
     _opened = true;
+    // "Someone sat down": the empty seat's lamp comes on dimly (the session
+    // then lights both fully with its 3-2-1). One haptic on that moment.
+    final linger = animationsOn(context);
+    setState(() => _found = true);
+    AppHaptics.partnerJoined();
     await clearMatch(widget.preset, _uid);
+    if (linger) await Future<void>.delayed(const Duration(milliseconds: 600));
     if (!mounted) return;
     Navigator.pushReplacement(
         context, inkRoute(SessionScreen(sessionId: sessionId)));
@@ -64,32 +74,19 @@ class _WaitingScreenState extends State<WaitingScreen> {
     super.dispose();
   }
 
-  /// Your lamp lit (breathing), the empty seat's lamp still dark.
-  Widget _lamps() => Breathing(
-        builder: (context, breath) => Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(
-              width: 120,
-              child: LampWidget(
-                  state: 'studying',
-                  isMine: true,
-                  label: 'You',
-                  size: 112,
-                  breath: breath),
-            ),
-            const SizedBox(width: 16),
-            SizedBox(
-              width: 120,
-              child: LampWidget(
-                  state: null, // unlit until someone sits down
-                  isMine: false,
-                  label: 'Not here yet',
-                  size: 112,
-                  breath: breath),
-            ),
-          ],
+  /// The desk: your lamp lit (breathing), the empty seat's lamp dark until
+  /// someone sits down. Takes the spare height, at least 220 px.
+  Widget _desk() => ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 220),
+        child: Breathing(
+          builder: (context, breath) => DeskScene(
+            myState: 'studying',
+            // 'break' = dim and cool: seated, not studying yet.
+            partnerState: _found ? 'break' : null,
+            partnerName: _found ? 'Your partner' : 'Empty seat',
+            breath: breath,
+            radius: 28,
+          ),
         ),
       );
 
@@ -108,21 +105,24 @@ class _WaitingScreenState extends State<WaitingScreen> {
       child: Scaffold(
         body: SafeArea(
           child: FillScroll(children: [
-            const Spacer(),
-            _lamps(),
+            Expanded(child: _desk()),
             const SizedBox(height: 24),
             Text(
-                still
-                    ? 'Still looking...'
-                    : 'Looking for someone to study beside you...',
+                _found
+                    ? 'Someone sat down beside you.'
+                    : still
+                        ? 'Still looking...'
+                        : 'Looking for someone to study beside you...',
                 textAlign: TextAlign.center,
                 style: AppText.h1),
             const SizedBox(height: 12),
             Text(
-                still
-                    ? 'Students are usually around in the evening.'
-                    : "We'll pair you with the next student who picks the same "
-                        'session. This is anonymous.',
+                _found
+                    ? 'Lighting both lamps...'
+                    : still
+                        ? 'Students are usually around in the evening.'
+                        : "We'll pair you with the next student who picks the "
+                            'same session. This is anonymous.',
                 textAlign: TextAlign.center,
                 style: AppText.body.copyWith(color: mutedOf(context))),
             const SizedBox(height: 14),
@@ -134,9 +134,10 @@ class _WaitingScreenState extends State<WaitingScreen> {
               const SizedBox(height: 14),
               ErrorBanner(_error!),
             ],
-            const Spacer(),
-            const SizedBox(height: 16),
-            if (still) ...[
+            const SizedBox(height: 24),
+            if (_found)
+              const SizedBox(height: 54) // keeps the layout still while opening
+            else if (still) ...[
               FilledButton(
                   onPressed: () => setState(() => _keepWaiting = true),
                   child: const Text('Keep waiting')),

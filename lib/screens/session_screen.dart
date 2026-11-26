@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../theme/app_icons.dart';
-import 'package:flutter/services.dart' show HapticFeedback;
+import '../theme/app_haptics.dart';
 import '../models/quick_messages.dart';
 import '../models/report_model.dart';
 import '../models/session_model.dart';
@@ -17,6 +17,7 @@ import '../services/settings_service.dart';
 import '../services/timer_logic.dart';
 import '../services/validators.dart';
 import '../theme/app_theme.dart';
+import '../widgets/desk_scene.dart';
 import '../widgets/lamp.dart';
 import '../widgets/ui.dart';
 import 'main_tabs.dart';
@@ -44,6 +45,7 @@ class _SessionScreenState extends State<SessionScreen> {
   int? _lastShownTs; // ts of the last partner message handled (shown or skipped)
   bool _partnerLeft = false; // UI only: puts the partner's lamp out
   Timer? _ignitionTick; // UI only: exact 3-2-1 steps
+  bool _ignitedBuzz = false; // UI only: the "lamps lit" haptic fired
 
   @override
   void initState() {
@@ -108,7 +110,7 @@ class _SessionScreenState extends State<SessionScreen> {
     // Finished wins over "partner left": both phones finish at the same moment.
     if (phase == Phase.finished) {
       _done = true;
-      if (_lastWritten != null) HapticFeedback.vibrate(); // watched it finish
+      if (_lastWritten != null) AppHaptics.phaseChange(); // watched it finish
       // set() on fixed paths: safe even if both phones or a reload repeat it.
       saveHistory(_uid, widget.sessionId, s, completed: true)
           .catchError((Object e) => debugPrint('history not saved: $e'));
@@ -144,7 +146,7 @@ class _SessionScreenState extends State<SessionScreen> {
     final wanted = phase == Phase.focus ? 'studying' : 'break';
     // Buzz on a real phase change only, not on the first tick after opening.
     // Uses the phone's touch-feedback setting; no permission needed.
-    if (_lastWritten != null && wanted != _lastWritten) HapticFeedback.vibrate();
+    if (_lastWritten != null && wanted != _lastWritten) AppHaptics.phaseChange();
     if (wanted != _lastWritten && s.states[_uid] != wanted) {
       setMyState(widget.sessionId, _uid, wanted);
     }
@@ -432,59 +434,45 @@ class _SessionScreenState extends State<SessionScreen> {
     final partner = s?.partnerOf(_uid);
     final partnerState = _partnerLampState(s);
     final streak = s?.streaks[partner];
-    final mine = glowFor(myState);
+    // The desk is about a third of the screen: big enough to be the screen's
+    // centre, small enough that the timer and controls stay in view.
+    final deskH = (MediaQuery.sizeOf(context).height * 0.3).clamp(170.0, 260.0);
     return Column(children: [
       // One breathing controller for the cycle dots (right under the timer),
-      // both lamps and the pool.
+      // both lamps and the room.
       Breathing(
         builder: (context, breath) => Column(children: [
           CycleDots(dots, breath: breath),
-          const SizedBox(height: 20),
-          Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            LampSide(
-              lamp: LampWidget(
-                  state: myState,
-                  isMine: true,
-                  label: 'You',
-                  breath: breath,
-                  twoLineLabel: true),
-              // My chip follows my phase, also during the 3-2-1 ('off').
-              chipState: myState == null ? null : (focus ? 'studying' : 'break'),
+          const SizedBox(height: 16),
+          SizedBox(
+            height: deskH,
+            child: DeskScene(
+              myState: myState ?? 'off',
+              partnerState: ignition != null && partnerState != 'ended'
+                  ? 'off' // dark until both ignite on the same frame
+                  : partnerState,
+              partnerName: _partnerName(s),
+              breath: breath,
+              poolFraction: poolFraction,
+              radius: 28,
+              overlay: ignition == null
+                  ? null
+                  : Semantics(
+                      liveRegion: true,
+                      label: 'Lighting the lamps, $ignition',
+                      excludeSemantics: true,
+                      child: Text('$ignition',
+                          style: AppText.title.copyWith(color: AppColors.lamp)),
+                    ),
             ),
-            Expanded(
-              child: Stack(alignment: Alignment.center, children: [
-                PoolOfLight(
-                  fraction: poolFraction,
-                  level: mine.level,
-                  color: lampColor(isMine: true, tint: mine.tint),
-                  breath: breath,
-                ),
-                if (ignition != null)
-                  Semantics(
-                    liveRegion: true,
-                    label: 'Lighting the lamps, $ignition',
-                    excludeSemantics: true,
-                    child: Text('$ignition',
-                        style: AppText.title.copyWith(color: AppColors.lamp)),
-                  ),
-              ]),
-            ),
-            LampSide(
-              lamp: LampWidget(
-                  state: ignition != null && partnerState != 'ended'
-                      ? 'off' // dark until both ignite on the same frame
-                      : partnerState,
-                  isMine: false,
-                  label: _partnerName(s),
-                  breath: breath,
-                  twoLineLabel: true),
-              chipState: partnerState,
-            ),
-          ],
-        ),
+          ),
         ]),
+      ),
+      const SizedBox(height: 10),
+      DeskLabels(
+        // My chip follows my phase, also during the 3-2-1 ('off').
+        mine: DeskLabel('You', myState == null ? null : (focus ? 'studying' : 'break')),
+        partner: DeskLabel(_partnerName(s), partnerState),
       ),
       PartnerStreak(streak),
     ]);
@@ -498,7 +486,14 @@ class _SessionScreenState extends State<SessionScreen> {
     final ms = elapsed.inMilliseconds;
     final wait = ms < 0 ? -ms : 1000 - ms % 1000;
     _ignitionTick = Timer(Duration(milliseconds: wait), () {
-      if (mounted) setState(() {});
+      if (!mounted) return;
+      setState(() {});
+      // Both lamps just lit: one haptic for that moment, once.
+      final e = _elapsed;
+      if (!_ignitedBuzz && e != null && ignitionPhase(e) == null) {
+        _ignitedBuzz = true;
+        AppHaptics.phaseChange();
+      }
     });
   }
 

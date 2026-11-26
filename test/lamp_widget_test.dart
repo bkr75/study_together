@@ -3,46 +3,26 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:study_together/services/glow_logic.dart';
 import 'package:study_together/services/motion_settings.dart';
 import 'package:study_together/theme/app_theme.dart';
+import 'package:study_together/widgets/desk_scene.dart';
 import 'package:study_together/widgets/lamp.dart';
 
-/// The Session lamp row (my lamp, pool, partner lamp) on a 320 px phone.
+/// The Session desk (my lamp, pool, partner lamp) on a 320 px phone, at the
+/// smallest height the Session screen gives it (170).
 Widget lampRow(String partnerState) => MaterialApp(
   theme: inkTheme(),
   home: Scaffold(
     body: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24),
-      child: Breathing(
-        builder: (context, breath) => Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(
-              width: 104,
-              child: LampWidget(
-                state: 'studying',
-                isMine: true,
-                label: 'You',
-                breath: breath,
-              ),
-            ),
-            Expanded(
-              child: PoolOfLight(
-                fraction: 0.6,
-                level: 1,
-                color: AppColors.lamp,
-                breath: breath,
-              ),
-            ),
-            SizedBox(
-              width: 104,
-              child: LampWidget(
-                state: partnerState,
-                isMine: false,
-                label: 'Anonymous student',
-                intentLabel: 'Revise',
-                breath: breath,
-              ),
-            ),
-          ],
+      child: SizedBox(
+        height: 170,
+        child: Breathing(
+          builder: (context, breath) => DeskScene(
+            myState: 'studying',
+            partnerState: partnerState,
+            partnerName: 'Anonymous student',
+            poolFraction: 0.6,
+            breath: breath,
+          ),
         ),
       ),
     ),

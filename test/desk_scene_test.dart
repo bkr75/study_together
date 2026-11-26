@@ -96,4 +96,60 @@ void main() {
     expect(find.bySemanticsLabel('Your lamp, lit'), findsOneWidget);
     expect(tester.takeException(), isNull); // no overflow at the 112 minimum
   });
+
+  testWidgets('R7: with myState given, both lamps follow their status '
+      '(Session: break / partner left)', (tester) async {
+    reduceMotion.value = true;
+    Widget at(String mine, String partner) => MaterialApp(
+      theme: inkTheme(),
+      home: Scaffold(
+        body: SizedBox(
+          width: 320,
+          height: 200,
+          child: DeskScene(
+            myState: mine,
+            partnerState: partner,
+            partnerName: 'Sam',
+            poolFraction: 0.5,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpWidget(at('studying', 'studying'));
+    expect(find.bySemanticsLabel('Your lamp, studying'), findsOneWidget);
+    expect(find.bySemanticsLabel("Sam's lamp, studying"), findsOneWidget);
+    await tester.pumpWidget(at('break', 'ended'));
+    await tester.pump();
+    expect(find.bySemanticsLabel('Your lamp, on a break'), findsOneWidget);
+    expect(find.bySemanticsLabel("Sam's lamp, out"), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final w in const [272.0, 364.0]) {
+    testWidgets('R8: each label is centred under its own lamp '
+        '(${w.toInt()} px)', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: inkTheme(),
+          home: Scaffold(
+            body: Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: w,
+                child: const DeskLabels(
+                  mine: DeskLabel('You', 'studying'),
+                  partner: DeskLabel('Anonymous student', 'break'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      final you = tester.getCenter(find.text('You'));
+      final them = tester.getCenter(find.text('Anonymous student'));
+      expect(you.dx, closeTo(DeskGeometry.myXf * w, 0.5));
+      expect(them.dx, closeTo(DeskGeometry.partnerXf * w, 0.5));
+    });
+  }
 }

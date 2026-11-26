@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../services/glow_logic.dart';
 import '../services/motion_settings.dart';
 import '../theme/app_theme.dart';
-import 'ui.dart';
 
 // The "Two Lamps" (DESIGN.md 1 and 7). Everything is drawn with paths and
 // gradients: no image assets, no animation package.
@@ -176,27 +175,6 @@ class LampWidget extends StatelessWidget {
       ),
     );
   }
-}
-
-/// One side of the session table: a lamp with its status chip under it.
-/// "You" and the partner both use it, so the two sides have the same width
-/// and their chips line up.
-class LampSide extends StatelessWidget {
-  final LampWidget lamp;
-  final String? chipState; // "studying" / "break" / "ended"; null = no chip
-  const LampSide({super.key, required this.lamp, required this.chipState});
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    width: 104,
-    child: Column(
-      children: [
-        lamp,
-        const SizedBox(height: 6),
-        FittedBox(fit: BoxFit.scaleDown, child: statusChipFor(chipState)),
-      ],
-    ),
-  );
 }
 
 /// Paints a real desk lamp on a 100 x 115 grid, scaled to the widget size:
@@ -398,93 +376,6 @@ class LampPainter extends CustomPainter {
       old.calm != calm ||
       old.breath != breath ||
       old.pull != pull;
-}
-
-/// The "pool of light" on the table between the lamps. Its width is the part
-/// of the current phase still left (1.0 = phase just started), so it shrinks
-/// as time passes. Decorative: the progress line carries the screen-reader text.
-class PoolOfLight extends StatelessWidget {
-  final double fraction; // remainingInPhase / phase length
-  final double level; // same glow level as my lamp
-  final Color color;
-  final Animation<double>? breath;
-  final double height;
-  const PoolOfLight({
-    super.key,
-    required this.fraction,
-    required this.level,
-    required this.color,
-    this.breath,
-    this.height = 110,
-  });
-
-  @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: RepaintBoundary(
-      // fraction changes once a second; glide over that second (or jump
-      // when motion is reduced), like the progress line.
-      child: TweenAnimationBuilder<double>(
-        tween: Tween(end: fraction.clamp(0.0, 1.0)),
-        duration: animationsOn(context)
-            ? const Duration(seconds: 1)
-            : Duration.zero,
-        builder: (context, f, _) => CustomPaint(
-          size: Size(double.infinity, height),
-          painter: PoolPainter(
-            fraction: f,
-            level: level,
-            color: color,
-            breath: breath,
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
-class PoolPainter extends CustomPainter {
-  final double fraction;
-  final double level;
-  final Color color;
-  final Animation<double>? breath;
-  PoolPainter({
-    required this.fraction,
-    required this.level,
-    required this.color,
-    this.breath,
-  }) : super(repaint: breath);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (level <= 0 || fraction <= 0) return;
-    final wave = breath == null ? 0.0 : sin(2 * pi * breath!.value);
-    final rx = size.width / 2 * fraction * (1 + 0.03 * wave);
-    final ry = 6 + 10 * fraction;
-    // An ellipse with a radial gradient: draw a unit circle in a canvas that
-    // is stretched to the ellipse, so the gradient is stretched too.
-    canvas.save();
-    canvas.translate(size.width / 2, size.height - 14);
-    canvas.scale(rx, ry);
-    canvas.drawCircle(
-      Offset.zero,
-      1,
-      Paint()
-        ..shader = RadialGradient(
-          colors: [
-            color.withValues(alpha: 0.6 * level),
-            color.withValues(alpha: 0),
-          ],
-        ).createShader(Rect.fromCircle(center: Offset.zero, radius: 1)),
-    );
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(PoolPainter old) =>
-      old.fraction != fraction ||
-      old.level != level ||
-      old.color != color ||
-      old.breath != breath;
 }
 
 /// One small dot per cycle under the timer (DESIGN.md 11.3): done = filled

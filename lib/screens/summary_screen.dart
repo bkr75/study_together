@@ -8,6 +8,8 @@ import '../services/history_service.dart';
 import '../services/save_prompt.dart';
 import '../services/streak_logic.dart';
 import '../theme/app_theme.dart';
+import '../widgets/desk_scene.dart';
+import '../widgets/lamp.dart';
 import '../widgets/ui.dart';
 import 'create_account_screen.dart';
 import 'home_screen.dart';
@@ -63,15 +65,22 @@ class _SummaryScreenState extends State<SummaryScreen> {
     return Scaffold(
       body: SafeArea(
         child: FillScroll(children: [
-          const SizedBox(height: 24),
-          Center(
-            child: done
-                ? const IconTile.circle(AppIcons.completed,
-                    size: 96, color: AppColors.lamp)
-                : const IconTile.circle(AppIcons.finish,
-                    size: 96, background: AppColors.inkRaised),
+          const SizedBox(height: 8),
+          // The same desk as the session: after a full session both lamps
+          // are still lit; ended early, only mine is (the partner's is out).
+          SizedBox(
+            height: 200,
+            child: Breathing(
+              builder: (context, breath) => DeskScene(
+                myState: 'studying',
+                partnerState: done ? 'studying' : 'ended',
+                partnerName: partner ?? 'Anonymous student',
+                breath: breath,
+                radius: 28,
+              ),
+            ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 24),
           Text(
               done
                   ? (partner == null

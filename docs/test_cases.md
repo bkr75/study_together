@@ -282,3 +282,14 @@ Source: `flutter test` run, 185/185 passed in total (183 above + A1 + A2).
 | R6 | `DeskSceneState.switchOn` | Motion on: the switch finishes and settles, no overflow at the 112 px minimum | 300 x 112 | lamp lit, `pumpAndSettle` ends, no exception | same | Pass |
 
 Source: `flutter test` run, 193/193 passed in total (185 above + R1-R3 + R4 ×3 + R5 + R6).
+
+### Phase 10.2 Room light, part 2 (`test/desk_scene_test.dart`; L1 and P5 updated)
+
+| ID | Function/Feature | Test description | Input | Expected result | Actual result | Status |
+|---|---|---|---|---|---|---|
+| R7 | `DeskScene` with `myState` | Both lamps follow their status | studying/studying, then break/ended; partner "Sam" | "Your lamp, studying" + "Sam's lamp, studying", then "Your lamp, on a break" + "Sam's lamp, out"; no exception | same | Pass |
+| R8 | `DeskLabels` | Each name is centred under its own lamp | 272 px and 364 px wide | "You" centre at 0.36 x width, partner at 0.68 x width (±0.5 px) | same at both widths | Pass |
+| L1 (updated) | `DeskScene` (Session desk) | Renders at 320 px, 170 px tall, with reduce motion; Semantics labels present | partner studying / break / ended | no overflow; "Your lamp, studying" and the partner's label | same (3/3) | Pass |
+| P5 (updated) | `DeskLabels` + `DeskLabel` | "You" and partner chips have the same top and height | 320 / 360 / 412 px, text x1.0 and x1.3 | equal top and height, two "Studying" chips | same (6/6) | Pass |
+
+Source: `flutter test` run, 196/196 passed in total (193 above + R7 + R8 ×2).

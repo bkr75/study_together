@@ -308,3 +308,15 @@ Approved by the student on 26 Nov 2026 (DESIGN.md section 12). Visual only: no d
 
 ### Checks after Phase 10.1
 - `flutter analyze`: no issues. `flutter test`: 193/193 passed. Seen in the browser (Chrome, 375 x 812): Welcome, Home and Waiting. Not run on a phone: the haptics and the feel of the switch-on moment still need a real device.
+
+## Phase 10.2: Room light, part 2 (Waiting, Session, Summary on the desk)
+Visual only: the timer, pairing, status writes, report and history code are unchanged (DESIGN.md 12.7-12.10).
+- **Requirement:** FR1 (the match moment), FR2 (real-time partner status shown as light) and the synchronized timer (the shrinking pool).
+- **Files and key names:** `lib/widgets/desk_scene.dart` (`DeskScene` now also takes `myState`, `partnerName`, `poolFraction`, `overlay`; new `DeskLabels`, `DeskLabel`, `_DeskPool`), `lib/screens/waiting_screen.dart` (`_desk`, `_onMatch`), `lib/screens/session_screen.dart` (`_lampRow`, `_scheduleIgnitionTick`), `lib/screens/summary_screen.dart`. `LampSide`, `PoolOfLight` and `PoolPainter` were removed from `lamp.dart`.
+- **How it works (plain English):** The same desk scene from part 1 is reused on every screen of the session flow. When `myState` is given, my lamp no longer waits for the switch-on animation: it simply follows the status ("studying", "break", anything else = out), exactly like the partner's lamp, and each change fades over 600 ms. On the Session screen the status comes from the same values as before (my own phase from `currentPhase`, the partner's from `sessions/{id}/states`), so nothing new is read or written. The shared pool of light between the lamps is drawn from `remainingInPhase` divided by the phase length, so it shrinks during each phase. `DeskLabels` uses the same fractions as the scene (`DeskGeometry.myXf` / `partnerXf`), so each name and status chip sits centred under its own lamp on any screen width. On the Waiting screen, when `matches/{uid}` gets a session id, the empty seat's lamp lights dimly for 600 ms before the Session screen opens, so the user sees that someone actually sat down.
+- **Haptics:** `HapticFeedback.vibrate()` in the Session screen was replaced by `AppHaptics.phaseChange()` (same moments: focus/break change and finish), plus one haptic when both lamps ignite after the 3-2-1, and `AppHaptics.partnerJoined()` on a match.
+- **Screenshots for the report:** Waiting (empty seat), Session during focus, during a break, after the partner left, and during the 3-2-1; Summary completed and ended early.
+- **Tests:** R7, R8 (new); L1 and P5 now test `DeskScene` and `DeskLabels` instead of the removed widgets.
+
+### Checks after Phase 10.2
+- `flutter analyze`: no issues. `flutter test`: 196/196 passed. The four Session states were rendered with the real fonts in a temporary widget test and checked by eye (studying, break, partner left, 3-2-1); that test was deleted afterwards. Not yet run as a real two-device session: the match moment and haptics need the UAT devices.

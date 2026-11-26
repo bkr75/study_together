@@ -4,7 +4,7 @@ import 'package:study_together/theme/app_icons.dart';
 import 'package:study_together/screens/home_screen.dart';
 import 'package:study_together/screens/main_tabs.dart';
 import 'package:study_together/theme/app_theme.dart';
-import 'package:study_together/widgets/lamp.dart';
+import 'package:study_together/widgets/desk_scene.dart';
 import 'package:study_together/widgets/ui.dart';
 
 // Phase 8.5 layout fixes, checked at the phone widths and text scales from
@@ -138,30 +138,20 @@ void main() {
 
       testWidgets('P5: "You" and partner have the same chip, aligned '
           '(${w.toInt()} px, x$s)', (tester) async {
-        LampSide side(String label, bool mine, String state) => LampSide(
-              lamp: LampWidget(
-                  state: state,
-                  isMine: mine,
-                  label: label,
-                  twoLineLabel: true),
-              chipState: state,
-            );
         await pumpAt(
           tester,
           w,
           s,
           Theme(
             data: inkTheme(),
-            child: Scaffold(
+            child: const Scaffold(
               body: Padding(
-                // Same insets and order as the Session screen's lamp row.
-                padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: Row(crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                  side('You', true, 'studying'),
-                  const Expanded(child: SizedBox(height: 10)),
-                  side('Anonymous student', false, 'studying'),
-                ]),
+                // Same insets as the Session screen's labels under the desk.
+                padding: EdgeInsets.symmetric(horizontal: 24),
+                child: DeskLabels(
+                  mine: DeskLabel('You', 'studying'),
+                  partner: DeskLabel('Anonymous student', 'studying'),
+                ),
               ),
             ),
           ),
