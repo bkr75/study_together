@@ -32,18 +32,15 @@ workflows:
       - name: Get packages
         script: flutter pub get
       - name: Build iOS (release, no codesign)
+        # flutter build (not raw xcodebuild) also runs `pod install`; without it
+        # the Firebase plugins fail with "Module 'firebase_auth' not found".
         script: |
           flutter config --no-enable-swift-package-manager || true
-          flutter build ios --config-only --release --no-codesign
-          xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner \
-            -configuration Release -sdk iphoneos \
-            -derivedDataPath build/ios_out \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-            build
+          flutter build ios --release --no-codesign
       - name: Package IPA
         script: |
           mkdir -p Payload
-          cp -R build/ios_out/Build/Products/Release-iphoneos/Runner.app Payload/
+          cp -R build/ios/iphoneos/Runner.app Payload/
           zip -r study_together.ipa Payload
     artifacts:
       - study_together.ipa
