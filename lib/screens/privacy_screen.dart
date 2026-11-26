@@ -1,6 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+import '../theme/app_icons.dart';
 import '../services/auth_service.dart';
 import '../services/validators.dart';
 import '../theme/app_theme.dart';
@@ -20,7 +20,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
 
   /// A grouped list of plain statements (one hairline-separated row each).
   Widget _group(String title, List<String> lines,
-          {IconData icon = PhosphorIconsDuotone.check}) =>
+          {AppIcon icon = AppIcons.done}) =>
       GroupedList(title: title, children: [
         for (final l in lines)
           ConstrainedBox(
@@ -50,7 +50,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
           const SizedBox(height: 12),
           AppTextField(
               label: 'Password',
-              icon: PhosphorIconsDuotone.lockSimple,
+              icon: AppIcons.password,
               password: true,
               controller: controller),
         ]),
@@ -69,7 +69,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
   Future<void> _delete() async {
     final ok = await showConfirmDialog(
       context,
-      icon: PhosphorIconsDuotone.trash,
+      icon: AppIcons.deleteData,
       title: 'Delete your data?',
       body: "This permanently removes your account, history and streak. "
           "This can't be undone.",
@@ -101,7 +101,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
       body: FillScroll(children: [
         _group('In short', const [
           'Your partner never sees your email or full name. Only a nickname.',
-        ], icon: PhosphorIconsDuotone.shieldCheck),
+        ], icon: AppIcons.privacy),
         const SizedBox(height: 24),
         _group('What we keep', const [
           'Account: email and nickname (only if you create one).',

@@ -1,6 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+import '../theme/app_icons.dart';
 import '../models/history_entry.dart';
 import '../models/preset.dart';
 import '../models/session_model.dart';
@@ -66,9 +66,9 @@ class _SummaryScreenState extends State<SummaryScreen> {
           const SizedBox(height: 24),
           Center(
             child: done
-                ? const IconTile.circle(PhosphorIconsDuotone.star,
+                ? const IconTile.circle(AppIcons.completed,
                     size: 96, color: AppColors.lamp)
-                : const IconTile.circle(PhosphorIconsDuotone.flag,
+                : const IconTile.circle(AppIcons.finish,
                     size: 96, background: AppColors.inkRaised),
           ),
           const SizedBox(height: 20),
@@ -95,7 +95,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
             Row(children: [
               Expanded(
                 child: StatTile(
-                    icon: PhosphorIconsDuotone.clock,
+                    icon: AppIcons.focusTime,
                     iconColor: AppColors.lamp,
                     value: '$minutes min',
                     label: 'Focused'),
@@ -103,7 +103,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
               const SizedBox(width: 10),
               Expanded(
                 child: StatTile(
-                    icon: PhosphorIconsDuotone.repeat,
+                    icon: AppIcons.cycles,
                     iconColor: AppColors.seaglass,
                     value: '${s.cycles} / ${s.cycles}',
                     label: 'Cycles'),
@@ -157,7 +157,7 @@ class ReportSentScreen extends StatelessWidget {
         child: FillScroll(children: [
           const SizedBox(height: 24),
           const Center(
-            child: IconTile.circle(PhosphorIconsDuotone.check,
+            child: IconTile.circle(AppIcons.done,
                 size: 96,
                 background: AppColors.inkRaised,
                 color: AppColors.success),

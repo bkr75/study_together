@@ -1,7 +1,7 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+import '../theme/app_icons.dart';
 import '../theme/app_theme.dart';
 
 // Small shared building blocks, kept in one file so a reader can see them all
@@ -56,7 +56,7 @@ BoxDecoration cardDecoration(BuildContext context) {
 
 /// A tinted square or circle with an icon inside (icon tiles, empty states).
 class IconTile extends StatelessWidget {
-  final IconData icon;
+  final AppIcon icon;
   final Color? background; // default: soft lamp tint
   final Color? color; // default: the screen's text colour
   final double size;
@@ -118,7 +118,7 @@ PreferredSizeWidget topBar(BuildContext context, String title) => AppBar(
             decoration: cardDecoration(context).copyWith(
               borderRadius: BorderRadius.circular(14),
             ),
-            child: const PhosphorIcon(PhosphorIconsDuotone.arrowLeft, size: 20),
+            child: const PhosphorIcon(AppIcons.back, size: 20),
           ),
         ),
       ),
@@ -164,7 +164,7 @@ class GroupedList extends StatelessWidget {
 /// One row of a [GroupedList]: icon, title, optional value, chevron or a
 /// custom trailing widget (e.g. a Switch). At least 56 dp tall.
 class SettingsRow extends StatelessWidget {
-  final IconData icon;
+  final AppIcon icon;
   final String title;
   final String? value;
   final Widget? trailing;
@@ -204,7 +204,7 @@ class SettingsRow extends StatelessWidget {
               // Regular weight: the duotone caret's filled layer looked
               // like a triangle at this size.
               const PhosphorIcon(
-                PhosphorIconsRegular.caretRight,
+                AppIcons.chevron,
                 size: 18,
                 color: AppColors.mutedOnLight,
               ),
@@ -233,7 +233,7 @@ class SectionLabel extends StatelessWidget {
 /// Stat tile: icon, big Fraunces number, small label. Radius 8 on purpose
 /// (DESIGN.md: hero 28, chips 12, stat tiles 8).
 class StatTile extends StatelessWidget {
-  final IconData icon;
+  final AppIcon icon;
   final Color? iconColor;
   final Color? iconBackground; // History uses a round tile, Profile a bare icon
   final String value;
@@ -291,7 +291,7 @@ class Avatar extends StatelessWidget {
       ),
       child: n.isEmpty
           ? const PhosphorIcon(
-              PhosphorIconsDuotone.lamp,
+              AppIcons.lamp,
               size: 40,
               color: AppColors.ink,
               duotoneSecondaryColor: AppColors.lamp,
@@ -333,7 +333,7 @@ class SaveBanner extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             IconTile(
-              PhosphorIconsDuotone.cloudArrowUp,
+              AppIcons.saveToCloud,
               background: ink
                   ? AppColors.lampSoft
                   : Theme.of(context).colorScheme.surface,
@@ -381,7 +381,7 @@ class AppTextField extends StatefulWidget {
   final String label;
   final String? hint;
   final String? helper;
-  final IconData icon;
+  final AppIcon icon;
   final TextEditingController controller;
   final String? Function(String?)? validator;
   final bool password;
@@ -427,8 +427,8 @@ class _AppTextFieldState extends State<AppTextField> {
                   tooltip: _hidden ? 'Show password' : 'Hide password',
                   icon: PhosphorIcon(
                     _hidden
-                        ? PhosphorIconsDuotone.eye
-                        : PhosphorIconsDuotone.eyeSlash,
+                        ? AppIcons.showPassword
+                        : AppIcons.hidePassword,
                   ),
                   onPressed: () => setState(() => _hidden = !_hidden),
                 )
@@ -449,7 +449,7 @@ final dangerStyle = FilledButton.styleFrom(
 /// [actions] gets the dialog's own context, so buttons can pop a value.
 Future<T?> showFigmaDialog<T>(
   BuildContext context, {
-  required IconData icon,
+  required AppIcon icon,
   Color? background,
   Color? color,
   required String title,
@@ -502,7 +502,7 @@ Future<T?> showFigmaDialog<T>(
 /// Yes/Cancel version of [showFigmaDialog]. True when confirmed.
 Future<bool> showConfirmDialog(
   BuildContext context, {
-  required IconData icon,
+  required AppIcon icon,
   required String title,
   required String body,
   required String confirmLabel,
@@ -601,7 +601,7 @@ class StreakChip extends StatelessWidget {
       children: [
         // Outline in the text colour (readable), glow layer in lamp amber.
         PhosphorIcon(
-          PhosphorIconsDuotone.lamp,
+          AppIcons.lamp,
           size: 16,
           color: Theme.of(context).colorScheme.onSurface,
           duotoneSecondaryColor: AppColors.lamp,
@@ -718,7 +718,7 @@ class ErrorBanner extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           PhosphorIcon(
-            PhosphorIconsDuotone.x,
+            AppIcons.cancel,
             color: ink ? AppColors.alert : AppColors.alertText,
             size: 20,
           ),

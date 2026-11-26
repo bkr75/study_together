@@ -1,6 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+import '../theme/app_icons.dart';
 import '../models/history_entry.dart';
 import '../models/preset.dart';
 import '../services/history_logic.dart';
@@ -140,7 +140,7 @@ class _HomeScreenState extends State<HomeScreen> {
           onTap: () => setState(() => _selected = p),
         ),
       _Pill(
-        icon: PhosphorIconsDuotone.pencilSimple,
+        icon: AppIcons.edit,
         label: customOn
             ? '${custom.focusMin}/${custom.breakMin} ×${custom.cycles}'
             : 'Custom',
@@ -275,7 +275,7 @@ class _Pill extends StatelessWidget {
   final String spoken;
   final bool selected;
   final VoidCallback onTap;
-  final IconData? icon;
+  final AppIcon? icon;
   const _Pill({
     required this.label,
     required this.spoken,

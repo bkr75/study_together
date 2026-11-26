@@ -1,6 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+import '../theme/app_icons.dart';
 import '../services/auth_service.dart';
 import '../services/motion_settings.dart';
 import '../services/settings_service.dart';
@@ -49,7 +49,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _signOut() async {
     final ok = await showConfirmDialog(
       context,
-      icon: PhosphorIconsDuotone.signOut,
+      icon: AppIcons.signOut,
       title: 'Sign out?',
       body: 'You can sign back in anytime to get your history and streak back.',
       confirmLabel: 'Sign out',
@@ -80,7 +80,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             children: [
               GroupedList(title: 'Session', children: [
                 SettingsRow(
-                  icon: PhosphorIconsDuotone.chatCircle,
+                  icon: AppIcons.quickMessages,
                   title: 'Allow quick messages',
                   trailing: Switch(
                     value: _quick ?? false,
@@ -95,7 +95,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ValueListenableBuilder<bool>(
                   valueListenable: reduceMotion,
                   builder: (context, on, _) => SettingsRow(
-                    icon: PhosphorIconsDuotone.sparkle,
+                    icon: AppIcons.reduceMotion,
                     title: 'Reduce motion',
                     trailing: Switch(value: on, onChanged: setReduceMotion),
                   ),
@@ -105,46 +105,46 @@ class _SettingsScreenState extends State<SettingsScreen> {
               GroupedList(title: 'Account and privacy', children: [
                 if (guest) ...[
                   SettingsRow(
-                      icon: PhosphorIconsDuotone.user,
+                      icon: AppIcons.nickname,
                       title: 'Create account',
                       onTap: () => _open(const CreateAccountScreen())),
                   SettingsRow(
-                      icon: PhosphorIconsDuotone.signIn,
+                      icon: AppIcons.signIn,
                       title: 'Sign in',
                       onTap: () => _open(const SignInScreen())),
                 ] else ...[
                   SettingsRow(
-                      icon: PhosphorIconsDuotone.pencilSimple,
+                      icon: AppIcons.edit,
                       title: 'Display name',
                       value: name.isEmpty ? 'Add' : name,
                       onTap: () => showEditNameSheet(context)),
                   // Read-only: changing the email needs email verification (out of scope).
                   SettingsRow(
-                      icon: PhosphorIconsDuotone.envelopeSimple,
+                      icon: AppIcons.email,
                       title: 'Email',
                       value: user?.email ?? ''),
                 ],
                 SettingsRow(
-                    icon: PhosphorIconsDuotone.shieldCheck,
+                    icon: AppIcons.privacy,
                     title: 'Privacy & data',
                     onTap: () => _open(const PrivacyScreen())),
                 if (!guest)
                   SettingsRow(
-                      icon: PhosphorIconsDuotone.signOut,
+                      icon: AppIcons.signOut,
                       title: 'Sign out',
                       onTap: _signOut),
               ]),
               gap,
               const GroupedList(title: 'About', children: [
                 SettingsRow(
-                    icon: PhosphorIconsDuotone.info,
+                    icon: AppIcons.about,
                     title: 'Study Together',
                     value: 'v1.0'),
                 SettingsRow(
-                    icon: PhosphorIconsDuotone.lamp,
+                    icon: AppIcons.lamp,
                     title: 'Final Year Project prototype'),
                 SettingsRow(
-                    icon: PhosphorIconsDuotone.handHeart,
+                    icon: AppIcons.sdg,
                     title: 'Supports UN SDG 4: Quality Education'),
               ]),
             ],

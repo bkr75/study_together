@@ -1,6 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+import '../theme/app_icons.dart';
 import '../services/auth_service.dart';
 import '../services/validators.dart';
 import '../theme/app_theme.dart';
@@ -42,7 +42,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   }
 
   /// Benefit row (DESIGN.md 11.8): icon, short title, one line. No card.
-  Widget _benefit(IconData icon, String title, String body) => Padding(
+  Widget _benefit(AppIcon icon, String title, String body) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 10),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           IconTile(icon, size: 44, radius: 14),
@@ -68,12 +68,12 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
             const SizedBox(height: 16),
             const Text('Ready to focus?', style: AppText.title),
             const SizedBox(height: 24),
-            _benefit(PhosphorIconsDuotone.users, 'Study next to someone',
+            _benefit(AppIcons.partners, 'Study next to someone',
                 'Another student keeps the same timer beside you.'),
-            _benefit(PhosphorIconsDuotone.chatSlash,
+            _benefit(AppIcons.noChat,
                 'No chat, no camera, no pressure',
                 'You only see each other\'s lamp and a nickname.'),
-            _benefit(PhosphorIconsDuotone.cloudCheck, 'Your progress is saved',
+            _benefit(AppIcons.progressSaved, 'Your progress is saved',
                 'History and streak are kept, even as a guest.'),
             const Spacer(),
             const SizedBox(height: 16),

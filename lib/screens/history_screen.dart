@@ -1,6 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+import '../theme/app_icons.dart';
 import '../models/history_entry.dart';
 import '../services/history_logic.dart';
 import '../services/history_service.dart';
@@ -308,7 +308,7 @@ class HistoryRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           child: Row(children: [
             PhosphorIcon(
-              h.completed ? PhosphorIconsDuotone.check : PhosphorIconsDuotone.x,
+              h.completed ? AppIcons.done : AppIcons.cancel,
               size: 22,
               color: h.completed ? AppColors.successText : AppColors.mutedOnLight,
             ),

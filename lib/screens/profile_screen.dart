@@ -1,6 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+import '../theme/app_icons.dart';
 import '../models/history_entry.dart';
 import '../services/auth_service.dart';
 import '../services/badge_logic.dart';
@@ -72,7 +72,7 @@ class _EditNameSheetState extends State<_EditNameSheet> {
               const SizedBox(height: 16),
               AppTextField(
                 label: 'Nickname',
-                icon: PhosphorIconsDuotone.user,
+                icon: AppIcons.nickname,
                 helper: '2-20 characters.',
                 controller: _name,
                 validator: validateDisplayName,
@@ -145,21 +145,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Row(children: [
       Expanded(
         child: StatTile(
-            icon: PhosphorIconsDuotone.timer,
+            icon: AppIcons.timer,
             value: formatMinutes(focusedMinutes(history)),
             label: 'Total focus'),
       ),
       const SizedBox(width: 10),
       Expanded(
         child: StatTile(
-            icon: PhosphorIconsDuotone.users,
+            icon: AppIcons.partners,
             value: '${history.length}',
             label: 'Together'),
       ),
       const SizedBox(width: 10),
       Expanded(
         child: StatTile(
-            icon: PhosphorIconsDuotone.lamp,
+            icon: AppIcons.lamp,
             value: '$best day${best == 1 ? '' : 's'}',
             label: 'Best streak'),
       ),
@@ -167,11 +167,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   static const _badgeIcons = {
-    'first': PhosphorIconsDuotone.flag,
-    'streak3': PhosphorIconsDuotone.lamp,
-    'ten': PhosphorIconsDuotone.trophy,
-    'deep': PhosphorIconsDuotone.brain,
-    'hours5': PhosphorIconsDuotone.timer,
+    'first': AppIcons.finish,
+    'streak3': AppIcons.lamp,
+    'ten': AppIcons.badgeTen,
+    'deep': AppIcons.badgeDeepFocus,
+    'hours5': AppIcons.timer,
   };
 
   Widget _badges(List<HistoryEntry> history) {
@@ -182,7 +182,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         for (final b in badges)
           _BadgePill(
             title: b.title,
-            icon: earned.contains(b.id) ? _badgeIcons[b.id]! : PhosphorIconsDuotone.lockSimple,
+            icon: earned.contains(b.id) ? _badgeIcons[b.id]! : AppIcons.badgeLocked,
             earned: earned.contains(b.id),
             onTap: () => ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                 content: Text(earned.contains(b.id)
@@ -236,7 +236,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         decoration: cardDecoration(context).copyWith(
                             borderRadius: BorderRadius.circular(12)),
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
-                          const PhosphorIcon(PhosphorIconsDuotone.check,
+                          const PhosphorIcon(AppIcons.done,
                               size: 16, color: AppColors.successText),
                           const SizedBox(width: 6),
                           Text('Account saved',
@@ -274,26 +274,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 GroupedList(children: [
                   if (!guest) ...[
                     SettingsRow(
-                      icon: PhosphorIconsDuotone.pencilSimple,
+                      icon: AppIcons.edit,
                       title: 'Display name',
                       value: name.isEmpty ? 'Add' : name,
                       onTap: () => showEditNameSheet(context),
                     ),
                     if (!verified)
                       SettingsRow(
-                        icon: PhosphorIconsDuotone.envelopeOpen,
+                        icon: AppIcons.verifyEmail,
                         title: 'Resend verification email',
                         onTap: () => _resendVerification(user?.email ?? ''),
                       ),
                   ],
                   if (guest)
                     SettingsRow(
-                      icon: PhosphorIconsDuotone.signIn,
+                      icon: AppIcons.signIn,
                       title: 'I already have an account',
                       onTap: () => _open(const SignInScreen()),
                     ),
                   SettingsRow(
-                    icon: PhosphorIconsDuotone.gearSix,
+                    icon: AppIcons.settings,
                     title: 'Settings',
                     onTap: () => _open(const SettingsScreen()),
                   ),
@@ -310,7 +310,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 /// One badge: coloured when earned, greyed with a lock while locked.
 class _BadgePill extends StatelessWidget {
   final String title;
-  final IconData icon;
+  final AppIcon icon;
   final bool earned;
   final VoidCallback onTap;
   const _BadgePill(

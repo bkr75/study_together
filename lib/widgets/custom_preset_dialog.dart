@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+import '../theme/app_icons.dart';
 import '../models/preset.dart';
 import '../theme/app_theme.dart';
 import 'ui.dart';
@@ -18,7 +18,7 @@ Future<Preset?> showCustomPresetDialog(BuildContext context) {
         Widget stepper(String title, String range, int value, List<int> items,
             void Function(int) onPick) {
           final i = items.indexOf(value);
-          Widget round(IconData icon, String label, int? to) => IconButton(
+          Widget round(AppIcon icon, String label, int? to) => IconButton(
                 tooltip: label,
                 style: IconButton.styleFrom(
                     backgroundColor: AppColors.lampSoft,
@@ -40,14 +40,14 @@ Future<Preset?> showCustomPresetDialog(BuildContext context) {
                           style: AppText.caption.copyWith(color: AppColors.mutedOnLight)),
                     ]),
               ),
-              round(PhosphorIconsDuotone.minus, 'Less $title',
+              round(AppIcons.decrease, 'Less $title',
                   i > 0 ? items[i - 1] : null),
               SizedBox(
                 width: 44,
                 child: Text('$value',
                     textAlign: TextAlign.center, style: AppText.h2),
               ),
-              round(PhosphorIconsDuotone.plus, 'More $title',
+              round(AppIcons.increase, 'More $title',
                   i < items.length - 1 ? items[i + 1] : null),
             ]),
           );
@@ -76,7 +76,7 @@ Future<Preset?> showCustomPresetDialog(BuildContext context) {
                     color: AppColors.lampSoft,
                     borderRadius: BorderRadius.circular(16)),
                 child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const PhosphorIcon(PhosphorIconsDuotone.lightbulb, size: 20),
+                  const PhosphorIcon(AppIcons.tip, size: 20),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(

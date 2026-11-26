@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+import 'package:study_together/theme/app_icons.dart';
 import 'package:study_together/screens/home_screen.dart';
 import 'package:study_together/screens/main_tabs.dart';
 import 'package:study_together/theme/app_theme.dart';
@@ -37,7 +37,7 @@ void main() {
     await pumpAt(tester, 360, 1.0, const Scaffold(body: Avatar(name: '  ')));
     expect(find.byType(Text), findsNothing);
     final icon = tester.widget<PhosphorIcon>(find.byType(PhosphorIcon));
-    expect(icon.icon, PhosphorIconsDuotone.lamp);
+    expect(icon.icon, AppIcons.lamp);
   });
 
   for (final w in widths) {

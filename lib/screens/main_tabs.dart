@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+import '../theme/app_icons.dart';
 import '../services/auth_service.dart';
 import '../services/motion_settings.dart';
 import '../theme/app_theme.dart';
@@ -68,9 +68,9 @@ class PillNav extends StatelessWidget {
   const PillNav({super.key, required this.index, required this.onSelect});
 
   static const _items = [
-    (PhosphorIconsDuotone.house, 'Home'),
-    (PhosphorIconsDuotone.path, 'Journey'),
-    (PhosphorIconsDuotone.user, 'Profile'),
+    (AppIcons.home, 'Home'),
+    (AppIcons.journey, 'Journey'),
+    (AppIcons.profile, 'Profile'),
   ];
 
   static const pillKey = Key('pillNav'); // the pill itself (tests measure it)

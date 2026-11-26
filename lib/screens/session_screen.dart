@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+import '../theme/app_icons.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import '../models/quick_messages.dart';
 import '../models/report_model.dart';
@@ -243,7 +243,7 @@ class _SessionScreenState extends State<SessionScreen> {
     showFigmaDialog<void>(
       context,
       dismissible: false,
-      icon: PhosphorIconsDuotone.userMinus,
+      icon: AppIcons.partnerLeft,
       background: AppColors.seaglassSoft, // the partner's hue
       title: "${_partnerName(s)}'s lamp went out. Yours is still lit.",
       body: 'They ended the session or lost their connection. You can finish '
@@ -266,7 +266,7 @@ class _SessionScreenState extends State<SessionScreen> {
   Future<void> _confirmEnd() async {
     final ok = await showFigmaDialog<bool>(
       context,
-      icon: PhosphorIconsDuotone.signOut,
+      icon: AppIcons.endSession,
       title: 'End session early?',
       body: 'Your partner will see that you left, and this session will count '
           'as ended early.',
@@ -358,8 +358,8 @@ class _SessionScreenState extends State<SessionScreen> {
                         child: Row(children: [
                           PhosphorIcon(
                               picked == r
-                                  ? PhosphorIconsDuotone.radioButton
-                                  : PhosphorIconsDuotone.circle,
+                                  ? AppIcons.radioOn
+                                  : AppIcons.radioOff,
                               color: picked == r
                                   ? AppColors.alert
                                   : mutedOf(context)),
