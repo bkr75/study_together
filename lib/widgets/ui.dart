@@ -540,6 +540,14 @@ class StatusChip extends StatelessWidget {
   }
 }
 
+/// Status chip for a session state; empty space while the state is unknown.
+Widget statusChipFor(String? state) => switch (state) {
+  'studying' => const StatusChip.studying(),
+  'break' => const StatusChip.onBreak(),
+  null => const SizedBox.shrink(), // not joined yet
+  _ => const StatusChip.ended(),
+};
+
 /// Streak chip: a small lit lamp + text.
 class StreakChip extends StatelessWidget {
   final String text;

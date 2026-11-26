@@ -208,7 +208,9 @@ class _SessionScreenState extends State<SessionScreen> {
         Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('Quick messages', style: AppText.h3),
+              // Quiet on purpose: an optional extra, the lamps are the screen.
+              Text('Quick messages',
+                  style: AppText.bodySmall.copyWith(color: mutedOf(context))),
               Text(hint, style: AppText.caption.copyWith(color: mutedOf(context))),
             ]),
           ),
@@ -423,18 +425,13 @@ class _SessionScreenState extends State<SessionScreen> {
   /// or uid: only the nickname or "Anonymous student".
   Widget _lampRow(SessionModel? s,
       {required String? myState,
+      required bool focus,
       required double poolFraction,
       required int? ignition,
       required List<DotState> dots}) {
     final partner = s?.partnerOf(_uid);
     final partnerState = _partnerLampState(s);
     final streak = s?.streaks[partner];
-    final Widget status = switch (partnerState) {
-      'studying' => const StatusChip.studying(),
-      'break' => const StatusChip.onBreak(),
-      null => const SizedBox.shrink(), // not joined yet
-      _ => const StatusChip.ended(),
-    };
     final mine = glowFor(myState);
     return Column(children: [
       // One breathing controller for the cycle dots (right under the timer),
@@ -446,10 +443,15 @@ class _SessionScreenState extends State<SessionScreen> {
           Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SizedBox(
-              width: 104,
-              child: LampWidget(
-                  state: myState, isMine: true, label: 'You', breath: breath),
+            LampSide(
+              lamp: LampWidget(
+                  state: myState,
+                  isMine: true,
+                  label: 'You',
+                  breath: breath,
+                  twoLineLabel: true),
+              // My chip follows my phase, also during the 3-2-1 ('off').
+              chipState: myState == null ? null : (focus ? 'studying' : 'break'),
             ),
             Expanded(
               child: Stack(alignment: Alignment.center, children: [
@@ -469,19 +471,16 @@ class _SessionScreenState extends State<SessionScreen> {
                   ),
               ]),
             ),
-            SizedBox(
-              width: 104,
-              child: Column(children: [
-                LampWidget(
-                    state: ignition != null && partnerState != 'ended'
-                        ? 'off' // dark until both ignite on the same frame
-                        : partnerState,
-                    isMine: false,
-                    label: _partnerName(s),
-                    breath: breath),
-                const SizedBox(height: 6),
-                FittedBox(fit: BoxFit.scaleDown, child: status),
-              ]),
+            LampSide(
+              lamp: LampWidget(
+                  state: ignition != null && partnerState != 'ended'
+                      ? 'off' // dark until both ignite on the same frame
+                      : partnerState,
+                  isMine: false,
+                  label: _partnerName(s),
+                  breath: breath,
+                  twoLineLabel: true),
+              chipState: partnerState,
             ),
           ],
         ),
@@ -563,6 +562,7 @@ class _SessionScreenState extends State<SessionScreen> {
                   const SizedBox(height: 8),
                   _lampRow(s,
                       myState: myState,
+                      focus: focus,
                       poolFraction: 1 - progress, // = remaining / phase length
                       ignition: ignition,
                       dots: s == null || elapsed == null

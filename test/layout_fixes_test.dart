@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:study_together/screens/home_screen.dart';
 import 'package:study_together/screens/main_tabs.dart';
 import 'package:study_together/theme/app_theme.dart';
+import 'package:study_together/widgets/lamp.dart';
 import 'package:study_together/widgets/ui.dart';
 
 // Phase 8.5 layout fixes, checked at the phone widths and text scales from
@@ -102,6 +103,45 @@ void main() {
         expect(last.bottom + 16, lessThanOrEqualTo(pill.top + 0.01));
         // ...and the pill itself sits above the 24 px gesture bar.
         expect(pill.bottom, lessThanOrEqualTo(800 - 24));
+      });
+
+      testWidgets('P5: "You" and partner have the same chip, aligned '
+          '(${w.toInt()} px, x$s)', (tester) async {
+        LampSide side(String label, bool mine, String state) => LampSide(
+              lamp: LampWidget(
+                  state: state,
+                  isMine: mine,
+                  label: label,
+                  twoLineLabel: true),
+              chipState: state,
+            );
+        await pumpAt(
+          tester,
+          w,
+          s,
+          Theme(
+            data: inkTheme(),
+            child: Scaffold(
+              body: Padding(
+                // Same insets and order as the Session screen's lamp row.
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                  side('You', true, 'studying'),
+                  const Expanded(child: SizedBox(height: 10)),
+                  side('Anonymous student', false, 'studying'),
+                ]),
+              ),
+            ),
+          ),
+        );
+        expect(tester.takeException(), isNull);
+        final chips = find.byType(StatusChip);
+        expect(chips, findsNWidgets(2));
+        final a = tester.getRect(chips.at(0)), b = tester.getRect(chips.at(1));
+        expect(a.top, closeTo(b.top, 0.01));
+        expect(a.height, closeTo(b.height, 0.01));
+        expect(find.text('Studying'), findsNWidgets(2));
       });
     }
   }

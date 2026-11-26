@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../services/glow_logic.dart';
 import '../services/motion_settings.dart';
 import '../theme/app_theme.dart';
+import 'ui.dart';
 
 // The "Two Lamps" (DESIGN.md 1 and 7). Everything is drawn with paths and
 // gradients: no image assets, no animation package.
@@ -88,6 +89,7 @@ class LampWidget extends StatelessWidget {
   final String? intentLabel; // filled in when intents are built
   final Animation<double>? breath; // null = static glow
   final double size;
+  final bool twoLineLabel; // keep room for 2 label lines (side-by-side lamps)
   const LampWidget({
     super.key,
     required this.state,
@@ -96,6 +98,7 @@ class LampWidget extends StatelessWidget {
     this.intentLabel,
     this.breath,
     this.size = 96,
+    this.twoLineLabel = false,
   });
 
   String get _spoken {
@@ -139,13 +142,20 @@ class LampWidget extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 6),
-          Text(
-            label,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-            style: AppText.label,
-          ),
+          Stack(alignment: Alignment.topCenter, children: [
+            // Invisible two-line text: reserves the height of the longest
+            // label, so "You" and "Anonymous student" end at the same y.
+            if (twoLineLabel)
+              const Opacity(
+                  opacity: 0, child: Text('.\n.', style: AppText.label)),
+            Text(
+              label,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: AppText.label,
+            ),
+          ]),
           if (intentLabel != null)
             Text(
               intentLabel!,
@@ -157,6 +167,25 @@ class LampWidget extends StatelessWidget {
       ),
     );
   }
+}
+
+/// One side of the session table: a lamp with its status chip under it.
+/// "You" and the partner both use it, so the two sides have the same width
+/// and their chips line up.
+class LampSide extends StatelessWidget {
+  final LampWidget lamp;
+  final String? chipState; // "studying" / "break" / "ended"; null = no chip
+  const LampSide({super.key, required this.lamp, required this.chipState});
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        width: 104,
+        child: Column(children: [
+          lamp,
+          const SizedBox(height: 6),
+          FittedBox(fit: BoxFit.scaleDown, child: statusChipFor(chipState)),
+        ]),
+      );
 }
 
 /// Paints the lamp on a 100 x 115 grid, scaled to the widget size.
