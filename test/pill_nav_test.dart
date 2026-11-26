@@ -28,4 +28,31 @@ void main() {
     expect(selected, 1);
     expect(find.byTooltip('Journey'), findsOneWidget);
   });
+
+  testWidgets('N2: a paper fade spans the full width behind the pill',
+      (tester) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(
+      theme: appTheme(),
+      home: Scaffold(
+          extendBody: true,
+          bottomNavigationBar: PillNav(index: 0, onSelect: (_) {})),
+    ));
+    final fade = find
+        .descendant(
+            of: find.byType(PillNav),
+            matching: find.byWidgetPredicate((w) =>
+                w is DecoratedBox &&
+                (w.decoration as BoxDecoration).gradient != null))
+        .first;
+    final box = tester.widget<DecoratedBox>(fade).decoration as BoxDecoration;
+    expect((box.gradient! as LinearGradient).colors.last, AppColors.paper);
+    final fadeRect = tester.getRect(fade);
+    final pill = tester.getRect(find.byKey(PillNav.pillKey));
+    expect(fadeRect.width, 360); // covers the sides of the pill
+    expect(fadeRect.top, lessThanOrEqualTo(pill.top));
+    expect(fadeRect.bottom, greaterThanOrEqualTo(pill.bottom));
+  });
 }

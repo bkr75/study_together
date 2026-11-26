@@ -83,10 +83,7 @@ void main() {
 
         // CTA fully above the floating pill.
         final cta = tester.getRect(find.widgetWithText(FilledButton, 'Light your lamp'));
-        final pill = tester.getRect(find
-            .descendant(
-                of: find.byType(PillNav), matching: find.byType(DecoratedBox))
-            .last);
+        final pill = tester.getRect(find.byKey(PillNav.pillKey));
         expect(cta.bottom, lessThanOrEqualTo(pill.top));
 
         // The chips are ONE row that scrolls sideways; Custom is last.

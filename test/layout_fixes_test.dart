@@ -130,10 +130,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
         final last = tester.getRect(find.byKey(const Key('last')));
-        final pill = tester.getRect(find
-            .descendant(
-                of: find.byType(PillNav), matching: find.byType(DecoratedBox))
-            .first);
+        final pill = tester.getRect(find.byKey(PillNav.pillKey));
         expect(last.bottom + 16, lessThanOrEqualTo(pill.top + 0.01));
         // ...and the pill itself sits above the 24 px gesture bar.
         expect(pill.bottom, lessThanOrEqualTo(800 - 24));

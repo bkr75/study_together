@@ -73,12 +73,27 @@ class PillNav extends StatelessWidget {
     (PhosphorIconsDuotone.user, 'Profile'),
   ];
 
+  static const pillKey = Key('pillNav'); // the pill itself (tests measure it)
+
   @override
-  Widget build(BuildContext context) => SafeArea(
+  Widget build(BuildContext context) => DecoratedBox(
+    // Paper fade behind the pill: content scrolling under it dissolves into
+    // the page, so cards never peek out at the pill's sides. The fade is
+    // solid paper from halfway down, including the gesture-bar inset.
+    decoration: BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        stops: const [0, 0.5],
+        colors: [AppColors.paper.withValues(alpha: 0), AppColors.paper],
+      ),
+    ),
+    child: SafeArea(
     top: false,
     child: Padding(
       padding: const EdgeInsets.fromLTRB(32, 4, 32, 12),
       child: DecoratedBox(
+        key: pillKey,
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(999),
@@ -137,6 +152,7 @@ class PillNav extends StatelessWidget {
           ),
         ),
       ),
+    ),
     ),
   );
 }
