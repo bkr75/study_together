@@ -1,14 +1,21 @@
 import 'package:flutter/widgets.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 // The ONLY file that imports the icon package. Screens and widgets use
 // AppIcons.* (names by meaning) and the PhosphorIcon widget re-exported here,
 // so the package can be swapped by editing this file and pubspec.yaml.
-export 'package:phosphor_flutter/phosphor_flutter.dart' show PhosphorIcon;
+//
+// Package: phosphoricons_flutter (Phosphor Icons, same icon fonts as the
+// old phosphor_flutter 2.1.0). The old package made its icons a subclass of
+// Flutter's IconData, which Flutter 3.44 / Dart 3.12 forbids (IconData is a
+// `final class`), so it no longer compiles. This one keeps duotone icons in
+// their own class that holds two plain IconData layers.
+export 'package:phosphoricons_flutter/phosphoricons_flutter.dart'
+    show PhosphorIcon;
 
-/// Type of every icon parameter in the app (all icons are duotone, except
-/// the row chevron).
-typedef AppIcon = IconData;
+/// Type of every icon parameter in the app: a two-layer duotone icon. The
+/// one regular icon (chevron) is a plain IconData; PhosphorIcon draws both.
+typedef AppIcon = PhosphorDuotoneIconData;
 
 /// Phosphor duotone icons (DESIGN.md 5), plus one regular-weight chevron.
 abstract final class AppIcons {
