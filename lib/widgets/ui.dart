@@ -253,7 +253,8 @@ class StatTile extends StatelessWidget {
   );
 }
 
-/// Avatar: guest (person icon on seaglass) or the nickname's initial.
+/// Avatar on a seaglass circle: the nickname's initial, or a small lamp
+/// glyph when there is no nickname (guests too).
 class Avatar extends StatelessWidget {
   final String? name;
   const Avatar({super.key, this.name});
@@ -261,22 +262,23 @@ class Avatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final n = name?.trim() ?? '';
-    if (n.isEmpty) {
-      return const IconTile.circle(
-        PhosphorIconsDuotone.user,
-        size: 96,
-        background: AppColors.seaglassSoft,
-      );
-    }
     return Container(
       width: 96,
       height: 96,
       alignment: Alignment.center,
       decoration: const BoxDecoration(
-        color: AppColors.lampSoft,
+        color: AppColors.seaglassSoft,
         shape: BoxShape.circle,
       ),
-      child: Text(n.characters.first.toUpperCase(), style: AppText.title),
+      child: n.isEmpty
+          ? const PhosphorIcon(
+              PhosphorIconsDuotone.lamp,
+              size: 40,
+              color: AppColors.ink,
+              duotoneSecondaryColor: AppColors.lamp,
+              duotoneSecondaryOpacity: 1,
+            )
+          : Text(n.characters.first.toUpperCase(), style: AppText.title),
     );
   }
 }

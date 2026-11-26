@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:study_together/screens/home_screen.dart';
 import 'package:study_together/screens/main_tabs.dart';
 import 'package:study_together/theme/app_theme.dart';
@@ -28,6 +29,17 @@ Future<void> pumpAt(WidgetTester tester, double width, double scale,
 }
 
 void main() {
+  testWidgets('P7: avatar shows the initial, or a lamp without a nickname',
+      (tester) async {
+    await pumpAt(tester, 360, 1.0,
+        const Scaffold(body: Avatar(name: 'sam')));
+    expect(find.text('S'), findsOneWidget);
+    await pumpAt(tester, 360, 1.0, const Scaffold(body: Avatar(name: '  ')));
+    expect(find.byType(Text), findsNothing);
+    final icon = tester.widget<PhosphorIcon>(find.byType(PhosphorIcon));
+    expect(icon.icon, PhosphorIconsDuotone.lamp);
+  });
+
   for (final w in widths) {
     for (final s in scales) {
       testWidgets('P1: Home header, no overflow, chip only with streak '
