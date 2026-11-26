@@ -242,3 +242,21 @@ P1, P2 and P5 each run 6 times: widths 320, 360 and 412 px, text scale 1.0 and 1
 | P7 | `Avatar` | Initial with a nickname, lamp glyph without | "sam", then "  " | "S"; then no text and the duotone lamp icon | same | Pass |
 
 Source: `flutter test` run, 164/164 passed in total (the 145 above + 19 Phase 8.5 runs: P1 ×6, P2 ×6, P5 ×6, P7 ×1).
+
+### Step 9.0 (`test/home_fit_test.dart`, `test/save_prompt_test.dart`, `test/layout_fixes_test.dart`, `test/pill_nav_test.dart`)
+
+H1 runs the real Home tab inside the real tab frame, with the app's bundled Fraunces and DM Sans fonts loaded (so line heights are real) and a fake history stream instead of Firebase. Phone: width × 640, 24 px status bar, no gesture bar. H1 and P8 run at 320, 360 and 412 px, text scale 1.0 and 1.3.
+
+| ID | Function/Feature | Test description | Input | Expected result | Actual result | Status |
+|---|---|---|---|---|---|---|
+| H1 | Home layout | No overflow; no "This week"; intent slot and last session present; CTA above the pill; chips in one sideways-scrolling row with Custom last; hero >= 112 px; no vertical scroll at 1.0; at 1.3 the end scrolls into view above the CTA | 1 completed session today (streak chip + last-session row) | as described | same (6/6). Measured: at 1.0 scroll extent 0 and hero 124 px at all widths; at 1.3 scroll extent 24 px (360, 412) and 54 px (320), hero 112 px | Pass |
+| S1 | `shouldShowSaveBanner` | Guest, completed, never shown | true, true, false | true | true | Pass |
+| S2 | `shouldShowSaveBanner` | Ended early | guest, not completed | false | false | Pass |
+| S3 | `shouldShowSaveBanner` | Account user | not guest, completed | false | false | Pass |
+| S4 | `shouldShowSaveBanner` | Already shown on this install | flag true | false | false | Pass |
+| S5 | `takeSaveBanner` | Once per install, flag stored | two calls, empty prefs | true, then false; `saveBannerShown` = true | same | Pass |
+| S6 | `takeSaveBanner` | Ended early does not use up the showing | ended early, then completed | false, then true | same | Pass |
+| P8 | `PartnerStreak` | Shown only from 1 day; long text fits | null, 0, 1, 365 | nothing for null/0; "1 day"; "365 days" inside the 24 px margins, no overflow | same (6/6) | Pass |
+| N2 | `PillNav` | Paper fade behind the pill | 360 px | gradient ends in `paper`, full 360 px wide, covers the pill vertically | same | Pass |
+
+Source: `flutter test` run, 183/183 passed in total (164 above + H1 ×6 + S1-S6 + P8 ×6 + N2).

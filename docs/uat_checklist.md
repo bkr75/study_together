@@ -74,7 +74,7 @@ Use a test email address you can open. The Email/Password sign-in method must be
 
 | # | Task | What should happen | Pass/Fail | Comments |
 |---|---|---|---|---|
-| 13 | Guest save-progress prompt | As a guest, finish one full session. A "Keep your streak safe" sheet appears; "Not now" closes it. The History tab shows the "History stays on this device" banner | | |
+| 13 | Guest save-progress prompt | As a guest, finish one full session. On the summary, below the stats, a "Save your progress" banner appears (no pop-up sheet). Journey shows the "History stays on this device" banner | | |
 | 14 | Create an account (upgrade the guest) | Profile → Create account: enter nickname, email, password (8+ characters), tick the box. "You're all set!" appears. History and streak from the guest are still there | | |
 | 15 | Edit nickname | Profile → Display name → change it → Save. The new name shows on Profile. In the next session the partner sees this nickname (never the email) | | |
 | 16 | Sign out and sign in | Settings → Sign out → confirm. The Welcome screen appears. Sign in with the same email and password (on the same or another device): the same history and streak appear | | |
@@ -129,7 +129,7 @@ Use a test email address you can open. The Email/Password sign-in method must be
 |---|---|---|---|---|
 | 46 | Pill navigation | The bottom bar is a floating rounded pill with three icons. The active one has a soft amber pill. Long-press shows "Home", "Journey", "Profile"; TalkBack reads "Home tab" etc. Nothing is hidden behind it at the bottom of each tab | | |
 | 47 | Timer and cycle dots | The countdown is very large and thin. Under it, one dot per cycle: finished cycles are light, the current one is amber and slowly pulses, later ones are faint | | |
-| 48 | Home | One dark lamp panel, duration pills (the chosen one dark), a pencil "Custom" pill, "This week" bars, one "Last session" row (tap opens Journey) and one dark "Light your lamp" button | | |
+| 48 | Home | One dark lamp panel, duration pills (the chosen one dark), a pencil "Custom" pill, one "Last session" row (tap opens Journey) and one dark "Light your lamp" button. (The "This week" bars moved to Journey in step 9.0) | | |
 | 49 | Custom pill | Tap "Custom", choose 40 / 8 / 3. The pill shows "40/8 ×3" and the lamp panel shows the same settings | | |
 | 50 | Journey D / W / M | Switch D, W, M: the big numbers change (sessions, focused); W shows Monday to Sunday bars with letters; M shows one thin bar per day. A range with no sessions shows "No sessions yet" between two thin lines | | |
 | 51 | Profile | Order: name, three tiles (Total focus, Together, Best streak), badges, then a list ending with Settings | | |
@@ -147,3 +147,13 @@ Use a test email address you can open. The Email/Password sign-in method must be
 | 58 | Session sides | Under your lamp and your partner's lamp there is the same kind of status chip, at the same height. The Quick messages header is small grey text; the switch and buttons still work | | |
 | 59 | Home hero | Two dark lamps (yours, and a fainter "Partner" one) and a few very faint dots like stars. Nothing moves | | |
 | 60 | Avatar | Profile shows a small lamp on a sea-green circle (guest or no nickname), or the nickname's first letter | | |
+
+## 10. Step 9.0 (real phone; also try Settings → Display → Font size larger)
+
+| # | Task | What should happen | Pass/Fail | Comments |
+|---|---|---|---|---|
+| 61 | Home on one screen | On a ~360 x 640 phone at normal font size, Home does not scroll. The lamp panel gets smaller rather than pushing things off. There is no "This week" chart. With a larger font size Home scrolls, and the last row is never cut off by the "Light your lamp" button (it fades out above it) | | |
+| 62 | One chip row | The session-length pills are on one line; swipe sideways to reach "Custom" (last). There is an empty row under them (kept for a later feature) | | |
+| 63 | Summary banner | New install as a guest: end a session early. No banner. Then complete a full session: a "Save your progress" banner appears below the stats, with an outlined "Create account" button (no pop-up). Complete another session: the banner does not appear again | | |
+| 64 | Partner's streak | With a partner who has no streak, nothing is shown under the lamps. With a partner who has a streak, "Partner's streak: N days" appears | | |
+| 65 | Nav fade | On Journey or Profile scroll so cards pass under the floating pill: they fade into the page and do not show at the pill's sides | | |

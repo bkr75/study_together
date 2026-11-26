@@ -273,3 +273,15 @@ Found by the student on a real phone after Phase 8. No change to pairing, timer,
 
 ### Checks after Phase 8.5
 - `flutter analyze`: no issues. `flutter test`: 164/164 passed. `flutter build apk` succeeded (`build/app/outputs/flutter-apk/app-release.apk`, 49.5 MB). Not run in a browser or on a phone in this phase (UAT tasks 54-60).
+
+## Step 9.0: Home on one screen, inline save banner, quieter streaks (before Phase 9)
+No data-model, rules or dependency change.
+- **Home fits one screen** (`home_screen.dart`, `PaperFade` in `ui.dart`): the "This week" strip was removed (Journey shows it). The duration pills are one sideways-scrolling row, with Custom last. A fixed 48 dp row is reserved for the Phase 9 intent chips, so adding them later will not push the layout. The page is a `FillScroll` column: when everything fits, the lamp hero (an `Expanded`) takes the spare height and its content scales down (`FittedBox`); when the text is large, the page scrolls instead. The hero lives in a Stack with only a `Positioned` child, so it reports just its 112 dp minimum to the layout; that is what allows it to shrink. The CTA is pinned above the nav, with a 24 dp paper fade above it so scrolled text is never cut mid-line. Measured in the widget test with the real fonts at 360 x 640: no scrolling, hero 124 dp.
+- **Summary save banner** (`save_prompt.dart`): the "Keep your streak safe" bottom sheet was removed. Guests see the Profile's "Save your progress" banner inline, below the stats. It appears only after a completed session and only once per install: a local flag in shared_preferences (the same package as Reduce motion; nothing goes to Firebase). The rule is the pure function `shouldShowSaveBanner`. On ink the banner uses an outlined button, because the Summary already has its one filled button.
+- **Partner's streak** (`PartnerStreak` in `ui.dart`): shown under the lamps only from 1 day; 0 or unknown shows nothing.
+- **Nav fade** (`PillNav`): a paper gradient behind the floating pill (solid from halfway down), so cards scrolling underneath do not show at its sides.
+- **Tests:** H1 (real Home, real fonts), S1-S6, P8, N2.
+- **Screenshots:** Home at normal and large font size, Summary with the banner.
+
+### Checks after step 9.0
+- `flutter analyze`: no issues. `flutter test`: 183/183 passed. `flutter build apk` succeeded (`build/app/outputs/flutter-apk/app-release.apk`, 49.5 MB). Not run on a phone or in a browser (UAT tasks 61-65).
