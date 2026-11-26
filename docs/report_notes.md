@@ -332,3 +332,15 @@ Visual and interaction only; no data-model, rules, pairing or timer change (DESI
 
 ### Checks after Phase 10.3
 - `flutter analyze`: no issues. `flutter test`: 200/200 passed. Home was rendered with the real fonts in a temporary widget test (360 x 640 empty, 412 x 860 with history, 412 x 860 mid-pull) and checked by eye; that test was deleted. Not yet tried on a phone: the feel of the pull (56 px travel, 60% threshold) should be checked during UAT.
+
+## Phase 10.4: Night pages (Journey, Profile) + Profile night sky
+Visual only; reads the same history as before, no data-model, rules or dependency change (DESIGN.md 14).
+- **Requirement:** FR4 (session history and streak tracking, shown on Journey and Profile); IR 2.4.9 accessibility (labels, colour never the only signal); the "visible sense of progress" lesson from Forest and Pogether in IR 2.3.7, kept lightweight as IR 2.2.7 asks.
+- **Files and key names:** `lib/services/sky_logic.dart` (`starSpot`, `skyStars`, `lampsLit`, `SkyStar`, `maxStars`), `lib/widgets/night_sky.dart` (`NightSky`, `NightSkyPainter`), `lib/screens/history_screen.dart` (ink theme; `BarChart`, `HistoryRow` follow the theme), `lib/screens/profile_screen.dart` (ink theme via `_page`, `_good`, night sky, badges), `lib/widgets/ui.dart` (`GroupedList`, `SettingsRow`, `Avatar` follow the theme), `lib/screens/main_tabs.dart` (`PillNav` night on all tabs).
+- **How it works (plain English):** Journey and Profile are wrapped in the dark theme, so the whole app outside settings now feels like one room at night. Some shared widgets used fixed light colours; they now ask the theme which colours to use (`isInk(context)`, `mutedOf(context)`), so the same widget is correct on the dark tabs and on the light Settings screen. The night sky turns the user's own history into a picture: each session becomes a star. A star's position comes from a hash of the session id (FNV-1a), so a session always lands on the same spot, on every phone, without storing any position in Firebase. Finished sessions are bright stars with a soft glow, sessions ended early are small dim stars; the number above counts the finished ones ("26 lamps lit").
+- **Why a hash and not random:** a random position would move the stars every time the page is opened; Dart's own `String.hashCode` is not guaranteed to be the same on every platform, so a small fixed hash is used.
+- **Screenshots for the report:** Journey (week chart, session list) and Profile (night sky, badges) on a phone with some history.
+- **Tests:** K1-K5 (`test/sky_logic_test.dart`); N2 updated (Journey nav now on ink).
+
+### Checks after Phase 10.4
+- `flutter analyze`: no issues. `flutter test`: 205/205 passed. The night sky, the week chart and the session list were rendered on the ink theme with the real fonts in a temporary widget test and checked by eye; that test was deleted. The full Journey and Profile pages need Firebase, so they were not rendered; check them on the phone.

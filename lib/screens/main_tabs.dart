@@ -77,11 +77,12 @@ class PillNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Home is the room at night (DESIGN.md 13), so on Home the pill sits on
-    // the desk: ink pill, star icons. The other tabs keep the paper pill.
-    final night = index == 0;
-    final page = night ? AppColors.inkRaised : AppColors.paper;
-    final pillColor = night ? AppColors.ink : AppColors.surface;
+    // All three tabs are night pages (DESIGN.md 13-14). On Home the pill sits
+    // on the desk (inkRaised), so it is ink; on Journey and Profile the page
+    // is ink, so the pill is the raised ink. Star / muted icons either way.
+    final onDesk = index == 0;
+    final page = onDesk ? AppColors.inkRaised : AppColors.ink;
+    final pillColor = onDesk ? AppColors.ink : AppColors.inkRaised;
     return DecoratedBox(
     // Page-coloured fade behind the pill: content scrolling under it
     // dissolves into the page, so cards never peek out at the pill's sides.
@@ -103,8 +104,7 @@ class PillNav extends StatelessWidget {
         decoration: BoxDecoration(
           color: pillColor,
           borderRadius: BorderRadius.circular(999),
-          border: Border.all(
-              color: night ? AppColors.lineOnDark : AppColors.line),
+          border: Border.all(color: AppColors.lineOnDark),
           boxShadow: [
             BoxShadow(
               color: AppColors.ink.withValues(alpha: 0.10),
@@ -147,10 +147,8 @@ class PillNav extends StatelessWidget {
                           child: PhosphorIcon(
                             icon,
                             color: i == index
-                                ? (night ? AppColors.star : AppColors.ink)
-                                : (night
-                                    ? AppColors.mutedOnDark
-                                    : AppColors.mutedOnLight),
+                                ? AppColors.star
+                                : AppColors.mutedOnDark,
                           ),
                         ),
                       ),

@@ -34,10 +34,10 @@ void main() {
     expect(find.byTooltip('Journey'), findsOneWidget);
   });
 
-  // Home is the room at night (desk colour); Journey and Profile are paper.
+  // Home: the pill sits on the desk; Journey and Profile: on the ink page.
   for (final (index, page) in [
     (0, AppColors.inkRaised),
-    (1, AppColors.paper),
+    (1, AppColors.ink),
   ]) {
     testWidgets('N2: a page-coloured fade spans the full width behind the '
         'pill (tab $index)', (tester) async {

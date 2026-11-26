@@ -304,3 +304,16 @@ Source: `flutter test` run, 196/196 passed in total (193 above + R7 + R8 ×2).
 | N2 (updated) | `PillNav` | Page-coloured fade spans the full width behind the pill | tab 0 and tab 1 at 360 px | fade ends in `inkRaised` on Home, `paper` on Journey; 360 px wide; covers the pill | same for both | Pass |
 
 Source: `flutter test` run, 200/200 passed in total (196 above + R9 + R10 + R11 + N2 for the second tab).
+
+### Phase 10.4 Night pages + Profile night sky (`test/sky_logic_test.dart`; N2 updated)
+
+| ID | Function/Feature | Test description | Input | Expected result | Actual result | Status |
+|---|---|---|---|---|---|---|
+| K1 | `starSpot` | Same session id, same spot | "-Nabc123" twice | equal positions | equal | Pass |
+| K2 | `starSpot` | Every spot inside the 6% margin | 500 ids | x and y in 0.06..0.94 | all inside | Pass |
+| K3 | `starSpot` | Sessions spread out | 200 ids | 200 different spots | 200 | Pass |
+| K4 | `skyStars`, `lampsLit` | Completed = lit, ended early = dim; lamps lit counts completed only | 3 entries (done, early, done); empty list | lit = [true, false, true]; lampsLit 2; empty -> 0 and no stars | same | Pass |
+| K5 | `skyStars` | At most 120 stars, newest kept | 150 entries, newest first | 120 stars, first = newest entry's spot | same | Pass |
+| N2 (updated) | `PillNav` | Fade behind the pill matches the page | tab 0, tab 1 at 360 px | inkRaised on Home, ink on Journey; full width; covers the pill | same | Pass |
+
+Source: `flutter test` run, 205/205 passed in total (200 above + K1-K5).

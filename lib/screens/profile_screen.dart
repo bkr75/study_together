@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import '../theme/app_icons.dart';
 import '../models/history_entry.dart';
 import '../services/auth_service.dart';
@@ -9,6 +10,7 @@ import '../services/history_service.dart';
 import '../services/streak_logic.dart';
 import '../services/validators.dart';
 import '../theme/app_theme.dart';
+import '../widgets/night_sky.dart';
 import '../widgets/ui.dart';
 import 'create_account_screen.dart';
 import 'settings_screen.dart';
@@ -68,7 +70,7 @@ class _EditNameSheetState extends State<_EditNameSheet> {
               const SizedBox(height: 8),
               Text(
                   'Partners only see this nickname. You can change it anytime.',
-                  style: AppText.bodySmall.copyWith(color: AppColors.mutedOnLight)),
+                  style: AppText.bodySmall.copyWith(color: mutedOf(context))),
               const SizedBox(height: 16),
               AppTextField(
                 label: 'Nickname',
@@ -136,6 +138,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void _open(Widget screen) =>
       Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
 
+  /// success is a dark-only colour; on paper the darker successText.
+  static Color _good(BuildContext context) =>
+      isInk(context) ? AppColors.success : AppColors.successText;
+
   /// DESIGN.md 11.10: total focus, together, best streak. Every session is
   /// with a partner, so "together" is shown as the number of sessions (a
   /// separate "together minutes" would only repeat total focus).
@@ -193,8 +199,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
     ]);
   }
 
+  // Night page (DESIGN.md 14): the ink Theme sits ABOVE the page, so the
+  // page's contexts, its sheets and its snackbars are ink too.
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.light,
+        child: Theme(data: inkTheme(), child: Builder(builder: _page)),
+      );
+
+  Widget _page(BuildContext context) {
     // userChanges() also fires after a nickname change or account upgrade.
     return StreamBuilder<User?>(
       stream: FirebaseAuth.instance.userChanges(),
@@ -204,6 +217,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         final guest = user?.isAnonymous ?? true;
         final name = user?.displayName?.trim() ?? '';
         final verified = user?.emailVerified ?? false;
+        final muted = mutedOf(context);
         return Scaffold(
           body: SafeArea(
             bottom: false, // tabBottomInset keeps the last row above the nav
@@ -221,7 +235,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ? 'Your data is saved on this device only.'
                         : user?.email ?? '',
                     textAlign: TextAlign.center,
-                    style: AppText.bodySmall.copyWith(color: AppColors.mutedOnLight)),
+                    style: AppText.bodySmall.copyWith(color: muted)),
                 if (!guest) ...[
                   const SizedBox(height: 6),
                   Wrap(
@@ -232,16 +246,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       Container(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 12, vertical: 5),
-                        // White, not a seaglass tint: successText needs 4.5:1.
+                        // A card, not a seaglass tint, so the green text
+                        // keeps 4.5:1 (success on inkRaised, the dark-only
+                        // green; successText on paper).
                         decoration: cardDecoration(context).copyWith(
                             borderRadius: BorderRadius.circular(12)),
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
-                          const PhosphorIcon(AppIcons.done,
-                              size: 16, color: AppColors.successText),
+                          PhosphorIcon(AppIcons.done,
+                              size: 16, color: _good(context)),
                           const SizedBox(width: 6),
                           Text('Account saved',
                               style: AppText.caption
-                                  .copyWith(color: AppColors.successText)),
+                                  .copyWith(color: _good(context))),
                         ]),
                       ),
                       // Information only: unverified users can use everything.
@@ -264,11 +280,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ],
                 StreamBuilder<List<HistoryEntry>>(
                   stream: _history,
-                  builder: (context, snap) => Column(children: [
-                    _stats(snap.data ?? const []),
-                    const SizedBox(height: 14),
-                    _badges(snap.data ?? const []),
-                  ]),
+                  builder: (context, snap) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _stats(snap.data ?? const []),
+                      const SizedBox(height: 24),
+                      NightSky(snap.data ?? const []),
+                      const SizedBox(height: 24),
+                      _badges(snap.data ?? const []),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 24),
                 GroupedList(children: [
@@ -330,7 +351,9 @@ class _BadgePill extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             constraints: const BoxConstraints(minHeight: 48), // touch target
-            // Earned = lit (lamp tint); locked = plain white card.
+            // Earned = lit (lamp tint, lamp-coloured icon, text in the text
+            // colour); locked = plain card, muted, with a lock icon. The
+            // icon shape differs too, so colour is not the only signal.
             decoration: earned
                 ? BoxDecoration(
                     color: AppColors.lampSoft,
@@ -338,12 +361,19 @@ class _BadgePill extends StatelessWidget {
                 : cardDecoration(context)
                     .copyWith(borderRadius: BorderRadius.circular(12)),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              PhosphorIcon(icon,
-                  size: 18, color: earned ? AppColors.ink : AppColors.mutedOnLight),
+              earned
+                  ? PhosphorIcon(icon,
+                      size: 18,
+                      color: Theme.of(context).colorScheme.onSurface,
+                      duotoneSecondaryColor: AppColors.lamp,
+                      duotoneSecondaryOpacity: 1)
+                  : PhosphorIcon(icon, size: 18, color: mutedOf(context)),
               const SizedBox(width: 6),
               Text(title,
                   style: AppText.caption.copyWith(
-                      color: earned ? AppColors.ink : AppColors.mutedOnLight)),
+                      color: earned
+                          ? Theme.of(context).colorScheme.onSurface
+                          : mutedOf(context))),
             ]),
           ),
         ),

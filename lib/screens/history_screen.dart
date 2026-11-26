@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import '../theme/app_icons.dart';
 import '../models/history_entry.dart';
 import '../services/history_logic.dart';
@@ -87,9 +88,11 @@ class _HistoryScreenState extends State<HistoryScreen> {
         SegmentedButton<StatsRange>(
           showSelectedIcon: false,
           style: SegmentedButton.styleFrom(
-            selectedBackgroundColor: AppColors.ink,
-            selectedForegroundColor: AppColors.star,
-            side: const BorderSide(color: AppColors.mutedOnLight),
+            // On the night page: selected = lit (lamp fill, ink text 8.5:1).
+            selectedBackgroundColor: AppColors.lamp,
+            selectedForegroundColor: AppColors.ink,
+            foregroundColor: AppColors.star,
+            side: const BorderSide(color: AppColors.mutedOnDark),
             minimumSize: const Size(0, 48),
           ),
           segments: const [
@@ -153,17 +156,24 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        bottom: false, // tabBottomInset keeps the end above the nav
-        child: StreamBuilder<List<HistoryEntry>>(
-          stream: _history,
-          builder: (context, snap) {
-            if (!snap.hasData) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            return snap.data!.isEmpty ? _empty() : _list(snap.data!);
-          },
+    // Night page (DESIGN.md 14): the same ink as the room on Home.
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Theme(
+        data: inkTheme(),
+        child: Scaffold(
+          body: SafeArea(
+            bottom: false, // tabBottomInset keeps the end above the nav
+            child: StreamBuilder<List<HistoryEntry>>(
+              stream: _history,
+              builder: (context, snap) {
+                if (!snap.hasData) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                return snap.data!.isEmpty ? _empty() : _list(snap.data!);
+              },
+            ),
+          ),
         ),
       ),
     );
@@ -206,6 +216,9 @@ class BarChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final top = minutes.fold(0, (a, b) => a > b ? a : b);
+    // Today: ink on paper, lamp on ink (Journey); other days muted (3:1+).
+    final today = isInk(context) ? AppColors.lamp : AppColors.ink;
+    final other = mutedOf(context);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
@@ -226,10 +239,7 @@ class BarChart extends StatelessWidget {
                     // A 4px stub keeps empty days visible as a baseline.
                     height: top == 0 ? 4 : 4 + (maxBar - 4) * minutes[i] / top,
                     decoration: BoxDecoration(
-                      // Today ink, other days mutedOnLight (bars need 3:1).
-                      color: i == highlight
-                          ? AppColors.ink
-                          : AppColors.mutedOnLight,
+                      color: i == highlight ? today : other,
                       borderRadius: BorderRadius.circular(6),
                     ),
                   ),
@@ -240,9 +250,7 @@ class BarChart extends StatelessWidget {
                     overflow: TextOverflow.visible,
                     softWrap: false,
                     style: AppText.caption.copyWith(
-                        color: i == highlight
-                            ? AppColors.ink
-                            : AppColors.mutedOnLight)),
+                        color: i == highlight ? today : other)),
               ]),
             ),
           ),
@@ -300,6 +308,9 @@ class HistoryRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final h = entry;
     final custom = h.presetId.startsWith('c');
+    // success is a dark-only colour; on paper the darker successText.
+    final good = isInk(context) ? AppColors.success : AppColors.successText;
+    final muted = mutedOf(context);
     return InkWell(
       onTap: onTap,
       child: ConstrainedBox(
@@ -310,7 +321,7 @@ class HistoryRow extends StatelessWidget {
             PhosphorIcon(
               h.completed ? AppIcons.done : AppIcons.cancel,
               size: 22,
-              color: h.completed ? AppColors.successText : AppColors.mutedOnLight,
+              color: h.completed ? good : muted,
             ),
             const SizedBox(width: 16),
             Expanded(
@@ -322,15 +333,12 @@ class HistoryRow extends StatelessWidget {
                         style: AppText.bodyLarge),
                     Text(
                         '$day · ${_two(h.startedAt.hour)}:${_two(h.startedAt.minute)}',
-                        style: AppText.bodySmall
-                            .copyWith(color: AppColors.mutedOnLight)),
+                        style: AppText.bodySmall.copyWith(color: muted)),
                   ]),
             ),
             Text(h.completed ? 'Completed' : 'Ended early',
-                style: AppText.caption.copyWith(
-                    color: h.completed
-                        ? AppColors.successText
-                        : AppColors.mutedOnLight)),
+                style: AppText.caption
+                    .copyWith(color: h.completed ? good : muted)),
           ]),
         ),
       ),

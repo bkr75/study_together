@@ -141,11 +141,15 @@ class GroupedList extends StatelessWidget {
     children: [
       if (title != null) SectionLabel(title!),
       Material(
-        color: AppColors.surfaceMuted,
+        // Paper: muted grey group; ink (Journey, Profile): the raised ink.
+        color: isInk(context) ? AppColors.inkRaised : AppColors.surfaceMuted,
         clipBehavior: Clip.antiAlias, // keeps tap ripples inside the corners
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
-          side: const BorderSide(color: AppColors.line, width: 0.5),
+          side: BorderSide(
+            color: isInk(context) ? AppColors.lineOnDark : AppColors.line,
+            width: 0.5,
+          ),
         ),
         child: Column(
           children: [
@@ -203,10 +207,10 @@ class SettingsRow extends StatelessWidget {
               const SizedBox(width: 8),
               // Regular weight: the duotone caret's filled layer looked
               // like a triangle at this size.
-              const PhosphorIcon(
+              PhosphorIcon(
                 AppIcons.chevron,
                 size: 18,
-                color: AppColors.mutedOnLight,
+                color: mutedOf(context),
               ),
             ],
           ],
@@ -290,10 +294,11 @@ class Avatar extends StatelessWidget {
         shape: BoxShape.circle,
       ),
       child: n.isEmpty
-          ? const PhosphorIcon(
+          ? PhosphorIcon(
               AppIcons.lamp,
               size: 40,
-              color: AppColors.ink,
+              // Outline in the text colour: ink on paper, star on ink.
+              color: Theme.of(context).colorScheme.onSurface,
               duotoneSecondaryColor: AppColors.lamp,
               duotoneSecondaryOpacity: 1,
             )

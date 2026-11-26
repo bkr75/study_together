@@ -123,3 +123,12 @@ Overrides section 3 for Home only (Journey and Profile stay paper for now) and t
 4. **Window on the wall.** The stars and a crescent moon are only seen through a window (top right, above the lamp shades, `DeskGeometry.window`); they fade as the room fills with light. No window when the wall is too short (e.g. Home on a 360 x 640 phone). New token `AppColors.night` (#151A30) for the sky in the window.
 5. **Nav on Home.** The floating pill switches to its night look on Home: ink pill, star/muted icons, desk-coloured fade. Paper look on the other tabs.
 6. Requirements kept: FR4 (presets + Custom, history access), streak on Home (small, secondary as in IR 2.2.7), IR 2.4.9 accessibility (labels on every control, colour never the only signal, contrast), Home still fits 360 x 640 at text x1.0 with no scrolling (test H1).
+
+## 14. Night pages: Journey and Profile (approved by the student, 26 Nov 2026)
+All three tabs are now night pages; sections 3 and 11 are overridden for Journey and Profile. Pushed screens (Settings, Privacy, sign in, create account) stay paper for now.
+1. Journey and Profile use the ink theme with a light status bar (the Theme sits above the page, so sheets, dialogs and snackbars opened from them are ink too).
+2. Shared widgets follow the theme instead of fixed paper colours: `GroupedList` (inkRaised + lineOnDark on ink), `SettingsRow` chevron, `HistoryRow` (success / successText by theme, muted by theme), `BarChart` (today = lamp on ink, ink on paper), `Avatar` outline. They still look exactly as before on paper (Settings).
+3. Journey's D / W / M control: selected = lamp fill with ink text (8.5:1), others star text, mutedOnDark border.
+4. **Night sky on Profile** (the constellation of section 6 and 11.9, now built): "N lamps lit" as a big number, then a window onto the sky with one star per session in the user's own history: completed = bright star with a soft amber glow, ended early = small dim star (size AND brightness differ, not colour alone). Positions come from `starSpot(sessionId)` (FNV-1a hash, the same on every phone); at most 120 stars, newest kept. One sentence for screen readers. Order on Profile: identity -> stats -> night sky -> badges -> settings rows (11.10).
+5. Badges on ink: earned = lamp tint, duotone icon lit in amber, text in the text colour; locked = card, muted text, lock icon.
+6. Nav pill: night look on every tab (ink pill on the desk colour on Home; raised-ink pill on the ink page of Journey and Profile).
