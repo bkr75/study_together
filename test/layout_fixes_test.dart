@@ -42,6 +42,28 @@ void main() {
 
   for (final w in widths) {
     for (final s in scales) {
+      testWidgets("P8: Partner's streak only from 1 day "
+          '(${w.toInt()} px, x$s)', (tester) async {
+        Widget at(int? n) => Theme(
+            data: inkTheme(),
+            child: Scaffold(
+                body: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    child: Center(child: PartnerStreak(n)))));
+        for (final n in [null, 0]) {
+          await pumpAt(tester, w, s, at(n));
+          expect(find.byType(StreakChip), findsNothing, reason: 'streak $n');
+        }
+        await pumpAt(tester, w, s, at(1));
+        expect(find.text("Partner's streak: 1 day"), findsOneWidget);
+        await pumpAt(tester, w, s, at(365));
+        expect(tester.takeException(), isNull);
+        expect(find.text("Partner's streak: 365 days"), findsOneWidget);
+        final chip = tester.getRect(find.byType(StreakChip));
+        expect(chip.left, greaterThanOrEqualTo(24 - 0.01));
+        expect(chip.right, lessThanOrEqualTo(w - 24 + 0.01));
+      });
+
       testWidgets('P1: Home header, no overflow, chip only with streak '
           '(${w.toInt()} px, x$s)', (tester) async {
         await pumpAt(

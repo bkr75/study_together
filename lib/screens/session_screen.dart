@@ -486,10 +486,7 @@ class _SessionScreenState extends State<SessionScreen> {
         ),
         ]),
       ),
-      if (streak != null) ...[
-        const SizedBox(height: 10),
-        StreakChip("Partner's streak: $streak day${streak == 1 ? '' : 's'}"),
-      ],
+      PartnerStreak(streak),
     ]);
   }
 

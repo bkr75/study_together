@@ -614,6 +614,25 @@ class StreakChip extends StatelessWidget {
   );
 }
 
+/// "Partner's streak: N days" under the lamps, only when the partner has a
+/// streak (>= 1). A 0 or a missing value shows nothing at all.
+class PartnerStreak extends StatelessWidget {
+  final int? streak;
+  const PartnerStreak(this.streak, {super.key});
+  @override
+  Widget build(BuildContext context) {
+    final n = streak;
+    if (n == null || n < 1) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: FittedBox(
+        fit: BoxFit.scaleDown, // long text at large scale stays on one line
+        child: StreakChip("Partner's streak: $n day${n == 1 ? '' : 's'}"),
+      ),
+    );
+  }
+}
+
 /// A full-height column that still scrolls on small phones or when the
 /// keyboard is open, so Spacer() can push buttons to the bottom.
 class FillScroll extends StatelessWidget {
