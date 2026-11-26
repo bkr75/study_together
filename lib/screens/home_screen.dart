@@ -18,11 +18,13 @@ import 'waiting_screen.dart';
 void goHome(BuildContext context) => Navigator.pushAndRemoveUntil(
     context, MaterialPageRoute(builder: (_) => const MainTabs()), (_) => false);
 
-/// Home (DESIGN.md 6 and 11): greeting + streak, one lamp hero, duration
-/// pills, this week's strip, the last session, and ONE filled button.
+/// Home (DESIGN.md 6 and 11): greeting + streak, one lamp hero, a row of
+/// duration pills, a reserved intent row, the last session, and ONE filled
+/// button. Fits one 360 x 640 screen without scrolling.
 class HomeScreen extends StatefulWidget {
   final VoidCallback onOpenJourney; // switches to the Journey tab
-  const HomeScreen({super.key, required this.onOpenJourney});
+  final Stream<List<HistoryEntry>>? history; // tests pass a fake; null = Firebase
+  const HomeScreen({super.key, required this.onOpenJourney, this.history});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -31,7 +33,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   Preset _selected = presets.first;
   Preset? _custom; // last custom choice, shown inside the "Custom" pill
-  late final Stream<List<HistoryEntry>> _history =
+  late final Stream<List<HistoryEntry>> _history = widget.history ??
       watchHistory(FirebaseAuth.instance.currentUser!.uid);
 
   String get _greeting {
@@ -52,22 +54,43 @@ class _HomeScreenState extends State<HomeScreen> {
   /// The hero: an ink "night table" with my lamp and a faint partner lamp,
   /// both unlit, under a few static stars. The filled button below lights
   /// mine (= starts looking for a partner). Nothing here animates.
+  ///
+  /// Its height is flexible: it takes the space left on the screen (at least
+  /// 112) and its content shrinks to fit, so Home needs no scrolling on a
+  /// 360 x 640 phone. Only a Positioned child is in the Stack, so the hero
+  /// reports no height of its own to the layout (see FillScroll).
   Widget _hero() {
     final p = _selected;
-    return Theme(
-      data: inkTheme(),
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
-        decoration: BoxDecoration(
-          color: AppColors.ink,
-          borderRadius: BorderRadius.circular(28), // hero radius
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 112),
+      child: Stack(children: [
+        Positioned.fill(
+          child: Theme(
+            data: inkTheme(),
+            child: Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: AppColors.ink,
+                borderRadius: BorderRadius.circular(28), // hero radius
+              ),
+              child: CustomPaint(
+                painter: const _StarsPainter(),
+                child: Center(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown, // never larger, smaller if needed
+                    child: _heroContent(p),
+                  ),
+                ),
+              ),
+            ),
+          ),
         ),
-        child: Column(children: [
-          SizedBox(
-            width: double.infinity,
-            child: CustomPaint(
-              painter: const _StarsPainter(),
-              child: Row(
+      ]),
+    );
+  }
+
+  Widget _heroContent(Preset p) => Column(mainAxisSize: MainAxisSize.min, children: [
+          Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
@@ -93,8 +116,6 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                 ],
-              ),
-            ),
           ),
           const SizedBox(height: 8),
           Text(
@@ -102,15 +123,15 @@ class _HomeScreenState extends State<HomeScreen> {
               '${p.cycles} cycle${p.cycles == 1 ? '' : 's'}',
               textAlign: TextAlign.center,
               style: AppText.bodySmall.copyWith(color: AppColors.mutedOnDark)),
-        ]),
-      ),
-    );
-  }
+        ]);
 
   Widget _durations() {
     final custom = _custom;
     final customOn = custom != null && _selected == custom;
-    return Wrap(spacing: 8, runSpacing: 8, children: [
+    // ONE row that scrolls sideways, so more chips never add a second line.
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(spacing: 8, children: [
       for (final p in presets)
         _Pill(
           label: '${p.focusMin}/${p.breakMin}',
@@ -130,27 +151,7 @@ class _HomeScreenState extends State<HomeScreen> {
         selected: customOn,
         onTap: _pickCustom,
       ),
-    ]);
-  }
-
-  Widget _week(List<HistoryEntry> history, DateTime now) {
-    final minutes = minutesPerDay(history, StatsRange.week, now);
-    final monday = rangeStart(StatsRange.week, now);
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Row(children: [
-        const Expanded(child: SectionLabel('This week')),
-        Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: Text('${formatMinutes(minutes.fold(0, (a, b) => a + b))} focused',
-              style: AppText.caption.copyWith(color: AppColors.mutedOnLight)),
-        ),
-      ]),
-      WeekChart(minutes,
-          today: DateTime(monday.year, monday.month, monday.day + 6),
-          highlight: now.weekday - 1,
-          showValues: false,
-          maxBar: 28),
-    ]);
+    ]));
   }
 
   /// ONE last-session row; tapping it opens Journey.
@@ -175,25 +176,38 @@ class _HomeScreenState extends State<HomeScreen> {
             final streak = streakFromHistory(history, now);
             return Column(children: [
               Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
-                  children: [
-                    HomeHeader(greeting: _greeting, streak: streak),
-                    const SizedBox(height: 20),
-                    _hero(),
-                    const SizedBox(height: 24),
-                    const SectionLabel('Session length'),
-                    _durations(),
-                    const SizedBox(height: 28),
-                    _week(history, now),
-                    const SizedBox(height: 28),
-                    _last(history, now),
-                  ],
-                ),
+                child: Stack(children: [
+                  // Fills the screen without scrolling when it fits (the
+                  // hero absorbs the spare height); scrolls only when the
+                  // text is large.
+                  FillScroll(
+                    padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+                    children: [
+                      HomeHeader(greeting: _greeting, streak: streak),
+                      const SizedBox(height: 16),
+                      Expanded(child: _hero()),
+                      const SizedBox(height: 20),
+                      const SectionLabel('Session length'),
+                      _durations(),
+                      const SizedBox(height: 12),
+                      // Reserved for the intent chips (Phase 9 item 2). Its
+                      // height is already in the layout, so adding them
+                      // later will not push anything off the screen.
+                      const SizedBox(key: Key('intentSlot'), height: 48),
+                      const SizedBox(height: 12),
+                      _last(history, now),
+                    ],
+                  ),
+                  // Paper fade above the button: scrolled content dissolves
+                  // instead of being cut off mid-line.
+                  const Positioned(
+                      left: 0, right: 0, bottom: 0, height: 24,
+                      child: PaperFade()),
+                ]),
               ),
               Padding(
                 padding:
-                    EdgeInsets.fromLTRB(24, 8, 24, tabBottomInset(context)),
+                    EdgeInsets.fromLTRB(24, 0, 24, tabBottomInset(context)),
                 child: SizedBox(
                   width: double.infinity,
                   child: FilledButton(
