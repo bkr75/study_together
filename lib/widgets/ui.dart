@@ -315,10 +315,15 @@ class SaveBanner extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) {
+    // On ink (Summary) the screen already has its one filled button, and
+    // muted text on the amber tint over ink is under 4.5:1, so the banner
+    // uses an inkRaised card and an outlined button there.
+    final ink = isInk(context);
+    return Container(
     padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(
-      color: AppColors.lampSoft,
+      color: ink ? AppColors.inkRaised : AppColors.lampSoft,
       borderRadius: BorderRadius.circular(16),
     ),
     child: Column(
@@ -329,7 +334,9 @@ class SaveBanner extends StatelessWidget {
           children: [
             IconTile(
               PhosphorIconsDuotone.cloudArrowUp,
-              background: Theme.of(context).colorScheme.surface,
+              background: ink
+                  ? AppColors.lampSoft
+                  : Theme.of(context).colorScheme.surface,
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -348,15 +355,24 @@ class SaveBanner extends StatelessWidget {
         ),
         if (onCreate != null) ...[
           const SizedBox(height: 12),
-          FilledButton(
-            onPressed: onCreate,
-            style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
-            child: const Text('Create account'),
-          ),
+          ink
+              ? OutlinedButton(
+                  onPressed: onCreate,
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 48),
+                  ),
+                  child: const Text('Create account'),
+                )
+              : FilledButton(
+                  onPressed: onCreate,
+                  style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
+                  child: const Text('Create account'),
+                ),
         ],
       ],
     ),
   );
+  }
 }
 
 /// Labelled text field: label, icon, optional show-password eye, helper or
