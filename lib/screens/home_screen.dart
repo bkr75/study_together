@@ -145,11 +145,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
                   children: [
-                    Row(children: [
-                      Expanded(child: Text(_greeting, style: AppText.h1)),
-                      StreakChip(
-                          streak == 0 ? 'No streak yet' : '$streak day streak'),
-                    ]),
+                    HomeHeader(greeting: _greeting, streak: streak),
                     const SizedBox(height: 20),
                     _hero(),
                     const SizedBox(height: 24),
@@ -179,6 +175,27 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
+}
+
+/// Greeting + streak chip. The greeting gives way (ellipsis) so it never
+/// runs into the chip; the chip only appears once there is a streak.
+class HomeHeader extends StatelessWidget {
+  final String greeting;
+  final int streak;
+  const HomeHeader({super.key, required this.greeting, required this.streak});
+
+  @override
+  Widget build(BuildContext context) => Row(children: [
+        Flexible(
+          fit: FlexFit.tight,
+          child: Text(greeting,
+              maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.h1),
+        ),
+        if (streak >= 1) ...[
+          const SizedBox(width: 8),
+          StreakChip('$streak day streak'),
+        ],
+      ]);
 }
 
 /// Duration pill (DESIGN.md 11.4): selected = filled ink, others outlined.

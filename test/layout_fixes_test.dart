@@ -1,0 +1,61 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:study_together/screens/home_screen.dart';
+import 'package:study_together/theme/app_theme.dart';
+import 'package:study_together/widgets/ui.dart';
+
+// Phase 8.5 layout fixes, checked at the phone widths and text scales from
+// the device screenshots. The test font is wider than Fraunces/DM Sans, so a
+// layout that fits here has room to spare on the phone.
+const widths = [320.0, 360.0, 412.0];
+const scales = [1.0, 1.3];
+
+Future<void> pumpAt(WidgetTester tester, double width, double scale,
+    Widget child) async {
+  tester.view.physicalSize = Size(width, 800);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(MaterialApp(
+    theme: appTheme(),
+    home: MediaQuery.withClampedTextScaling(
+      minScaleFactor: scale,
+      maxScaleFactor: scale,
+      child: child,
+    ),
+  ));
+}
+
+void main() {
+  for (final w in widths) {
+    for (final s in scales) {
+      testWidgets('P1: Home header, no overflow, chip only with streak '
+          '(${w.toInt()} px, x$s)', (tester) async {
+        await pumpAt(
+            tester,
+            w,
+            s,
+            const Scaffold(
+                body: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 24),
+                    child: HomeHeader(greeting: 'Good afternoon', streak: 12))));
+        expect(tester.takeException(), isNull);
+        expect(find.text('12 day streak'), findsOneWidget);
+        // Greeting and chip never overlap.
+        final greet = tester.getRect(find.text('Good afternoon'));
+        final chip = tester.getRect(find.byType(StreakChip));
+        expect(greet.right, lessThanOrEqualTo(chip.left));
+        expect(chip.right, lessThanOrEqualTo(w - 24 + 0.01));
+
+        await pumpAt(
+            tester,
+            w,
+            s,
+            const Scaffold(
+                body: HomeHeader(greeting: 'Good afternoon', streak: 0)));
+        expect(tester.takeException(), isNull);
+        expect(find.byType(StreakChip), findsNothing);
+        expect(find.textContaining('streak'), findsNothing);
+      });
+    }
+  }
+}
