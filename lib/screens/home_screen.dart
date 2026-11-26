@@ -49,8 +49,9 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
-  /// The hero: an ink "night table" with my lamp, still unlit. The filled
-  /// button below lights it (= starts looking for a partner).
+  /// The hero: an ink "night table" with my lamp and a faint partner lamp,
+  /// both unlit, under a few static stars. The filled button below lights
+  /// mine (= starts looking for a partner). Nothing here animates.
   Widget _hero() {
     final p = _selected;
     return Theme(
@@ -62,8 +63,39 @@ class _HomeScreenState extends State<HomeScreen> {
           borderRadius: BorderRadius.circular(28), // hero radius
         ),
         child: Column(children: [
-          const LampWidget(
-              state: null, isMine: true, label: 'Your lamp', size: 88),
+          SizedBox(
+            width: double.infinity,
+            child: CustomPaint(
+              painter: const _StarsPainter(),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  // Fixed widths: 104 + 24 + 88 fits the 232 px hero at 320.
+                  const SizedBox(
+                    width: 104,
+                    child: LampWidget(
+                        state: null, isMine: true, label: 'Your lamp', size: 88),
+                  ),
+                  const SizedBox(width: 24),
+                  // Decoration only: a screen reader hears "Your lamp, out".
+                  const ExcludeSemantics(
+                    child: SizedBox(
+                      width: 88,
+                      child: Opacity(
+                        opacity: 0.45,
+                        child: LampWidget(
+                            state: null,
+                            isMine: false,
+                            label: 'Partner',
+                            size: 72),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
           const SizedBox(height: 8),
           Text(
               '${p.focusMin} min focus · ${p.breakMin} min break · '
@@ -177,6 +209,29 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
+}
+
+/// Seven very faint, fixed star dots behind the hero lamps (no animation).
+/// Positions are fractions of the box, so they fit any phone width.
+class _StarsPainter extends CustomPainter {
+  const _StarsPainter();
+
+  static const _stars = [
+    (0.06, 0.10, 1.4), (0.22, 0.30, 1.0), (0.38, 0.06, 1.2),
+    (0.64, 0.14, 1.0), (0.80, 0.04, 1.4), (0.93, 0.34, 1.1),
+    (0.12, 0.55, 1.0),
+  ];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = AppColors.star.withValues(alpha: 0.22);
+    for (final (x, y, r) in _stars) {
+      canvas.drawCircle(Offset(x * size.width, y * size.height), r, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_StarsPainter oldDelegate) => false;
 }
 
 /// Greeting + streak chip. The greeting gives way (ellipsis) so it never
