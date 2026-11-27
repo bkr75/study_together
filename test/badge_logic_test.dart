@@ -21,6 +21,7 @@ HistoryEntry s(
 DateTime day(int d) => DateTime(2026, 11, d, 10);
 
 void main() {
+  milestoneTests();
   group('longestStreak', () {
     test('B1: empty -> 0; duplicates on one day count once', () {
       expect(longestStreak([]), 0);
@@ -87,6 +88,35 @@ void main() {
         earnedBadges([s(day(1)), s(day(1)), s(day(1), focus: 5, cycles: 19)]),
         isNot(contains('hours5')),
       );
+    });
+  });
+}
+
+void milestoneTests() {
+  group('nextMilestone', () {
+    test('B20: nothing yet -> first session, 0 of 1', () {
+      final m = nextMilestone([])!;
+      expect(m.badge.id, 'first');
+      expect((m.progress, m.goal), (0, 1));
+    });
+    test('B21: 4 finished sessions on 4 days -> 3-day streak is earned, '
+        'next is 10 sessions at 4 of 10', () {
+      final h = [for (var d = 1; d <= 4; d++) s(day(d))];
+      final m = nextMilestone(h)!;
+      expect(m.badge.id, 'ten');
+      expect(m.progress, 4);
+      expect(m.fraction, closeTo(0.4, 1e-9));
+    });
+    test('B22: ended-early sessions do not count towards progress', () {
+      final m = nextMilestone([s(day(1), completed: false)])!;
+      expect(m.badge.id, 'first');
+      expect(m.progress, 0);
+    });
+    test('B23: every badge earned -> null', () {
+      final h = [
+        for (var d = 1; d <= 10; d++) s(day(d), focus: 50, rest: 10, cycles: 2),
+      ];
+      expect(nextMilestone(h), isNull);
     });
   });
 }

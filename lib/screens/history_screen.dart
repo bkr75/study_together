@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import '../theme/app_icons.dart';
 import '../models/history_entry.dart';
+import '../services/badge_logic.dart';
 import '../services/history_logic.dart';
+import '../services/streak_logic.dart';
 import '../services/history_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ui.dart';
@@ -85,6 +87,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
           ),
           const SizedBox(height: 16),
         ],
+        _ProgressCard(all, now),
+        const SizedBox(height: 16),
         SegmentedButton<StatsRange>(
           showSelectedIcon: false,
           style: SegmentedButton.styleFrom(
@@ -111,6 +115,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
           _bigNumber('${entries.length}',
               entries.length == 1 ? 'session' : 'sessions'),
           _bigNumber(formatMinutes(focused), 'focused'),
+          if (entries.isNotEmpty)
+            _bigNumber('${finishedPercent(entries)}%', 'finished'),
         ]),
         if (_range != StatsRange.day) ...[
           const SizedBox(height: 24),
@@ -176,6 +182,71 @@ class _HistoryScreenState extends State<HistoryScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Top of Journey: my live streak and the next badge with a progress bar.
+/// Mine only: nothing here is shared or ranked (IR 1.5.4). Everything is
+/// computed from the history already loaded.
+class _ProgressCard extends StatelessWidget {
+  final List<HistoryEntry> history;
+  final DateTime now;
+  const _ProgressCard(this.history, this.now);
+
+  @override
+  Widget build(BuildContext context) {
+    final streak = liveStreakFromHistory(history, now);
+    final next = nextMilestone(history);
+    final muted = mutedOf(context);
+    final days = '${streak.days} day${streak.days == 1 ? '' : 's'}';
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: cardDecoration(context),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          PhosphorIcon(AppIcons.lamp,
+              size: 22,
+              color: AppColors.star,
+              duotoneSecondaryColor: AppColors.lamp,
+              duotoneSecondaryOpacity: 1),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+                streak.days == 0 ? 'No streak yet' : 'Streak: $days',
+                style: AppText.bodyLarge),
+          ),
+          if (streak.restsLeft > 0)
+            Text(
+                '${streak.restsLeft} rest night${streak.restsLeft == 1 ? '' : 's'}',
+                style: AppText.caption.copyWith(color: muted)),
+        ]),
+        if (next != null) ...[
+          const SizedBox(height: 16),
+          Semantics(
+            label: 'Next badge ${next.badge.title}, '
+                '${(next.fraction * 100).round()} percent',
+            excludeSemantics: true,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('Next: ${next.badge.title}',
+                  style: AppText.bodySmall.copyWith(color: muted)),
+              const SizedBox(height: 8),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(999),
+                child: LinearProgressIndicator(
+                  value: next.fraction,
+                  minHeight: 8,
+                  color: AppColors.lamp,
+                  backgroundColor: AppColors.lampSoft,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(next.badge.hint,
+                  style: AppText.caption.copyWith(color: muted)),
+            ]),
+          ),
+        ],
+      ]),
     );
   }
 }

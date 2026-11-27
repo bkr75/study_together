@@ -34,6 +34,46 @@ void main() {
     expect(find.byTooltip('Journey'), findsOneWidget);
   });
 
+  // The iPhone-style glass pill: a finger dragged across it scrubs the tabs.
+  testWidgets('N3: dragging across the pill switches tabs, '
+      'and a re-tap of the same tab still calls onSelect', (tester) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    var selected = 0;
+    final taps = <int>[];
+    await tester.pumpWidget(
+      StatefulBuilder(
+        builder: (context, setState) => MaterialApp(
+          theme: appTheme(),
+          home: Scaffold(
+            bottomNavigationBar: PillNav(
+              index: selected,
+              onSelect: (i) => setState(() {
+                selected = i;
+                taps.add(i);
+              }),
+            ),
+          ),
+        ),
+      ),
+    );
+    final pill = tester.getRect(find.byKey(PillNav.pillKey));
+    // Start in the left cell, drag to the right edge.
+    await tester.dragFrom(
+      Offset(pill.left + 30, pill.center.dy),
+      Offset(pill.width - 60, 0),
+    );
+    await tester.pumpAndSettle();
+    expect(selected, 2);
+    expect(taps.last, 2); // a drag is one jump in a test; on a phone, steps
+    taps.clear();
+    await tester.tap(find.bySemanticsLabel('Profile tab'));
+    await tester.pumpAndSettle();
+    expect(taps, [2]);
+    expect(tester.takeException(), isNull);
+  });
+
   // Home: the pill sits on the desk; Journey and Profile: on the ink page.
   for (final (index, page) in [
     (0, AppColors.inkRaised),

@@ -13,6 +13,12 @@ int focusedMinutes(List<HistoryEntry> history) => history
     .where((h) => h.completed)
     .fold(0, (sum, h) => sum + h.focusMin * h.cycles);
 
+/// Share of sessions that were finished (not ended early), 0-100. An empty
+/// list gives 0, never a division by zero.
+int finishedPercent(List<HistoryEntry> history) => history.isEmpty
+    ? 0
+    : (100 * history.where((h) => h.completed).length / history.length).round();
+
 /// Focus minutes per day for the last 7 calendar days (local time):
 /// index 0 = six days ago, index 6 = today. Same rule as [focusedMinutes]:
 /// completed sessions only, counted on the day they started.

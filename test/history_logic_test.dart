@@ -3,6 +3,7 @@ import 'package:study_together/models/history_entry.dart';
 import 'package:study_together/services/history_logic.dart';
 
 void main() {
+  finishedPercentTests();
   test('H1: partner state ended -> save', () {
     expect(shouldSaveEndedEarly('active', 'ended'), isTrue);
   });
@@ -85,5 +86,24 @@ void main() {
     expect(dayLabel(DateTime(2026, 12, 1, 23, 59), now), 'Today');
     expect(dayLabel(DateTime(2026, 11, 30, 0, 1), now), 'Yesterday');
     expect(dayLabel(DateTime(2026, 11, 29), now), '29 Nov');
+  });
+}
+
+void finishedPercentTests() {
+  HistoryEntry e(bool completed) => HistoryEntry(
+    sessionId: 'x',
+    startedAt: DateTime(2026, 11, 20),
+    focusMin: 25,
+    breakMin: 5,
+    cycles: 4,
+    completed: completed,
+  );
+  test('H20: empty history -> 0, no division by zero', () {
+    expect(finishedPercent([]), 0);
+  });
+  test('H21: 2 finished of 3 -> 67; all finished -> 100; none -> 0', () {
+    expect(finishedPercent([e(true), e(true), e(false)]), 67);
+    expect(finishedPercent([e(true)]), 100);
+    expect(finishedPercent([e(false), e(false)]), 0);
   });
 }

@@ -179,3 +179,6 @@ Use a test email address you can open. The Email/Password sign-in method must be
 | 80 | Calm session | During focus, do not touch the phone for 5 seconds: the quick messages and the End / Report buttons fade away. Touch anywhere: they come back (that first touch does not press anything). During a break they stay | | |
 | 81 | Glass nav | On Journey or Profile scroll so content passes under the bottom bar: it shows blurred through the bar | | |
 | 82 | Lamp colour | Settings, Your lamp: choose Violet. Back on Home the lamp, the button and the selected pill are violet. Restart the app: still violet | | |
+| 83 | Glass nav, scrub | On an iPhone and an Android phone: touch the bottom bar and slide a finger from Home to Profile. The light lens follows the finger, the page changes as it crosses each tab (one small tick per change), and it settles on the chosen tab when you let go | | |
+| 84 | Journey progress | On Journey, the top card shows your streak (or "No streak yet") and the next badge with a bar. After finishing a session the bar moves. Nobody else's data appears | | |
+| 85 | Tab fade | Switching tabs fades the new page in quickly (under 0.2 s). With "Reduce motion" on, the page changes without a fade | | |

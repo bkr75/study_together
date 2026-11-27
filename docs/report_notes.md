@@ -392,3 +392,14 @@ Visual and UX only; no data-model or rules change (DESIGN.md 19).
 
 ### Checks after Phase 10.8
 - `flutter analyze`: no issues. `flutter test`: 244/244 passed. Home in violet and rose, the glass pill, and the colour row at 320 px were rendered with the real fonts and checked by eye (temporary test deleted). Not yet seen on a phone: how the Hero flight and the glass blur feel and perform on a real Android device.
+
+## Phase 10.9: iPhone-style glass nav, tab fade, Journey progress
+Visual and UX only; no data-model or rules change (DESIGN.md 20). A friends / all-users ranking was proposed and deliberately not built: it conflicts with IR 1.5.2 / 1.5.4 (no social or public-profile features, anonymous pairing) and the project's out-of-scope list; it is written as future work for Chapter 6 unless the supervisor approves it.
+- **Requirement:** usability (Chapter 4.4) and FR4 (history and streak tracking), personal view only.
+- **Files and key names:** `lib/screens/main_tabs.dart` (`PillNav`, `_PillNavState`, `_EdgePainter`, `MainTabs._fade`), `lib/theme/app_haptics.dart` (`select`), `lib/screens/history_screen.dart` (`_ProgressCard`), `lib/services/badge_logic.dart` (`Milestone`, `nextMilestone`), `lib/services/history_logic.dart` (`finishedPercent`).
+- **How it works (plain English):** The bottom bar is one `GestureDetector` over three equal cells. A tap picks the cell under the finger; a horizontal drag converts the finger's x position into a position between 0 and 2 and moves the light lens there, switching tab when the finger enters a new cell. The lens is an `AnimatedAlign`, so it glides between cells, and it is animated with zero duration while the finger drags so it sticks to the finger. The frosted look is a `BackdropFilter` that blurs and slightly saturates what is behind the bar; a `CustomPainter` draws the light rim with a gradient stroke. On Journey, `nextMilestone` walks the badge list, skips the earned ones and returns the first locked one with how far along it is; the card draws it as a progress bar. All of it is computed on the phone from the history that is already loaded.
+- **Screenshots for the report:** the glass bar on Home and on Journey (two frames mid-drag), the Journey progress card.
+- **Tests:** N3 (`test/pill_nav_test.dart`), B20-B23 (`test/badge_logic_test.dart`), H20-H21 (`test/history_logic_test.dart`). UAT tasks 83-85.
+
+### Checks after Phase 10.9
+- `flutter analyze`: no issues. `flutter test`: 251/251 passed. Not seen on a phone: the glass look (blur plus saturation) and the drag feel on a real iPhone and a mid-range Android, and the new Journey card at 320 px; widget tests cannot render the blur.

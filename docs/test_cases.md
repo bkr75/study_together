@@ -379,3 +379,13 @@ Source: `flutter test` run, 233/233 passed in total (215 above + F1-F10 + L1-L8)
 | N2 (updated) | `PillNav` | Fade behind the glass pill | tab 0, tab 1 | ends at 70% of the page colour; full width; covers the pill | same | Pass |
 
 Source: `flutter test` run, 244/244 passed in total (233 above + R14 + F11 + C21 x4 + C22 x4 + C23).
+
+| N3 | `PillNav` | Dragging a finger across the glass pill switches tabs; tapping the tab that is already selected still calls onSelect | drag from the left cell to the right edge; tap Profile again | selected = 2, last call = 2; second tap calls onSelect(2); no exception | same | Pass |
+| B20 | `nextMilestone` | No history: the first badge is next, 0 of 1 | empty list | badge "first", progress 0, goal 1 | same | Pass |
+| B21 | `nextMilestone` | Skips earned badges and reports progress | 4 finished sessions on 4 days | badge "ten", progress 4, fraction 0.4 | same | Pass |
+| B22 | `nextMilestone` | Ended-early sessions give no progress | 1 ended-early session | badge "first", progress 0 | same | Pass |
+| B23 | `nextMilestone` | Everything earned gives null | 10 finished 50/10 sessions on 10 days | null | same | Pass |
+| H20 | `finishedPercent` | Empty history gives 0 (no division by zero) | empty list | 0 | same | Pass |
+| H21 | `finishedPercent` | Share of finished sessions, rounded | 2 of 3; 1 of 1; 0 of 2 | 67; 100; 0 | same | Pass |
+
+Source: `flutter test` run, 251/251 passed in total (244 above + N3 + B20-B23 + H20-H21).
