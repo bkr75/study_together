@@ -1,5 +1,7 @@
 # Study Together — FYP Project Guide (read this first)
 
+> **New chat? Read `docs/HANDOFF.md` first.** It has the current state, what was built in Phase 10 ("Room light", DESIGN.md 12-19), what is not built and why, what is still unverified, the remaining tasks before 16 Dec 2026, and how the student likes to work (Arabic replies, ask before push/deploy).
+
 ## 1. What this project is
 A Flutter + Firebase mobile app that **anonymously pairs two university students into a synchronized Pomodoro study session** (body doubling). Partners see only each other's **status** (Studying / On Break / Ended). There is **no free-text chat**. An optional, user-controlled **preset quick-message** feature (FR5) exists as a low-priority extra.
 
@@ -71,9 +73,11 @@ sessions/{sessionId}
     breakMin: 5
     cycles: 4
     startedAt: <server timestamp>   // set once, when the session is created
-    status: "active" | "ended"
+    status: "active" | "ended" | "completed"
     endedBy: uid | null
-    states/{uid}: "studying" | "break" | "ended"
+    states/{uid}: "studying" | "break" | "away" | "ended"   // away = left the app during focus (DESIGN.md 17)
+    awaySince/{uid}: <server ms>    // shared flame: when I left the app; owner writes; never in the future
+    awayCount/{uid}: 0..1000        // shared flame: absences > 10 s; owner writes; all 0 = twin star
     streaks/{uid}: 0..3650          // integer; each member writes only their own (FR2: partner's streak)
     names/{uid}: string 2..20       // nickname; written only by the owner, account users only (guests: none)
     quickEnabled/{uid}: bool        // FR5: opt-in toggle, OFF by default; written only by the owner
@@ -85,7 +89,8 @@ sessions/{sessionId}
     kudos/{uid}:    steady | thanks | great                             // kudos I send; owner writes once; session members read
                                     //   (approved 26 Nov 2026, DESIGN.md section 9) writable only by that uid AND a
                                     //   session member, validated against the fixed list, write-once (!data.exists())
-users/{uid}/history/{sessionId}     -> { startedAt, focusMin, breakMin, cycles, completed: bool, intent?, outcome? }
+users/{uid}/history/{sessionId}     -> { startedAt, focusMin, breakMin, cycles, completed: bool, intent?, outcome?, steady? }
+                                    //   steady = completed and nobody left the app (twin star)
 users/{uid}/settings/quickDefault   -> bool   // starting value of the per-session FR5 switch (off unless set)
 reports/{reportId}                  -> { sessionId, reporterUid, reportedUid, reason, createdAt }
 ```
