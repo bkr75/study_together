@@ -38,3 +38,19 @@ int steadyMinutes(DateTime since, DateTime now) {
   final d = now.difference(since);
   return d.isNegative ? 0 : d.inMinutes;
 }
+
+// ---- Calm session (DESIGN.md 19) ----
+
+/// How long after the last touch the extras fade during focus.
+const calmAfter = Duration(seconds: 5);
+
+/// Whether the quick messages and the End / Report buttons are shown.
+/// Hidden only during focus, after the 3-2-1, when nobody touched the
+/// screen recently, and never for a screen-reader user (they cannot see a
+/// fade, and must always reach "End session").
+bool controlsShown({
+  required bool focus,
+  required bool igniting,
+  required bool recentlyTouched,
+  required bool screenReader,
+}) => !focus || igniting || recentlyTouched || screenReader;

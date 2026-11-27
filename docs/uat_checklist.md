@@ -175,3 +175,7 @@ Use a test email address you can open. The Email/Password sign-in method must be
 | 76 | Shared flame: away | During focus, A leaves the app for 30 seconds. After about 10 seconds B sees A's lamp dim and flicker, with "Away from the app". When A returns, the lamp is lit again on both phones and A sees "Your lamp flickered while you were away" | | |
 | 77 | Twin star | Complete a short session (1/1) where nobody leaves the app: Summary says "Neither of you left the app: a twin star", and Profile's night sky shows two stars joined by a line. After a session with an absence: a single star | | |
 | 78 | Live streak | A tester with a streak of 1 sees a cup of tea next to their lamp; Summary says "Next on your desk: a small plant in 2 days." (Longer streaks: plant at 3, shelf at 7.) | | |
+| 79 | One room | Light your lamp on Home: the room glides into the waiting screen instead of jumping; the same when the session opens and when it ends | | |
+| 80 | Calm session | During focus, do not touch the phone for 5 seconds: the quick messages and the End / Report buttons fade away. Touch anywhere: they come back (that first touch does not press anything). During a break they stay | | |
+| 81 | Glass nav | On Journey or Profile scroll so content passes under the bottom bar: it shows blurred through the bar | | |
+| 82 | Lamp colour | Settings, Your lamp: choose Violet. Back on Home the lamp, the button and the selected pill are violet. Restart the app: still violet | | |

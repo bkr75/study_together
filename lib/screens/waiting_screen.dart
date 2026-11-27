@@ -84,6 +84,7 @@ class _WaitingScreenState extends State<WaitingScreen> {
         constraints: const BoxConstraints(minHeight: 220),
         child: Breathing(
           builder: (context, breath) => DeskScene(
+            hero: true,
             myState: 'studying',
             // 'break' = dim and cool: seated, not studying yet.
             partnerState: _found ? 'break' : null,

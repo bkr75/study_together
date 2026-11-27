@@ -381,3 +381,14 @@ Approved by the student on 27 Nov 2026 (DESIGN.md 17 and 18); a data-model chang
 
 ### Checks after Phase 10.7
 - `flutter analyze`: no issues. `flutter test`: 233/233 passed. The room at streak 3, 7 and 30, the flickering partner lamp and the twin star were rendered with the real fonts in temporary widget tests and checked by eye (those tests were deleted). Not yet run on two phones: whether `onHide` fires as expected on Android, iOS and web, and whether the "away" write reaches the server before the app is suspended, must be checked during UAT. The new rules are not yet deployed.
+
+## Phase 10.8: One continuous room, calm session, glass nav, lamp colours
+Visual and UX only; no data-model or rules change (DESIGN.md 19).
+- **Requirement:** usability (Chapter 4.4 interface design) and the distraction-free aim of the project (IR 1.3); colour choice is a personal display preference.
+- **Files and key names:** `lib/widgets/desk_scene.dart` (`hero`, `roomHeroTag`), `lib/screens/session_screen.dart` (`_wake`, `calm(...)`), `lib/services/flame_logic.dart` (`calmAfter`, `controlsShown`), `lib/screens/main_tabs.dart` (`PillNav` glass, `glassFade`), `lib/theme/app_theme.dart` (`LampHue`, `lampHues`, `lampHue`, `AppColors.lamp` getter), `lib/services/lamp_color.dart` (`loadLampHue`, `setLampHue`, `hueFromName`), `lib/screens/settings_screen.dart` (`LampHuePicker`), `lib/main.dart` (`_recolour`).
+- **How it works (plain English):** A `Hero` is Flutter's shared-element transition: when two screens contain a widget with the same tag, Flutter animates that widget from its place on the old screen to its place on the new one. Every screen of the study flow gives its room the same tag, so the room glides and resizes between screens. On the session screen a timer hides the extras 5 seconds after the last touch during focus, and a `Listener` around the page shows them again on any touch. The nav pill uses `BackdropFilter`, which blurs whatever is drawn behind it, to look like frosted glass. The lamp colour is one value the whole app reads; when it changes, the app redraws every widget in place, so the chosen colour appears everywhere at once without leaving the current screen.
+- **Screenshots for the report:** a Hero transition (two frames), the session in calm mode and after a touch, the glass nav, Settings with the colour row, Home in two colours.
+- **Tests:** R14 (Hero flight there and back, with and without motion), F11 (`controlsShown`), C21-C23 (hue contrast and selection), N2 updated (fade stops at 70%).
+
+### Checks after Phase 10.8
+- `flutter analyze`: no issues. `flutter test`: 244/244 passed. Home in violet and rose, the glass pill, and the colour row at 320 px were rendered with the real fonts and checked by eye (temporary test deleted). Not yet seen on a phone: how the Hero flight and the glass blur feel and perform on a real Android device.

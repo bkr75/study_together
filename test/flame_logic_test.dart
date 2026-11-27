@@ -112,4 +112,24 @@ void main() {
     ]);
     expect(stars.map((s) => s.twin), [true, false, false]);
   });
+
+  test('F11: calm session hides the extras only during quiet focus', () {
+    bool shown({
+      bool focus = true,
+      bool igniting = false,
+      bool touched = false,
+      bool reader = false,
+    }) => controlsShown(
+      focus: focus,
+      igniting: igniting,
+      recentlyTouched: touched,
+      screenReader: reader,
+    );
+    expect(shown(), isFalse); // focus, lit, untouched for 5 s: calm
+    expect(shown(touched: true), isTrue);
+    expect(shown(focus: false), isTrue); // break: always shown
+    expect(shown(igniting: true), isTrue); // 3-2-1
+    expect(shown(reader: true), isTrue); // screen reader: never hidden
+    expect(calmAfter, const Duration(seconds: 5));
+  });
 }

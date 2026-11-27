@@ -366,3 +366,16 @@ Source: `flutter test` run, 215/215 passed in total (209 above + I1-I4 + R12 + R
 | L8 | `newRoomItem`, `nextRoomItem` | The item of the day and the next one | 7, 8; 5, 30 | shelf, none; (shelf, 2 days), none | same | Pass |
 
 Source: `flutter test` run, 233/233 passed in total (215 above + F1-F10 + L1-L8).
+
+### Phase 10.8 One room, calm session, glass, lamp colours
+
+| ID | Function/Feature | Test description | Input | Expected result | Actual result | Status |
+|---|---|---|---|---|---|---|
+| R14 | `DeskScene(hero: true)` | The room flies between screens and back without error; with motion off the screens simply change | push and pop between two scenes, motion on and off | no exception; "Your lamp, studying" after push, "Your lamp, out" after pop | same (both) | Pass |
+| F11 | `controlsShown` | Extras hidden only during quiet focus | focus untouched; touched; break; 3-2-1; screen reader | false; true; true; true; true; `calmAfter` = 5 s | same | Pass |
+| C21 | Lamp hues | Ink text on each lamp colour (filled button) | amber, rose, violet, sky | >= 7 | all >= 7 | Pass |
+| C22 | Lamp hues | Each lamp colour as text on ink | amber, rose, violet, sky | >= 4.5 | all >= 4.5 | Pass |
+| C23 | `AppColors.lamp`, `hueFromName` | Lamp colour follows the choice; unknown names = amber | violet; "rose", "neon", null | violet and its 22% tint; rose, amber, amber | same | Pass |
+| N2 (updated) | `PillNav` | Fade behind the glass pill | tab 0, tab 1 | ends at 70% of the page colour; full width; covers the pill | same | Pass |
+
+Source: `flutter test` run, 244/244 passed in total (233 above + R14 + F11 + C21 x4 + C22 x4 + C23).

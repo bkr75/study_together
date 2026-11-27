@@ -1,3 +1,4 @@
+import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import '../theme/app_icons.dart';
 import '../services/auth_service.dart';
@@ -85,33 +86,41 @@ class PillNav extends StatelessWidget {
     final pillColor = onDesk ? AppColors.ink : AppColors.inkRaised;
     return DecoratedBox(
     // Page-coloured fade behind the pill: content scrolling under it
-    // dissolves into the page, so cards never peek out at the pill's sides.
-    // The fade is solid from halfway down, including the gesture-bar inset.
+    // dissolves towards the page. It stays partly see-through (70%), so the
+    // glass pill has something to blur (DESIGN.md 19).
     decoration: BoxDecoration(
       gradient: LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
-        stops: const [0, 0.5],
-        colors: [page.withValues(alpha: 0), page],
+        colors: [page.withValues(alpha: 0), page.withValues(alpha: glassFade)],
       ),
     ),
     child: SafeArea(
     top: false,
     child: Padding(
       padding: const EdgeInsets.fromLTRB(32, 4, 32, 12),
-      child: DecoratedBox(
+      // Frosted glass (DESIGN.md 19): what scrolls behind the pill is
+      // blurred and tinted, with a faint light edge along the top. The one
+      // BackdropFilter in the app, kept small for slower phones.
+      child: ClipRRect(
         key: pillKey,
+        borderRadius: BorderRadius.circular(999),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+          child: DecoratedBox(
         decoration: BoxDecoration(
-          color: pillColor,
           borderRadius: BorderRadius.circular(999),
           border: Border.all(color: AppColors.lineOnDark),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.ink.withValues(alpha: 0.10),
-              blurRadius: 24,
-              offset: const Offset(0, 8),
-            ),
-          ],
+          // A tinted glass (60%) that is a touch lighter at the top edge.
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color.alphaBlend(AppColors.star.withValues(alpha: 0.08),
+                  pillColor.withValues(alpha: 0.6)),
+              pillColor.withValues(alpha: 0.6),
+            ],
+          ),
         ),
         child: Padding(
           padding: const EdgeInsets.all(6),
@@ -140,7 +149,7 @@ class PillNav extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: i == index
                               ? AppColors.lampSoft
-                              : pillColor,
+                              : Colors.transparent,
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: Center(
@@ -159,8 +168,13 @@ class PillNav extends StatelessWidget {
           ),
         ),
       ),
+        ),
+      ),
     ),
     ),
   );
   }
 }
+
+/// How opaque the page fade behind the glass pill gets at the bottom.
+const glassFade = 0.7;

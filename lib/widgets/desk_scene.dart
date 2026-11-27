@@ -9,6 +9,9 @@ import '../theme/app_theme.dart';
 import 'lamp.dart';
 import 'ui.dart';
 
+/// Hero tag of the room shared by Welcome, Home, Waiting, Session, Summary.
+const roomHeroTag = 'study-room';
+
 /// "Room light" (DESIGN.md 12): a night desk seen from the side. My lamp
 /// stands in front, my partner's a little further back. When a lamp is lit,
 /// its colour washes over the whole room and the stars outside fade, so the
@@ -41,6 +44,9 @@ class DeskScene extends StatefulWidget {
   final int myStreak;
   final int partnerStreak;
 
+  /// Shares the room between screens with a Hero (one per screen only).
+  final bool hero;
+
   /// Home: makes my unlit lamp interactive. Pulling its chain down (drag) or
   /// tapping the lamp calls this; the caller then runs [DeskSceneState.switchOn]
   /// (the same path as the "Light your lamp" button, which always stays as
@@ -60,6 +66,7 @@ class DeskScene extends StatefulWidget {
     this.radius = 0,
     this.myStreak = 0,
     this.partnerStreak = 0,
+    this.hero = false,
   });
 
   @override
@@ -140,37 +147,44 @@ class DeskSceneState extends State<DeskScene>
     final controlled = widget.myState != null;
     // A Stack whose only child is Positioned reports no intrinsic height, so
     // the scene can live inside FillScroll's IntrinsicHeight (see Home).
+    final room = ClipRRect(
+      borderRadius: BorderRadius.circular(widget.radius),
+      // The lamps fade their own light (600 ms, in LampWidget); the
+      // room follows them at the same pace.
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(end: glowFor(widget.myState).level),
+        duration: fade,
+        curve: Curves.easeOut,
+        builder: (context, myStateLevel, _) => TweenAnimationBuilder<double>(
+          tween: Tween(end: glowFor(widget.partnerState).level),
+          duration: fade,
+          curve: Curves.easeOut,
+          builder: (context, partnerLevel, _) => AnimatedBuilder(
+            animation: _switch,
+            builder: (context, _) => LayoutBuilder(
+              builder: (context, box) => _scene(
+                box.biggest,
+                controlled ? myStateLevel : switchLevel(_switch.value),
+                widget.partnerFaint ? 0.0 : partnerLevel,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
     return Stack(
       children: [
         Positioned.fill(
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(widget.radius),
-            // The lamps fade their own light (600 ms, in LampWidget); the
-            // room follows them at the same pace.
-            child: TweenAnimationBuilder<double>(
-              tween: Tween(end: glowFor(widget.myState).level),
-              duration: fade,
-              curve: Curves.easeOut,
-              builder: (context, myStateLevel, _) =>
-                  TweenAnimationBuilder<double>(
-                    tween: Tween(end: glowFor(widget.partnerState).level),
-                    duration: fade,
-                    curve: Curves.easeOut,
-                    builder: (context, partnerLevel, _) => AnimatedBuilder(
-                      animation: _switch,
-                      builder: (context, _) => LayoutBuilder(
-                        builder: (context, box) => _scene(
-                          box.biggest,
-                          controlled
-                              ? myStateLevel
-                              : switchLevel(_switch.value),
-                          widget.partnerFaint ? 0.0 : partnerLevel,
-                        ),
-                      ),
-                    ),
-                  ),
-            ),
-          ),
+          // One continuous room (DESIGN.md 19): the same Hero tag on every
+          // screen of the flow, so moving Home -> Waiting -> Session ->
+          // Summary carries the room instead of cutting to a new picture.
+          // With motion off the screens simply change (no flight).
+          child: widget.hero
+              ? HeroMode(
+                  enabled: animationsOn(context),
+                  child: Hero(tag: roomHeroTag, child: room),
+                )
+              : room,
         ),
       ],
     );
@@ -606,7 +620,7 @@ class RoomPainter extends CustomPainter {
   const RoomPainter({
     required this.geometry,
     required this.myLevel,
-    this.myColor = AppColors.lamp,
+    required this.myColor,
     required this.partnerLevel,
     required this.partnerColor,
     this.myItems = const {},

@@ -55,6 +55,9 @@ class _SessionScreenState extends State<SessionScreen> {
   int _myAway = 0; // my absences that counted (> 10 s)
   DateTime? _steadySince; // server time the flame last steadied
   bool _partnerWasFlickering = false;
+  // Calm session (DESIGN.md 19): controls visible until 5 s after a touch.
+  bool _touched = true;
+  Timer? _calmTimer;
 
   @override
   void initState() {
@@ -96,6 +99,7 @@ class _SessionScreenState extends State<SessionScreen> {
     _subs.add(serverOffset().listen((o) => setState(() => _offset = o)));
     // Leaving the app (another app, home screen, locked phone, hidden tab).
     _life = AppLifecycleListener(onHide: _left, onShow: _back);
+    _wake(); // controls start visible, then calm down after 5 s
     // The ticker only refreshes the UI and re-checks; it never writes by itself.
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
       setState(() {});
@@ -144,6 +148,7 @@ class _SessionScreenState extends State<SessionScreen> {
   @override
   void dispose() {
     _life.dispose();
+    _calmTimer?.cancel();
     _ticker?.cancel();
     _ignitionTick?.cancel();
     for (final s in _subs) {
@@ -530,6 +535,7 @@ class _SessionScreenState extends State<SessionScreen> {
           SizedBox(
             height: deskH,
             child: DeskScene(
+            hero: true,
               myState: myState ?? 'off',
               myStreak: s?.streaks[_uid] ?? 0,
               partnerStreak: streak ?? 0,
@@ -615,10 +621,36 @@ class _SessionScreenState extends State<SessionScreen> {
     // Focus = your lamp's amber; break = the cooler muted tone (DESIGN.md 1).
     final phaseColor = focus ? AppColors.lamp : AppColors.mutedOnDark;
 
+    // Calm session (DESIGN.md 19): during focus the extras fade away 5 s
+    // after the last touch, leaving the room and the time; a touch anywhere
+    // brings them back. Never hidden on a break, in the 3-2-1, or for a
+    // screen-reader user.
+    final shown = controlsShown(
+      focus: focus,
+      igniting: ignition != null,
+      recentlyTouched: _touched,
+      screenReader: MediaQuery.accessibleNavigationOf(context),
+    );
+    Widget calm(Widget child) => IgnorePointer(
+          ignoring: !shown,
+          child: AnimatedOpacity(
+            opacity: shown ? 1 : 0,
+            duration: animationsOn(context)
+                ? const Duration(milliseconds: 400)
+                : Duration.zero,
+            curve: Curves.easeOut,
+            child: child,
+          ),
+        );
+
     return PopScope(
       canPop: false, // leaving must go through "End session"
       child: Scaffold(
-        body: SafeArea(
+        body: Listener(
+          // Any touch (even on the hidden buttons) wakes the controls first.
+          behavior: HitTestBehavior.translucent,
+          onPointerDown: (_) => _wake(),
+          child: SafeArea(
           child: Column(children: [
             Expanded(
               child: ListView(
@@ -670,11 +702,11 @@ class _SessionScreenState extends State<SessionScreen> {
                     ),
                   ),
                   const SizedBox(height: 24),
-                  _quickSection(s),
+                  calm(_quickSection(s)),
                 ],
               ),
             ),
-            Padding(
+            calm(Padding(
               padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
               // Both low emphasis (DESIGN.md 6): the timer is the screen.
               child: Row(children: [
@@ -691,10 +723,20 @@ class _SessionScreenState extends State<SessionScreen> {
                       child: const Text('Report a problem')),
                 ),
               ]),
-            ),
+            )),
           ]),
+        ),
         ),
       ),
     );
+  }
+
+  /// Shows the controls and hides them again after 5 s without a touch.
+  void _wake() {
+    _calmTimer?.cancel();
+    if (!_touched) setState(() => _touched = true);
+    _calmTimer = Timer(calmAfter, () {
+      if (mounted) setState(() => _touched = false);
+    });
   }
 }

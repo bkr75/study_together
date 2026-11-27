@@ -78,6 +78,7 @@ class _WelcomeState extends State<_Welcome> {
                 constraints: const BoxConstraints(minHeight: 200),
                 child: Breathing(
                   builder: (context, breath) => DeskScene(
+            hero: true,
                     key: _scene,
                     partnerState: 'studying',
                     breath: breath,

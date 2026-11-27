@@ -64,7 +64,10 @@ void main() {
           )
           .first;
       final box = tester.widget<DecoratedBox>(fade).decoration as BoxDecoration;
-      expect((box.gradient! as LinearGradient).colors.last, page);
+      expect(
+        (box.gradient! as LinearGradient).colors.last,
+        page.withValues(alpha: glassFade),
+      );
       final fadeRect = tester.getRect(fade);
       final pill = tester.getRect(find.byKey(PillNav.pillKey));
       expect(fadeRect.width, 360); // covers the sides of the pill

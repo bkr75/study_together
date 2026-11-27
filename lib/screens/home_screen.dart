@@ -99,6 +99,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 112),
       child: DeskScene(
+            hero: true,
         key: _scene,
         partnerFaint: true,
         myStreak: streak, // live streak: my things in the room

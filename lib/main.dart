@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'firebase_options.dart';
 import 'screens/main_tabs.dart';
 import 'screens/welcome_screen.dart';
+import 'services/lamp_color.dart';
 import 'services/motion_settings.dart';
 import 'theme/app_theme.dart';
 
@@ -16,13 +17,44 @@ Future<void> main() async {
   // signed-in account goes straight to the app and never gets a new guest.
   final user = await FirebaseAuth.instance.authStateChanges().first;
   await loadReduceMotion(); // local "Reduce motion" switch
+  await loadLampHue(); // local "Lamp colour", before the first frame
 
   runApp(MyApp(signedIn: user != null && !user.isAnonymous));
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   final bool signedIn;
   const MyApp({super.key, required this.signedIn});
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  @override
+  void initState() {
+    super.initState();
+    lampHue.addListener(_recolour);
+  }
+
+  @override
+  void dispose() {
+    lampHue.removeListener(_recolour);
+    super.dispose();
+  }
+
+  /// A new lamp colour: rebuild the theme AND every widget that reads
+  /// AppColors.lamp directly. Marking each element dirty keeps all state
+  /// (the open screen, scroll positions, a running session).
+  void _recolour() {
+    setState(() {});
+    void mark(Element e) {
+      e.markNeedsBuild();
+      e.visitChildren(mark);
+    }
+
+    (context as Element).visitChildren(mark);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +67,7 @@ class MyApp extends StatelessWidget {
       // Profile/Home/History content. Clamping stops scrolling at the edges.
       scrollBehavior: const MaterialScrollBehavior()
           .copyWith(overscroll: false, physics: const ClampingScrollPhysics()),
-      home: signedIn ? const MainTabs() : const WelcomeScreen(),
+      home: widget.signedIn ? const MainTabs() : const WelcomeScreen(),
     );
   }
 }

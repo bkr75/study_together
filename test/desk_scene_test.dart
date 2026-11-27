@@ -280,4 +280,48 @@ void main() {
       closeTo(tester.getRect(chips.at(1)).top, 0.01),
     );
   });
+
+  testWidgets('R14: the room flies between screens (Hero) and back, with no '
+      'error; with motion off the screens simply change', (tester) async {
+    for (final reduce in [false, true]) {
+      reduceMotion.value = reduce;
+      final key = GlobalKey<DeskSceneState>(); // Home's room has a key
+      final nav = GlobalKey<NavigatorState>();
+      await tester.pumpWidget(
+        MaterialApp(
+          navigatorKey: nav,
+          theme: inkTheme(),
+          home: Scaffold(
+            body: SizedBox(
+              height: 300,
+              child: DeskScene(key: key, hero: true, partnerFaint: true),
+            ),
+          ),
+        ),
+      );
+      nav.currentState!.push(
+        MaterialPageRoute<void>(
+          builder: (_) => const Scaffold(
+            body: Padding(
+              padding: EdgeInsets.all(24),
+              child: SizedBox(
+                height: 220,
+                child: DeskScene(hero: true, myState: 'studying', radius: 28),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 150));
+      // Mid-transition: a flight only when motion is on.
+      expect(find.byType(Hero), findsWidgets);
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel('Your lamp, studying'), findsOneWidget);
+      nav.currentState!.pop();
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel('Your lamp, out'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    }
+  });
 }

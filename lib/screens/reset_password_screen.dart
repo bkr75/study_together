@@ -52,7 +52,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
         body: SafeArea(
           child: FillScroll(children: [
             const Spacer(),
-            const Center(
+            Center(
               child: IconTile.circle(AppIcons.email,
                   size: 96,
                   background: AppColors.lampSoft),

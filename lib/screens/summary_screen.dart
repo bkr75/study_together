@@ -207,6 +207,7 @@ class _SummaryScreenState extends State<SummaryScreen>
                   builder: (context, breath) => AnimatedBuilder(
                     animation: _star,
                     builder: (context, _) => DeskScene(
+            hero: true,
                       myState: 'studying',
                       myStreak: _hist == null
                           ? 0

@@ -1,5 +1,27 @@
 import 'package:flutter/material.dart';
 
+/// Lamp colours the student can choose (DESIGN.md 19). None is close to the
+/// partner's seaglass, so the two lamps stay easy to tell apart.
+enum LampHue { amber, rose, violet, sky }
+
+const lampHues = {
+  LampHue.amber: Color(0xFFFFB23F),
+  LampHue.rose: Color(0xFFFF8FAB),
+  LampHue.violet: Color(0xFFB9A2FF),
+  LampHue.sky: Color(0xFF86B8FF),
+};
+
+const lampHueNames = {
+  LampHue.amber: 'Amber',
+  LampHue.rose: 'Rose',
+  LampHue.violet: 'Violet',
+  LampHue.sky: 'Sky',
+};
+
+/// The chosen hue (loaded and saved by services/lamp_color.dart). MyApp
+/// rebuilds the whole app when it changes.
+final lampHue = ValueNotifier<LampHue>(LampHue.amber);
+
 /// Colour tokens from DESIGN.md section 2 ("Two Lamps"). No other file may
 /// hard-code a colour: screens use these names or the theme's colorScheme.
 class AppColors {
@@ -9,7 +31,10 @@ class AppColors {
   static const surface = Color(0xFFFFFFFF); // cards on paper
   static const surfaceMuted = Color(0xFFF3F4F8); // grouped lists (DESIGN.md 11.5)
   static const night = Color(0xFF151A30); // the sky in the room's window (DESIGN.md 13)
-  static const lamp = Color(0xFFFFB23F); // YOUR lamp, streak, highlights
+  /// YOUR lamp, streak, highlights, the filled button on ink. The student
+  /// picks its colour in Settings (DESIGN.md 19), so it is read live from
+  /// [lampHue]; every hue keeps >= 7:1 with ink text (contrast tests).
+  static Color get lamp => lampHues[lampHue.value]!;
   static const seaglass = Color(0xFF8FD6C8); // PARTNER's lamp
   static const star = Color(0xFFF2EFE8); // text on ink
   static const mutedOnDark = Color(0xFFA9AEC8);
@@ -24,7 +49,7 @@ class AppColors {
   // backgrounds. Never used as text colours.
   static const line = Color(0x241E2440); // ink 14%: borders on paper
   static const lineOnDark = Color(0x29F2EFE8); // star 16%: borders on ink
-  static const lampSoft = Color(0x38FFB23F); // lamp 22%: highlight tint
+  static Color get lampSoft => lamp.withValues(alpha: 0.22); // highlight tint
   static const seaglassSoft = Color(0x4D8FD6C8); // seaglass 30%
   static const alertSoft = Color(0x1FC62F34); // alertText 12%
 }
