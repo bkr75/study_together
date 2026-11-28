@@ -93,6 +93,9 @@ users/{uid}/history/{sessionId}     -> { startedAt, focusMin, breakMin, cycles, 
                                     //   steady = completed and nobody left the app (twin star)
 users/{uid}/settings/quickDefault   -> bool   // starting value of the per-session FR5 switch (off unless set)
 reports/{reportId}                  -> { sessionId, reporterUid, reportedUid, reason, createdAt }
+lit/{uid}                           -> <server ms>   // "lamps lit now" (DESIGN.md 25, approved 28 Nov 2026): set when
+                                    //   I open a session, removed when I leave or disconnect (onDisconnect).
+                                    //   Owner writes only; any signed-in user reads; Home shows only the COUNT.
 ```
 `presetId` example: `"25-5"`, `"50-10"` (built-in), `"c40-8-3"` (custom, FR4: focus 5-120 step 5, break 1-30, cycles 1-8; the id contains all three values, so only identical settings are matched).
 

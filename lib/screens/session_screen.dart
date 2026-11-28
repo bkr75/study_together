@@ -11,6 +11,7 @@ import '../services/flame_logic.dart';
 import '../services/glow_logic.dart';
 import '../services/history_logic.dart';
 import '../services/history_service.dart';
+import '../services/lit_service.dart';
 import '../services/motion_settings.dart';
 import '../services/quick_logic.dart';
 import '../services/report_service.dart';
@@ -66,6 +67,8 @@ class _SessionScreenState extends State<SessionScreen> {
   void initState() {
     super.initState();
     markPresence(widget.sessionId, _uid);
+    // Lamps lit now (DESIGN.md 25): I count as studying while I am here.
+    markLit(_uid).catchError((Object e) => debugPrint('lit not saved: $e'));
     // Start the FR5 switch from my "Allow quick messages" setting (off unless
     // set) and always publish it, so the partner's view matches mine, e.g.
     // after a page reload.
@@ -151,6 +154,7 @@ class _SessionScreenState extends State<SessionScreen> {
   @override
   void dispose() {
     _life.dispose();
+    clearLit(_uid).catchError((Object e) => debugPrint('lit not cleared: $e'));
     _calmTimer?.cancel();
     _ticker?.cancel();
     _ignitionTick?.cancel();

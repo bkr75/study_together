@@ -59,8 +59,16 @@ class DeskScene extends StatefulWidget {
   /// plain night sky. [serverOffset] lets it follow the shared server clock.
   final Sky? sky;
   final Duration serverOffset;
+
+  /// Home, "lamps lit now" (DESIGN.md 25): a small note on the wall left of
+  /// the window, and [distantLamps] warm lights far away in the window (one
+  /// per student studying right now, at most 12).
+  final Widget? wallNote;
+  final int distantLamps;
   const DeskScene({
     super.key,
+    this.wallNote,
+    this.distantLamps = 0,
     this.sky,
     this.serverOffset = Duration.zero,
     this.onLight,
@@ -225,6 +233,25 @@ class DeskSceneState extends State<DeskScene>
             ),
           ),
         ),
+        if (widget.distantLamps > 0 && g.window != null)
+          Positioned.fromRect(
+            rect: g.window!,
+            child: ExcludeSemantics(
+              child: CustomPaint(
+                painter: _DistantLamps(min(widget.distantLamps, 12)),
+              ),
+            ),
+          ),
+        if (widget.wallNote != null && g.window != null && g.window!.left > 120)
+          Positioned(
+            left: 20,
+            top: g.window!.top + 4,
+            width: g.window!.left - 40,
+            child: DefaultTextStyle.merge(
+              style: AppText.caption.copyWith(color: AppColors.mutedOnDark),
+              child: widget.wallNote!,
+            ),
+          ),
         if (widget.sky != null && g.window != null)
           Positioned.fromRect(
             rect: g.window!,
@@ -984,4 +1011,59 @@ class _DeskPoolPainter extends CustomPainter {
       old.level != level ||
       old.color != color ||
       old.g.size != g.size;
+}
+
+/// "Lamps lit now" in the window (DESIGN.md 25): a low skyline far away with
+/// one small warm window lit for each student studying right now.
+class _DistantLamps extends CustomPainter {
+  final int count; // 1..12
+  const _DistantLamps(this.count);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.clipRRect(
+      RRect.fromRectAndRadius(
+        (Offset.zero & size).deflate(1.5),
+        const Radius.circular(5),
+      ),
+    );
+    // Skyline: 6 blocks of different heights along the bottom.
+    final unit = size.width / 6;
+    final block = Paint()..color = AppColors.inkRaised.withValues(alpha: 0.9);
+    for (var i = 0; i < 6; i++) {
+      final h = size.height * (0.12 + 0.06 * ((i * 7) % 3));
+      canvas.drawRect(
+        Rect.fromLTWH(i * unit, size.height - h, unit - 1, h),
+        block,
+      );
+    }
+    // Lit windows: two per block, left to right, each with a soft glow.
+    for (var k = 0; k < count; k++) {
+      final i = k ~/ 2, col = k % 2;
+      final p = Offset(
+        i * unit + unit * (0.3 + 0.4 * col),
+        size.height - size.height * 0.07,
+      );
+      canvas.drawCircle(
+        p,
+        5,
+        Paint()
+          ..shader = RadialGradient(
+            colors: [
+              AppColors.lamp.withValues(alpha: 0.5),
+              AppColors.lamp.withValues(alpha: 0),
+            ],
+          ).createShader(Rect.fromCircle(center: p, radius: 5)),
+      );
+      canvas.drawRect(
+        Rect.fromCenter(center: p, width: 2.4, height: 2.4),
+        Paint()..color = AppColors.lamp,
+      );
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_DistantLamps old) => old.count != count;
 }

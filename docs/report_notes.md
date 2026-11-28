@@ -439,3 +439,15 @@ No data-model or rules change (DESIGN.md 24). Approved by the student on 28 Nov 
 
 ### Checks after Phase 10.12
 - `flutter analyze`: no issues. `flutter test`: 279/279 passed. The hash was also compiled to JavaScript (`dart compile js`) and run in Node next to the Dart VM: the same numbers and the same skies for the same ids, so a web partner and an Android partner see the same weather. The room with rain, snow and a shooting star was rendered in a temporary widget test and checked by eye (deleted). Not yet seen in a real two-phone session.
+
+## Phase 10.13: Lamps lit now
+Data-model and rules change approved by the student on 28 Nov 2026 (CLAUDE.md section 5, DESIGN.md 25): new node `lit/{uid}`.
+- **Requirement:** FR1 (anonymous pairing works only when others are online; showing that people are studying right now encourages starting a session) and the isolation problem in IR 1.2.2: a student alone at night sees that others are studying too, without seeing who.
+- **Files and key names:** `lib/services/lit_service.dart` (`markLit`, `clearLit`, `watchLit`), `lib/services/lit_logic.dart` (`litCount`, `litNote`, `litMaxAge`), `lib/screens/session_screen.dart` (initState / dispose), `lib/screens/home_screen.dart` (`_lit`, StreamBuilder), `lib/widgets/desk_scene.dart` (`wallNote`, `distantLamps`, `_DistantLamps`), `database.rules.json` (`lit`).
+- **How it works (plain English):** When a student opens a study session, the app writes the server time under `lit/{their uid}` and also tells the database to delete that entry by itself if the connection is lost (`onDisconnect().remove()`), so a crashed or closed app does not stay counted. When the session screen closes, the entry is deleted. Home listens to the `lit` node and counts the entries (ignoring any older than 21 hours, longer than the longest possible session), then shows only that number as a note on the wall and as small lights in the window. The security rules let each user write only their own entry; reading is allowed for any signed-in user, but the node contains only anonymous ids and times.
+- **APIs:** Realtime Database `ServerValue.timestamp`, `onDisconnect().remove()`, `onValue` stream; security rules with `auth.uid === $uid` and `now`.
+- **Screenshots for the report:** Home with "N lamps are lit right now" and the lights in the window.
+- **Tests:** LT1-LT5 (`test/lit_logic_test.dart`), H1 updated with the note. UAT task 91.
+
+### Checks after Phase 10.13
+- `flutter analyze`: no issues. `flutter test`: 284/284 passed. The room with the note and 7 lights was rendered in a temporary test and checked by eye (deleted). **The new `lit` rules are NOT deployed yet** (waiting for the student's approval): until then the read is refused and Home shows no note, and the session's write fails quietly; nothing else is affected. After deploying, it must be checked with three testers (UAT 91).

@@ -28,6 +28,14 @@
       }
     },
 
+    "lit": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.isNumber() && newData.val() <= now"
+      }
+    },
+
     "sessions": {
       "$sessionId": {
         ".read": "auth != null && data.child('members').child(auth.uid).exists()",

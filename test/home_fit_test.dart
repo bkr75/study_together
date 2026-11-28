@@ -50,7 +50,13 @@ Future<void> pumpHome(WidgetTester tester, double width, double scale) async {
         index: 0,
         onSelect: (_) {},
         child: HomeScreen(
-            onOpenJourney: () {}, history: Stream.value(_oneSession)),
+            onOpenJourney: () {},
+            history: Stream.value(_oneSession),
+            // Worst case for the wall note: two lines, many lamps.
+            lit: Stream.value({
+              for (var i = 0; i < 15; i++)
+                'u$i': DateTime.now().millisecondsSinceEpoch,
+            })),
       ),
     ),
   ));

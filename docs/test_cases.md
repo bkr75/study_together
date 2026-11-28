@@ -422,3 +422,12 @@ Source: `flutter test` run, 267/267 passed in total (254 above + BR1-BR8 + BT1 x
 | W9 | `WindowWeather` | Still picture with motion off | snow, motion off | settles (nothing ticks) | same | Pass |
 
 Source: `flutter test` run, 279/279 passed in total (267 above + W1-W6 + W7 x4 + W8 + W9).
+
+| LT1 | `litCount` | Nothing lit | null; {} | 0; 0 | same | Pass |
+| LT2 | `litCount` | Counts fresh lamps, skips mine when asked | 3 fresh, one is mine | 3; 2 without mine | same | Pass |
+| LT3 | `litCount` | Ignores leftovers and bad values | 21 h old; 20 h old; "yes"; null | only the 20 h one (1) | same | Pass |
+| LT4 | `litCount` | Clock difference | +30 s; +5 min | 1; 0 | same | Pass |
+| LT5 | `litNote` | Wall note wording | 0; 1; 7 | "No lamps lit yet..."; "1 lamp is lit..."; "7 lamps are lit..." | same | Pass |
+| H1 (updated) | `HomeScreen` | Home still fits with the two-line wall note (15 lamps) | 320/360/412 x 640, text x1.0 and x1.3 | no overflow, no scroll needed | same | Pass |
+
+Source: `flutter test` run, 284/284 passed in total (279 above + LT1-LT5).

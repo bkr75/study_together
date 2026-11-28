@@ -7,6 +7,8 @@ import '../models/preset.dart';
 import '../models/session_extras.dart';
 import '../services/history_logic.dart';
 import '../services/history_service.dart';
+import '../services/lit_logic.dart';
+import '../services/lit_service.dart';
 import '../services/streak_logic.dart';
 import '../theme/app_theme.dart';
 import '../theme/app_haptics.dart';
@@ -31,7 +33,9 @@ class HomeScreen extends StatefulWidget {
   final VoidCallback onOpenJourney; // switches to the Journey tab
   final Stream<List<HistoryEntry>>?
   history; // tests pass a fake; null = Firebase
-  const HomeScreen({super.key, required this.onOpenJourney, this.history});
+  final Stream<Map<Object?, Object?>?>? lit; // lamps lit now; tests pass a fake
+  const HomeScreen(
+      {super.key, required this.onOpenJourney, this.history, this.lit});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -65,6 +69,12 @@ class _HomeScreenState extends State<HomeScreen> {
       );
   late final Stream<List<HistoryEntry>> _history =
       widget.history ?? watchHistory(FirebaseAuth.instance.currentUser!.uid);
+  // Lamps lit now (DESIGN.md 25). A read error (e.g. rules not deployed yet)
+  // just shows no note: Home must never break because of it.
+  late final Stream<Map<Object?, Object?>?> _lit =
+      (widget.lit ?? watchLit()).handleError((Object e) {
+    debugPrint('lamps lit now not read: $e');
+  });
 
   String get _greeting {
     final h = DateTime.now().hour;
@@ -98,16 +108,35 @@ class _HomeScreenState extends State<HomeScreen> {
     final p = _selected;
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 112),
-      child: DeskScene(
+      // Lamps lit now: only the count of OTHER students in a session.
+      child: StreamBuilder<Map<Object?, Object?>?>(
+        stream: _lit,
+        builder: (context, lit) {
+          // On Home I am never in a session (my entry was removed when I
+          // left it), so every lamp counted is another student's.
+          final n = lit.hasData || lit.connectionState == ConnectionState.active
+              ? litCount(lit.data, DateTime.now().millisecondsSinceEpoch)
+              : null; // not known yet: no note
+          return DeskScene(
             hero: true,
-        key: _scene,
-        partnerFaint: true,
-        myStreak: streak, // live streak: my things in the room
-        onLight: _light,
-        caption: Text(
-          '${p.focusMin} min focus · ${p.breakMin} min break · '
-          '${p.cycles} cycle${p.cycles == 1 ? '' : 's'}',
-        ),
+            key: _scene,
+            partnerFaint: true,
+            myStreak: streak, // live streak: my things in the room
+            onLight: _light,
+            distantLamps: n ?? 0,
+            wallNote: n == null
+                ? null
+                : Semantics(
+                    label: litNote(n).replaceAll('\n', ' '),
+                    excludeSemantics: true,
+                    child: Text(litNote(n)),
+                  ),
+            caption: Text(
+              '${p.focusMin} min focus · ${p.breakMin} min break · '
+              '${p.cycles} cycle${p.cycles == 1 ? '' : 's'}',
+            ),
+          );
+        },
       ),
     );
   }
