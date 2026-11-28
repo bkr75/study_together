@@ -16,9 +16,11 @@ import '../services/quick_logic.dart';
 import '../services/report_service.dart';
 import '../services/session_service.dart';
 import '../services/settings_service.dart';
+import '../services/breath_logic.dart';
 import '../services/timer_logic.dart';
 import '../services/validators.dart';
 import '../theme/app_theme.dart';
+import '../widgets/breathe_together.dart';
 import '../widgets/desk_scene.dart';
 import '../widgets/lamp.dart';
 import '../widgets/ui.dart';
@@ -600,7 +602,10 @@ class _SessionScreenState extends State<SessionScreen> {
     var progress = 0.0; // part of the current phase already done (line)
     var left = Duration.zero;
     int? ignition; // 3, 2, 1 during the first 3 s, else null
+    DateTime? breakStart; // set only during a break
     if (s != null && elapsed != null) {
+      final inBreak = timeIntoBreak(elapsed, s.focusMin, s.breakMin, s.cycles);
+      if (inBreak != null) breakStart = DateTime.now().subtract(inBreak);
       // Read-only use of the existing timer functions.
       final phase = currentPhase(elapsed, s.focusMin, s.breakMin, s.cycles);
       focus = phase != Phase.rest;
@@ -701,6 +706,12 @@ class _SessionScreenState extends State<SessionScreen> {
                       semanticsValue: '${(value * 100).round()} percent',
                     ),
                   ),
+                  // Breathe together (DESIGN.md 23): during a break, both
+                  // phones guide the same breath, from the shared clock.
+                  if (breakStart != null) ...[
+                    const SizedBox(height: 24),
+                    BreatheTogether(breakStart: breakStart),
+                  ],
                   const SizedBox(height: 24),
                   calm(_quickSection(s)),
                 ],

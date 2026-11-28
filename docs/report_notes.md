@@ -415,3 +415,15 @@ Visual only; no data-model or rules change (DESIGN.md 21 and 22). Approved by th
 
 ### Checks after Phase 10.10
 - `flutter analyze`: no issues. `flutter test`: 254/254 passed. Checked by eye on an Android emulator (Pixel 7 image, Impeller): the glass bar at rest and while dragging (two tuning rounds: the first version looked like dark-blue plastic because of a dark tint and 1.5x saturation), the icon and name in the app list, and the launch screen handing over to the intro without a jump. Not yet seen on a real iPhone or a mid-range Android phone: how the glass performs there (the package is experimental; it is Impeller-only, and the web build uses its fake glass).
+
+## Phase 10.11: Breathe together
+No data-model or rules change (DESIGN.md 23). Approved by the student on 28 Nov 2026.
+- **Requirement:** FR1/FR2 (a shared, synchronised experience between anonymous partners without chat) and the wellbeing aim in IR 2.2.5 (the wellbeing cost of academic loneliness). It also turns the break, which is where most students drift to their phone, into a short shared ritual.
+- **Files and key names:** `lib/services/breath_logic.dart` (`BreathStep`, `breathSeconds`, `breathAt`, `timeIntoBreak`), `lib/widgets/breathe_together.dart` (`BreatheTogether`, `_TwoLights`), `lib/screens/session_screen.dart` (`breakStart`).
+- **How it works (plain English):** The break starts at the same server instant for both partners, because it is derived from the session's `startedAt` and the preset (the same rule as the synchronised timer). `timeIntoBreak` turns the session's elapsed time into "seconds since this break began", and `breathAt` turns that into a step of a 14-second breath (in 4, hold 4, out 6) and how full the lungs are. Both phones run the same pure function on the same number, so they are on the same breath at the same moment, without sending anything. The widget redraws every frame and draws two glowing circles in the two lamp colours that grow and move together with the breath.
+- **Algorithm/API:** derived state from a shared clock (`.info/serverTimeOffset`), modulo arithmetic, `Ticker`, `CustomPainter` with additive blending (`BlendMode.plus`).
+- **Screenshots for the report:** the session screen in a break at "Breathe in" (lights apart) and at "Hold" (lights merged); ideally two phones side by side showing the same step.
+- **Tests:** BR1-BR8 (`test/breath_logic_test.dart`), BT1-BT3 (`test/breathe_together_test.dart`). UAT task 89.
+
+### Checks after Phase 10.11
+- `flutter analyze`: no issues. `flutter test`: 267/267 passed. The card was rendered with the real fonts at 0, 2, 6 and 11 s into a break and checked by eye (temporary test deleted). Not yet seen in a real two-phone break: that both phones change step at the same moment (it depends on each phone's server-time offset, the same as the timer).

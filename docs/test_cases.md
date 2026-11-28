@@ -396,3 +396,17 @@ Source: `flutter test` run, 251/251 passed in total (244 above + N3 + B20-B23 + 
 | N1-N3 (re-run) | `PillNav` (liquid glass) | Same three tests on the new glass bar: labels, 320 px fit, tap, drag to the last tab, re-tap, page fade | as above | as above | same | Pass |
 
 Source: `flutter test` run, 254/254 passed in total (251 above + I1-I3).
+
+| BR1 | `breathAt` | The break starts with an empty breath in | 0 s | inhale, fullness 0, 4 s left | same | Pass |
+| BR2 | `breathAt` | Halfway through breathing in | 2 s | inhale, fullness 0.5, 2 s left | same | Pass |
+| BR3 | `breathAt` | Hold starts after 4 s | 4 s | hold, fullness 1, 4 s left | same | Pass |
+| BR4 | `breathAt` | Breathing out | 8 s; 11 s; 13.5 s | exhale from 1; 0.5; 1 s left | same | Pass |
+| BR5 | `breathAt` | The breath repeats every 14 s; before the start = start | 14 s; 30 s; -5 s | inhale 0; 0.5; 0 | same | Pass |
+| BR6 | `breathAt` | Two phones with the same break time agree | every 137 ms over 60 s | identical step, fullness, seconds left | same | Pass |
+| BR7 | `timeIntoBreak` | Not in a break | 1 min (focus); 120 min (finished), 25/5 x 4 | null; null | same | Pass |
+| BR8 | `timeIntoBreak` | Measured from the start of the current break | 25:00; 26:30; 55:10 | 0 s; 90 s; 10 s | same | Pass |
+| BT1 | `BreatheTogether` | The cue matches the breath, fits 320 px | 2 s; 6 s; 10 s into the break | "Breathe in"; "Hold"; "Breathe out"; no overflow | same | Pass |
+| BT2 | `BreatheTogether` | One description for screen readers | any | label "Breathe together with your partner..." | same | Pass |
+| BT3 | `BreatheTogether` | Animates every frame with motion on, stops cleanly | pump frames, then remove | no exception | same | Pass |
+
+Source: `flutter test` run, 267/267 passed in total (254 above + BR1-BR8 + BT1 x3 + BT2 + BT3).
