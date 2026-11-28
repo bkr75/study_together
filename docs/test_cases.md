@@ -389,3 +389,10 @@ Source: `flutter test` run, 244/244 passed in total (233 above + R14 + F11 + C21
 | H21 | `finishedPercent` | Share of finished sessions, rounded | 2 of 3; 1 of 1; 0 of 2 | 67; 100; 0 | same | Pass |
 
 Source: `flutter test` run, 251/251 passed in total (244 above + N3 + B20-B23 + H20-H21).
+
+| I1 | `IntroScreen` | The opening moment plays, then is replaced by the next screen | open the app; wait half the length, then the full length | intro still shown at half; next screen after; intro removed from the stack; no exception | same | Pass |
+| I2 | `IntroScreen` | A tap skips the intro | tap after 0.1 s | next screen shown at once | same | Pass |
+| I3 | `IntroScreen` | Reduced motion: no animation, short pause | motion off; wait 0.8 s, then 1.0 s | still the intro at 0.8 s; next screen after 1.0 s | same | Pass |
+| N1-N3 (re-run) | `PillNav` (liquid glass) | Same three tests on the new glass bar: labels, 320 px fit, tap, drag to the last tab, re-tap, page fade | as above | as above | same | Pass |
+
+Source: `flutter test` run, 254/254 passed in total (251 above + I1-I3).

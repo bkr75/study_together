@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'firebase_options.dart';
+import 'screens/intro_screen.dart';
 import 'screens/main_tabs.dart';
 import 'screens/welcome_screen.dart';
 import 'services/lamp_color.dart';
@@ -67,7 +68,10 @@ class _MyAppState extends State<MyApp> {
       // Profile/Home/History content. Clamping stops scrolling at the edges.
       scrollBehavior: const MaterialScrollBehavior()
           .copyWith(overscroll: false, physics: const ClampingScrollPhysics()),
-      home: widget.signedIn ? const MainTabs() : const WelcomeScreen(),
+      // The opening moment first (DESIGN.md 22), then the real start.
+      home: IntroScreen(
+        next: widget.signedIn ? const MainTabs() : const WelcomeScreen(),
+      ),
     );
   }
 }

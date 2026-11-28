@@ -2,7 +2,7 @@
     <!-- Flutter only adds INTERNET to debug/profile; release needs it for Firebase. -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="study_together"
+        android:label="Study Together"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

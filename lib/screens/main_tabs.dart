@@ -1,5 +1,8 @@
-import 'dart:ui' show ImageFilter;
+import 'dart:math' as math;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
+import 'package:motor/motor.dart';
 import '../theme/app_haptics.dart';
 import '../theme/app_icons.dart';
 import '../services/auth_service.dart';
@@ -23,7 +26,7 @@ class _MainTabsState extends State<MainTabs>
   int _index = 0;
 
   // A short fade-in when the tab changes, so the page does not just cut.
-  // It restarts at 40% (never from invisible), so scrubbing across the pill
+  // It restarts at 40% (never from invisible), so scrubbing across the bar
   // stays calm. The pages stay alive in the IndexedStack: only opacity moves.
   late final _fade = AnimationController(
       vsync: this, duration: const Duration(milliseconds: 180), value: 1);
@@ -58,7 +61,7 @@ class _MainTabsState extends State<MainTabs>
 }
 
 /// The tab body with the floating [PillNav] over it. extendBody lets the
-/// page show around the pill; Scaffold then reports the nav's height
+/// page show around the bar; Scaffold then reports the nav's height
 /// (safe-area inset included) as bottom padding, which [tabBottomInset] uses.
 class TabsFrame extends StatelessWidget {
   final int index;
@@ -78,11 +81,18 @@ class TabsFrame extends StatelessWidget {
       );
 }
 
-/// Floating glass bottom navigation (DESIGN.md 11.2 and 19), in the style of
-/// the iPhone's glass tab bar: frosted pill, a light "lens" that slides to
-/// the chosen tab and swells while pressed, and you can also drag a finger
-/// across the pill to scrub between tabs. Icons only; each still has a
-/// screen-reader label and a long-press tooltip.
+/// Floating "liquid glass" tab bar in the style of iOS 26 (DESIGN.md 21).
+///
+/// - The bar is real glass: `liquid_glass_renderer` runs a GPU shader that
+///   bends, blurs and lights whatever scrolls behind it.
+/// - At rest the chosen tab has a soft lamp tint.
+/// - While a finger is down, or while the selection travels to another tab,
+///   that tint turns into a glass lens that swells, magnifies the icon under
+///   it, and squashes with the finger's speed (spring physics from `motor`).
+/// - Drag along the bar to scrub; the tab changes when the finger lifts.
+///
+/// Every tab keeps a screen-reader label and a long-press tooltip. With
+/// reduced motion the lens jumps instead of springing.
 class PillNav extends StatefulWidget {
   final int index;
   final ValueChanged<int> onSelect;
@@ -94,41 +104,136 @@ class PillNav extends StatefulWidget {
     (AppIcons.profile, 'Profile'),
   ];
 
-  static const pillKey = Key('pillNav'); // the pill itself (tests measure it)
+  static const pillKey = Key('pillNav'); // the bar itself (tests measure it)
+
+  /// Height of the glass bar (icon + label + padding).
+  static const barHeight = 60.0;
 
   @override
   State<PillNav> createState() => _PillNavState();
 }
 
 class _PillNavState extends State<PillNav> {
-  /// Finger position in tab units (0 = first tab centre .. 2 = last) while
-  /// scrubbing; null otherwise, so the lens rests on the selected tab.
-  double? _drag;
-  bool _pressed = false;
+  static const _n = 3; // number of tabs
+  final _barKey = GlobalKey();
+  bool _down = false; // finger on the bar
+  bool _dragging = false;
+  int? _hoverCell; // cell under the lens while dragging (for the tick)
 
-  /// Which tab is under x, for a pill that is [w] wide.
-  int _tabAt(double x, double w) =>
-      (x / (w / PillNav._items.length)).floor().clamp(0, 2);
+  /// Lens position: -1 = first tab, 0 = middle, 1 = last.
+  late double _x = _alignFor(widget.index);
+
+  static double _alignFor(int i) => i / (_n - 1) * 2 - 1;
+
+  @override
+  void didUpdateWidget(PillNav old) {
+    super.didUpdateWidget(old);
+    if (old.index != widget.index && !_dragging) {
+      _x = _alignFor(widget.index);
+    }
+  }
+
+  /// Finger position -> lens position. The lens is one cell wide, so its
+  /// centre can only travel between the first and last cell centres; a
+  /// little over-drag at the ends is allowed with resistance (rubber band).
+  double _alignAt(Offset global) {
+    final box = _barKey.currentContext!.findRenderObject() as RenderBox;
+    final rel = (box.globalToLocal(global).dx / box.size.width).clamp(0.0, 1.0);
+    const cell = 1 / _n;
+    var t = (rel - cell / 2) / (1 - cell); // 0..1 between first/last centre
+    if (t < 0) t = -math.min(-t * 0.4, 0.3);
+    if (t > 1) t = 1 + math.min((t - 1) * 0.4, 0.3);
+    return t * 2 - 1;
+  }
 
   void _pick(int i) {
     if (i != widget.index) AppHaptics.select(); // one tick per real change
     widget.onSelect(i);
   }
 
+  void _dragTo(Offset global) {
+    final x = _alignAt(global);
+    final cell = (((x + 1) / 2) * (_n - 1)).round().clamp(0, _n - 1);
+    if (_dragging && cell != _hoverCell) AppHaptics.select(); // iOS-like tick
+    setState(() {
+      _x = x;
+      _hoverCell = cell;
+    });
+  }
+
+  /// Finger lifted: settle on the nearest tab, nudged one tab further by a
+  /// quick flick in the direction of travel.
+  void _endDrag(DragEndDetails d) {
+    final box = _barKey.currentContext!.findRenderObject() as RenderBox;
+    final rel = ((_x + 1) / 2).clamp(0.0, 1.0);
+    final flick = d.velocity.pixelsPerSecond.dx / box.size.width;
+    final target =
+        ((rel + flick * 0.15).clamp(0.0, 1.0) * (_n - 1)).round().clamp(0, _n - 1);
+    setState(() {
+      _down = false;
+      _dragging = false;
+      _hoverCell = null;
+      _x = _alignFor(target);
+    });
+    if (target != widget.index) {
+      widget.onSelect(target); // the tick was already given while dragging
+    }
+  }
+
+  void _release() => setState(() {
+        _down = false;
+        _dragging = false;
+        _hoverCell = null;
+        _x = _alignFor(widget.index);
+      });
+
   @override
   Widget build(BuildContext context) {
     final animate = animationsOn(context);
-    // All three tabs are night pages (DESIGN.md 13-14). On Home the pill sits
-    // on the desk (inkRaised), so it is ink; on Journey and Profile the page
-    // is ink, so the pill is the raised ink. Star / muted icons either way.
+    // All three tabs are night pages (DESIGN.md 13-14). On Home the bar sits
+    // on the desk (inkRaised), so it is tinted ink; on Journey and Profile
+    // the page is ink, so it is tinted with the raised ink.
     final onDesk = widget.index == 0;
     final page = onDesk ? AppColors.inkRaised : AppColors.ink;
-    final pillColor = onDesk ? AppColors.ink : AppColors.inkRaised;
-    final shown = (_drag ?? widget.index.toDouble()).round();
+    final tint = onDesk ? AppColors.ink : AppColors.inkRaised;
+    final target = _alignFor(widget.index);
+    // Shaders need Impeller (Android, iOS). The web build gets the package's
+    // lightweight look-alike instead of failing.
+    const fake = kIsWeb;
+
+    // A soft shadow under the bar lifts it off a flat page (it falls mostly
+    // below the bar, so the glass itself stays clear).
+    final bar = DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(30),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.night.withValues(alpha: 0.6),
+            blurRadius: 24,
+            offset: const Offset(0, 10),
+          ),
+        ],
+      ),
+      child: LiquidGlass(
+        shape: const LiquidRoundedSuperellipse(borderRadius: 30),
+        child: SizedBox(
+          key: PillNav.pillKey,
+          height: PillNav.barHeight,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Row(key: _barKey, children: [
+              for (final (i, (icon, label)) in PillNav._items.indexed)
+                Expanded(child: _tab(i, icon, label)),
+            ]),
+          ),
+        ),
+      ),
+    );
+
     return DecoratedBox(
-      // Page-coloured fade behind the pill: content scrolling under it
+      // Page-coloured fade behind the bar: content scrolling under it
       // dissolves towards the page. It stays partly see-through (70%), so the
-      // glass pill has something to blur (DESIGN.md 19).
+      // glass has something to bend (DESIGN.md 19).
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
@@ -142,158 +247,110 @@ class _PillNavState extends State<PillNav> {
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(32, 4, 32, 12),
-          // A soft shadow lifts the pill off the page; it sits outside the
-          // clip so the glass itself stays crisp.
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(999),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.ink.withValues(alpha: 0.45),
-                  blurRadius: 24,
-                  offset: const Offset(0, 8),
-                ),
-              ],
+          padding: const EdgeInsets.fromLTRB(28, 10, 28, 12),
+          child: LiquidGlassLayer(
+            fake: fake,
+            // Night glass: a pane a little LIGHTER than the page behind it
+            // (a faint star-white tint over the page's own ink), with a
+            // bright rim catching the light from the top-left. Saturation
+            // stays near 1: more turns the ink into blue plastic.
+            settings: LiquidGlassSettings(
+              refractiveIndex: 1.21,
+              thickness: 30,
+              blur: 8,
+              saturation: 1.05,
+              lightIntensity: 1.1,
+              ambientStrength: .35,
+              lightAngle: math.pi / 4,
+              glassColor: Color.alphaBlend(
+                  AppColors.star.withValues(alpha: 0.09),
+                  tint.withValues(alpha: 0.35)),
             ),
-            // Frosted glass: what is behind the pill is blurred AND a little
-            // more saturated (glass makes colours richer). The one
-            // BackdropFilter in the app, kept small for slower phones.
-            child: ClipRRect(
-              key: PillNav.pillKey,
-              borderRadius: BorderRadius.circular(999),
-              child: BackdropFilter(
-                filter: ImageFilter.compose(
-                  outer: const ColorFilter.matrix(_saturate),
-                  inner: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-                ),
-                child: CustomPaint(
-                  foregroundPainter: const _EdgePainter(0.55),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      // Tinted glass (60%), a touch lighter at the top.
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Color.alphaBlend(
-                              AppColors.star.withValues(alpha: 0.08),
-                              pillColor.withValues(alpha: 0.6)),
-                          pillColor.withValues(alpha: 0.6),
-                        ],
-                      ),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(6),
-                      child: LayoutBuilder(
-                        builder: (context, box) {
-                          final w = box.maxWidth;
-                          return GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-                            onTapDown: (_) => setState(() => _pressed = true),
-                            onTapCancel: () => setState(() => _pressed = false),
-                            onTapUp: (d) {
-                              setState(() => _pressed = false);
-                              _pick(_tabAt(d.localPosition.dx, w));
-                            },
-                            // Scrubbing: the lens follows the finger and the
-                            // tab changes as it crosses into the next cell.
-                            onHorizontalDragStart: (_) =>
-                                setState(() => _pressed = true),
-                            onHorizontalDragUpdate: (d) {
-                              final t = (d.localPosition.dx /
-                                          (w / PillNav._items.length) -
-                                      0.5)
-                                  .clamp(0.0, 2.0);
-                              setState(() => _drag = t);
-                              final i = t.round();
-                              if (i != widget.index) _pick(i);
-                            },
-                            onHorizontalDragEnd: (_) => setState(() {
-                              _drag = null;
-                              _pressed = false;
-                            }),
-                            onHorizontalDragCancel: () => setState(() {
-                              _drag = null;
-                              _pressed = false;
-                            }),
-                            child: SizedBox(
-                              height: 48, // 48 dp touch target
-                              child: Stack(children: [
-                                // The lens. While the finger drags it follows
-                                // at once (no animation); otherwise it glides.
-                                AnimatedAlign(
-                                  duration: animate && _drag == null
-                                      ? const Duration(milliseconds: 320)
-                                      : Duration.zero,
-                                  curve: Curves.easeOutCubic,
-                                  alignment:
-                                      Alignment((_drag ?? widget.index.toDouble()) - 1, 0),
-                                  child: FractionallySizedBox(
-                                    widthFactor: 1 / PillNav._items.length,
-                                    heightFactor: 1,
-                                    child: AnimatedScale(
-                                      // Swells a little while pressed, like a
-                                      // drop of glass being touched.
-                                      scale: _pressed ? 1.12 : 1,
-                                      duration: animate
-                                          ? const Duration(milliseconds: 160)
-                                          : Duration.zero,
-                                      curve: Curves.easeOut,
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 4),
-                                        child: CustomPaint(
-                                          foregroundPainter:
-                                              const _EdgePainter(0.8),
-                                          child: DecoratedBox(
-                                            decoration: BoxDecoration(
-                                              // the soft lamp tint: star icons
-                                              // stay readable on it (as before)
-                                              color: AppColors.lampSoft,
-                                              borderRadius:
-                                                  BorderRadius.circular(999),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
+            child: GestureDetector(
+              onHorizontalDragDown: (d) {
+                setState(() => _down = true);
+                _dragTo(d.globalPosition);
+              },
+              onHorizontalDragStart: (_) => setState(() => _dragging = true),
+              onHorizontalDragUpdate: (d) => _dragTo(d.globalPosition),
+              onHorizontalDragEnd: _endDrag,
+              onHorizontalDragCancel: _release,
+              // Where the lens is: springy while free, tight under the
+              // finger; no motion at all when motion is reduced.
+              child: VelocityMotionBuilder(
+                converter: const SingleMotionConverter(),
+                value: _x,
+                motion: !animate
+                    ? const Motion.none()
+                    : _dragging
+                        ? const Motion.interactiveSpring(snapToEnd: true)
+                        : const Motion.bouncySpring(snapToEnd: true),
+                builder: (context, x, velocity, child) {
+                  // 0 = flat tint, 1 = full glass lens. Glass while pressed
+                  // or while the lens is still travelling to its tab.
+                  final glassy = _down || (x - target).abs() > 0.3;
+                  return SingleMotionBuilder(
+                    motion: animate
+                        ? const Motion.snappySpring(
+                            snapToEnd: true,
+                            duration: Duration(milliseconds: 300))
+                        : const Motion.none(),
+                    value: glassy ? 1.0 : 0.0,
+                    builder: (context, t, child) => Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        if (t < 1)
+                          _Lens(
+                            x: x,
+                            velocity: animate ? velocity : 0,
+                            swell: t,
+                            child: Opacity(
+                              opacity: (1 - t * 5).clamp(0.0, 1.0),
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  color: AppColors.lampSoft,
+                                  borderRadius: BorderRadius.circular(64),
                                 ),
-                                Row(children: [
-                                  for (final (i, (icon, label))
-                                      in PillNav._items.indexed)
-                                    Expanded(
-                                      child: Semantics(
-                                        button: true,
-                                        selected: i == widget.index,
-                                        label: '$label tab',
-                                        onTap: () => _pick(i), // screen reader
-                                        excludeSemantics: true,
-                                        child: Tooltip(
-                                          message: label,
-                                          // the label above says it once
-                                          excludeFromSemantics: true,
-                                          child: Center(
-                                            child: PhosphorIcon(
-                                              icon,
-                                              color: i == shown
-                                                  ? AppColors.star
-                                                  : AppColors.mutedOnDark,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                ]),
-                              ]),
+                                child: const SizedBox.expand(),
+                              ),
                             ),
-                          );
-                        },
-                      ),
+                          ),
+                        child!,
+                        if (t > 0)
+                          _Lens(
+                            x: x,
+                            velocity: animate ? velocity : 0,
+                            swell: t,
+                            // The lens itself: clear, bright, a touch of
+                            // rainbow at the rim, and a glow under the finger.
+                            child: LiquidGlass.withOwnLayer(
+                              fake: fake,
+                              settings: LiquidGlassSettings(
+                                visibility: t,
+                                glassColor:
+                                    AppColors.star.withValues(alpha: 0.10),
+                                saturation: 1.05,
+                                refractiveIndex: 1.15,
+                                thickness: 20,
+                                lightIntensity: 2,
+                                chromaticAberration: .3,
+                                blur: 0,
+                              ),
+                              shape: const LiquidRoundedSuperellipse(
+                                  borderRadius: 64),
+                              child: GlassGlow(
+                                glowColor:
+                                    AppColors.lamp.withValues(alpha: 0.25),
+                                child: const SizedBox.expand(),
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
-                  ),
-                ),
+                    child: child,
+                  );
+                },
+                child: bar,
               ),
             ),
           ),
@@ -301,47 +358,92 @@ class _PillNavState extends State<PillNav> {
       ),
     );
   }
-}
 
-/// A thin light edge that is brightest at the top-left and bottom-right and
-/// fades in between, like light catching the rim of glass.
-class _EdgePainter extends CustomPainter {
-  final double strength; // 0..1 brightness of the brightest part
-  const _EdgePainter(this.strength);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(rect.deflate(0.5), Radius.circular(size.height)),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1
-        ..shader = LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            AppColors.star.withValues(alpha: strength),
-            AppColors.star.withValues(alpha: 0.04),
-            AppColors.star.withValues(alpha: 0.04),
-            AppColors.star.withValues(alpha: strength * 0.4),
-          ],
-          stops: const [0, 0.4, 0.6, 1],
-        ).createShader(rect),
+  /// One tab: icon over a small label, like the iPhone tab bar. The whole
+  /// cell is the touch target (>= 48 dp tall).
+  Widget _tab(int i, AppIcon icon, String label) {
+    final on = i == (_hoverCell ?? widget.index);
+    final color = on ? AppColors.star : AppColors.mutedOnDark;
+    return Semantics(
+      button: true,
+      selected: i == widget.index,
+      label: '$label tab',
+      onTap: () => _pick(i), // screen readers
+      excludeSemantics: true,
+      child: Tooltip(
+        message: label,
+        excludeFromSemantics: true, // the label above says it once
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => _pick(i),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              PhosphorIcon(icon, color: color, size: 24),
+              const SizedBox(height: 2),
+              Text(label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textScaler: MediaQuery.textScalerOf(context)
+                      .clamp(maxScaleFactor: 1.3), // stays inside the bar
+                  style: AppText.caption.copyWith(
+                      color: color,
+                      fontSize: 11,
+                      fontWeight: on ? FontWeight.w600 : FontWeight.w500)),
+            ],
+          ),
+        ),
+      ),
     );
   }
-
-  @override
-  bool shouldRepaint(_EdgePainter old) => old.strength != strength;
 }
 
-/// Colour matrix: saturation x1.5 (the glass richens what is behind it).
-const _saturate = <double>[
-  1.3935, -0.3575, -0.036, 0, 0, //
-  -0.1065, 1.1425, -0.036, 0, 0, //
-  -0.1065, -0.3575, 1.464, 0, 0, //
-  0, 0, 0, 1, 0, //
-];
+/// Places the lens over its tab: one cell wide at position [x] (-1..1),
+/// growing by up to 14 px on every side as it turns to glass ([swell]),
+/// and squashed along the direction of travel by its [velocity] (jelly).
+class _Lens extends StatelessWidget {
+  final double x;
+  final double velocity;
+  final double swell;
+  final Widget child;
+  const _Lens(
+      {required this.x,
+      required this.velocity,
+      required this.swell,
+      required this.child});
 
-/// How opaque the page fade behind the glass pill gets at the bottom.
+  @override
+  Widget build(BuildContext context) {
+    final grow = 14 * swell;
+    // Squash along x and stretch along y with speed, capped so it stays
+    // a lens (DESIGN.md 21).
+    final k = (velocity.abs() / 10).clamp(0.0, 1.0) * 0.8;
+    final sx = (1 - k * 0.5), sy = (1 + k * 0.3);
+    return Positioned.fill(
+      left: 4,
+      right: 4,
+      top: 4,
+      bottom: 4,
+      child: FractionallySizedBox(
+        widthFactor: 1 / 3,
+        alignment: Alignment(x, 0),
+        child: Stack(clipBehavior: Clip.none, children: [
+          Positioned(
+            left: -grow,
+            right: -grow,
+            top: -grow,
+            bottom: -grow,
+            child: Transform(
+              alignment: Alignment.center,
+              transform: Matrix4.diagonal3Values(sx, sy, 1),
+              child: child,
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+/// How opaque the page fade behind the glass bar gets at the bottom.
 const glassFade = 0.7;
