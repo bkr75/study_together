@@ -18,8 +18,11 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # of the product and file versions while build-number is used as the build suffix.
 version: 1.0.0+1
 
+# Tested locally with Flutter 3.41.2 / Dart 3.11.0 (see README). The upper
+# bound stays open (<4.0.0) so newer stable releases (Dart 3.12+) can build.
 environment:
-  sdk: ^3.11.0
+  sdk: ">=3.11.0 <4.0.0"
+  flutter: ">=3.41.2"
 
 # Dependencies specify other packages that your package needs in order to work.
 # To automatically upgrade your package dependencies to the latest versions
@@ -37,6 +40,20 @@ dependencies:
   firebase_core: ^5.1.0
   firebase_auth: ^7.0.1
   firebase_database: ^13.0.1
+  shared_preferences: ^2.5.6
+  # Icons (Phosphor duotone). Replaces phosphor_flutter 2.1.0, which no
+  # longer compiles on Flutter >= 3.44 (it subclasses IconData). Used only
+  # through lib/theme/app_icons.dart.
+  phosphoricons_flutter: ^1.1.1
+  # iOS 26 style "liquid glass" for the bottom bar (DESIGN.md 21): a GPU
+  # shader bends and lights what is behind the glass. Flutter has nothing
+  # built in for this. Pre-release, so pinned exactly; Impeller only (Android,
+  # iOS), the web build uses the package's lightweight fake glass.
+  liquid_glass_renderer: 0.2.0-dev.4
+  # Spring animations for the glass lens (already used inside the package
+  # above; same author). Pinned to the version the package resolves.
+  motor: 1.1.0
+  share_plus: 13.3.1
 
 dev_dependencies:
   flutter_test:
@@ -48,6 +65,31 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  # Build-time tools only (not shipped in the app): they turn the images in
+  # assets/brand/ into the Android and iOS icon and launch-screen files.
+  # Run: dart run flutter_launcher_icons; dart run flutter_native_splash:create
+  flutter_launcher_icons: ^0.14.4
+  flutter_native_splash: ^2.4.7
+
+# App icon (DESIGN.md 22). Images drawn by tool/render_brand_test.dart.
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: assets/brand/icon.png
+  adaptive_icon_background: "#1E2440" # AppColors.ink
+  adaptive_icon_foreground: assets/brand/icon_foreground.png
+  adaptive_icon_foreground_inset: 0 # the image already keeps the lamps in the safe circle
+  remove_alpha_ios: true # the App Store refuses icons with transparency
+
+# Launch screen (DESIGN.md 22): ink with the two lamps, the partner's lit.
+# IntroScreen then continues the same picture inside the app.
+flutter_native_splash:
+  color: "#1E2440" # AppColors.ink
+  image: assets/brand/splash.png
+  android_12:
+    color: "#1E2440"
+    image: assets/brand/splash_android12.png
+  web: false # the web build keeps its own page
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -59,6 +101,25 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  # Fonts are bundled (OFL licences in assets/fonts/OFL-*.txt), so they work
+  # offline and no google_fonts package is needed. Static files, one per
+  # weight, because Flutter's fontWeight does not drive variable-font axes.
+  fonts:
+    - family: Fraunces
+      fonts:
+        - asset: assets/fonts/Fraunces-Light.ttf
+          weight: 300
+        - asset: assets/fonts/Fraunces-Regular.ttf
+        - asset: assets/fonts/Fraunces-SemiBold.ttf
+          weight: 600
+    - family: DMSans
+      fonts:
+        - asset: assets/fonts/DMSans-Regular.ttf
+        - asset: assets/fonts/DMSans-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/DMSans-Bold.ttf
+          weight: 700
 
   # To add assets to your application, add an assets section, like this:
   # assets:

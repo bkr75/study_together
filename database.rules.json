@@ -28,6 +28,14 @@
       }
     },
 
+    "lit": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.isNumber() && newData.val() <= now"
+      }
+    },
+
     "sessions": {
       "$sessionId": {
         ".read": "auth != null && data.child('members').child(auth.uid).exists()",
@@ -58,6 +66,13 @@
             ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 3650 && newData.parent().parent().child('members').child($uid).exists()"
           }
         },
+        "names": {
+          "$uid": {
+            // Account users only: an anonymous token has no email claim, so guests cannot write a name.
+            ".write": "auth != null && auth.uid === $uid && auth.token.email != null",
+            ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 20 && newData.parent().parent().child('members').child($uid).exists()"
+          }
+        },
         "quickEnabled": {
           "$uid": {
             ".write": "auth != null && auth.uid === $uid",
@@ -76,7 +91,41 @@
         "states": {
           "$uid": {
             ".write": "auth != null && auth.uid === $uid",
-            ".validate": "(newData.val() === 'studying' || newData.val() === 'break' || newData.val() === 'ended') && newData.parent().parent().child('members').child($uid).exists()"
+            ".validate": "(newData.val() === 'studying' || newData.val() === 'break' || newData.val() === 'away' || newData.val() === 'ended') && newData.parent().parent().child('members').child($uid).exists()"
+          }
+        },
+        // DESIGN.md 17 (shared flame): when I left the app during focus
+        // (server time, never in the future) and how many absences counted.
+        "awaySince": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.isNumber() && newData.val() <= now && newData.parent().parent().child('members').child($uid).exists()"
+          }
+        },
+        "awayCount": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 1000 && newData.parent().parent().child('members').child($uid).exists()"
+          }
+        },
+        // DESIGN.md 16: written ONCE (!data.exists()), only by that member,
+        // and only an id from the fixed list. Members read them with the session.
+        "intents": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && !data.exists()",
+            ".validate": "newData.isString() && newData.val().matches(/^(revise|practice|write|read|code|other)$/) && newData.parent().parent().child('members').child($uid).exists()"
+          }
+        },
+        "outcomes": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && !data.exists()",
+            ".validate": "newData.isString() && newData.val().matches(/^(finished|progress|not_today)$/) && newData.parent().parent().child('members').child($uid).exists()"
+          }
+        },
+        "kudos": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && !data.exists()",
+            ".validate": "newData.isString() && newData.val().matches(/^(steady|thanks|great)$/) && newData.parent().parent().child('members').child($uid).exists()"
           }
         }
       }

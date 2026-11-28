@@ -1,6 +1,7 @@
 import '../models/history_entry.dart';
 import '../models/session_model.dart';
 import 'database_provider.dart';
+import 'flame_logic.dart';
 import 'streak_logic.dart';
 
 /// My history, newest first.
@@ -21,6 +22,10 @@ Future<int> myStreak(String uid) async {
   return streakFromHistory(list.toList(), DateTime.now());
 }
 
+/// Used to warn a guest before signing in replaces them.
+Future<bool> hasHistory(String uid) async =>
+    (await database.ref('users/$uid/history').get()).exists;
+
 /// Uses set() on a fixed path (not push), so writing twice for the same
 /// session just overwrites the same entry: one entry per user per session.
 Future<void> saveHistory(String uid, String sessionId, SessionModel s,
@@ -32,4 +37,9 @@ Future<void> saveHistory(String uid, String sessionId, SessionModel s,
       'breakMin': s.breakMin,
       'cycles': s.cycles,
       'completed': completed,
+      // My intent, if I chose one (DESIGN.md 16). The outcome is added later
+      // by setMyOutcome with update(), after the check-in on Summary.
+      if (s.intents[uid] != null) 'intent': s.intents[uid],
+      // Twin star in the night sky: a full session where nobody left.
+      if (completed) 'steady': steadyFlame(s.members, s.awayCount),
     });

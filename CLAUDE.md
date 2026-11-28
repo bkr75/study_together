@@ -1,5 +1,7 @@
 # Study Together — FYP Project Guide (read this first)
 
+> **New chat? Read `docs/HANDOFF.md` first.** It has the current state, what was built in Phase 10 ("Room light", DESIGN.md 12-19), what is not built and why, what is still unverified, the remaining tasks before 16 Dec 2026, and how the student likes to work (Arabic replies, ask before push/deploy).
+
 ## 1. What this project is
 A Flutter + Firebase mobile app that **anonymously pairs two university students into a synchronized Pomodoro study session** (body doubling). Partners see only each other's **status** (Studying / On Break / Ended). There is **no free-text chat**. An optional, user-controlled **preset quick-message** feature (FR5) exists as a low-priority extra.
 
@@ -29,8 +31,12 @@ This is a **Final Year Project (Part 2: implementation)** for a B.Sc. Computer S
 | P1 | Report partner | Writes a report record; ends the session |
 | P2 | Session history + streak | Stored per user |
 | P3 | Preset quick messages (FR5) | Built. Fixed list, no free text, opt-in by BOTH users (off by default) |
+| P3 | Optional email account (guest-first) | Guest by default; upgrade = `linkWithCredential` (same uid, history kept); sign in/out, password reset, nickname, delete my data. Partner sees only nickname or "Anonymous student" |
+| P3 | Email verification (required) | Changed by the student on 28 Nov 2026 (was non-blocking). Link mail sent after `createAccount`; an email account is usable only once confirmed: "Check your email" (`verify_email_screen.dart`) after Create account, after Sign in and on start-up, with resend (60 s cooldown) and sign out. Create account asks for the password twice. Guests are not affected; rules unchanged |
 
-**Out of scope (do not build):** accounts/passwords, profiles, free chat, push notifications, leaderboards, payments, admin panel.
+**Visual identity:** changed on 26 Nov 2026 (approved by the student) from the Figma Design System (Nunito, cream/coral) to the "Two Lamps" identity in `DESIGN.md` (ink/paper colours, Fraunces + DM Sans, Phosphor duotone icons). `DESIGN.md` overrides the Figma colours/fonts; read it before touching any screen.
+
+**Out of scope (do not build):** Google/social sign-in, public profiles, free chat, push notifications, leaderboards, payments, admin panel.
 
 ## 4. Folder structure
 ```
@@ -49,6 +55,7 @@ lib/
     waiting_screen.dart     # searching, cancel button
     session_screen.dart     # timer + partner status + end/report
     summary_screen.dart     # session finished, history
+  theme/app_theme.dart      # colours + Nunito text styles from the Figma Design System
   widgets/                  # small reusable widgets
 test/                       # unit tests (mirror lib/ names)
 docs/
@@ -66,16 +73,29 @@ sessions/{sessionId}
     breakMin: 5
     cycles: 4
     startedAt: <server timestamp>   // set once, when the session is created
-    status: "active" | "ended"
+    status: "active" | "ended" | "completed"
     endedBy: uid | null
-    states/{uid}: "studying" | "break" | "ended"
+    states/{uid}: "studying" | "break" | "away" | "ended"   // away = left the app during focus (DESIGN.md 17)
+    awaySince/{uid}: <server ms>    // shared flame: when I left the app; owner writes; never in the future
+    awayCount/{uid}: 0..1000        // shared flame: absences > 10 s; owner writes; all 0 = twin star
     streaks/{uid}: 0..3650          // integer; each member writes only their own (FR2: partner's streak)
+    names/{uid}: string 2..20       // nickname; written only by the owner, account users only (guests: none)
     quickEnabled/{uid}: bool        // FR5: opt-in toggle, OFF by default; written only by the owner
     quick/{uid}: { code, ts }       // FR5: ONLY the latest message of that user (overwritten, no history).
                                     //   code: good_luck | nice_work | stay_focused | break_time | thanks
                                     //   ts: server timestamp. Written only by the owner; session members read.
-users/{uid}/history/{sessionId}     -> { startedAt, focusMin, breakMin, cycles, completed: bool }
+    intents/{uid}:  revise | practice | write | read | code | other     // owner writes once
+    outcomes/{uid}: finished | progress | not_today                     // owner writes once, at the end
+    kudos/{uid}:    steady | thanks | great                             // kudos I send; owner writes once; session members read
+                                    //   (approved 26 Nov 2026, DESIGN.md section 9) writable only by that uid AND a
+                                    //   session member, validated against the fixed list, write-once (!data.exists())
+users/{uid}/history/{sessionId}     -> { startedAt, focusMin, breakMin, cycles, completed: bool, intent?, outcome?, steady? }
+                                    //   steady = completed and nobody left the app (twin star)
+users/{uid}/settings/quickDefault   -> bool   // starting value of the per-session FR5 switch (off unless set)
 reports/{reportId}                  -> { sessionId, reporterUid, reportedUid, reason, createdAt }
+lit/{uid}                           -> <server ms>   // "lamps lit now" (DESIGN.md 25, approved 28 Nov 2026): set when
+                                    //   I open a session, removed when I leave or disconnect (onDisconnect).
+                                    //   Owner writes only; any signed-in user reads; Home shows only the COUNT.
 ```
 `presetId` example: `"25-5"`, `"50-10"` (built-in), `"c40-8-3"` (custom, FR4: focus 5-120 step 5, break 1-30, cycles 1-8; the id contains all three values, so only identical settings are matched).
 
@@ -108,7 +128,7 @@ Do **not** write the countdown to the database. Store only `startedAt` (server t
 ### Security rules (write to `database.rules.json` and give the student the text to paste in the console)
 - Must be authenticated (anonymous auth counts) for everything.
 - `users/{uid}`: read/write only by that uid.
-- `sessions/{id}`: read only by its members; `states/{uid}`, `quickEnabled/{uid}` (bool) and `quick/{uid}` (code from the fixed list + numeric ts) writable only by that uid.
+- `sessions/{id}`: read only by its members; `names/{uid}` (string 2-20, only users whose token has an email), `states/{uid}`, `quickEnabled/{uid}` (bool) and `quick/{uid}` (code from the fixed list + numeric ts) writable only by that uid.
 - `reports`: create-only, no read for normal users.
 - `queue` and `matches`: authenticated read/write, with validation that `queue/.../waiting/uid` equals the writer's own uid.
 - The student is currently in **test mode**; replacing test-mode rules before the demo is a requirement.

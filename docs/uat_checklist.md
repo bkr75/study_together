@@ -29,12 +29,12 @@ Tester performs each task. Observer marks Pass or Fail and writes any comment.
 |---|---|---|---|---|
 | 1 | Sign in | The tester signs in anonymously and reaches the home screen | | |
 | 2 | Choose a session length | The tester picks one of the presets | | |
-| 3 | Find a partner | The waiting screen appears and the tester is paired with the partner who chose the same preset | | |
+| 3 | Find a partner ("Light your lamp") | The waiting screen ("Looking for someone to study beside you...") appears and the tester is paired with the partner who chose the same preset | | |
 | 4 | See the synchronized timer on both devices | Both devices show (almost) the same remaining time | | |
 | 5 | See the partner's status change | When the focus phase changes to a break (or the partner leaves), the status updates on the other device | | |
 | 6 | Finish or end a session | The session finishes at the end of the timer, or the tester ends it with "End session" and returns home | | |
-| 7 | See the session in history | The session appears in "Recent sessions" (Completed or Ended early) and the streak is shown | | |
-| 8 | Report a partner (use a test account) | The tester picks a reason, the report is sent, and the session ends | | |
+| 7 | See the session in history | The session appears as "Last session" on Home and under Journey (Completed or Ended early), and the streak is shown | | |
+| 8 | Report a partner ("Report a problem", use a test account) | The tester picks a reason, the report is sent, and the session ends | | |
 | 9 | Cancel while waiting | The tester taps cancel on the waiting screen and returns home without being matched | | |
 | 10 | Turn quick messages on | The "Quick messages" switch is off at the start. After the tester turns it on, the message buttons appear only once the partner has turned it on too | | |
 | 11 | Send a quick message | The tester taps one message. A second tap within 10 seconds is not possible (buttons are disabled) | | |
@@ -67,3 +67,128 @@ Open questions:
 4. The app has no chat. An optional set of preset quick messages (for example "Good luck!") could be added. Would you want this?
 
    
+
+## 4. Account tasks (optional account, added in the redesign)
+
+Use a test email address you can open. The Email/Password sign-in method must be enabled in the Firebase console.
+
+| # | Task | What should happen | Pass/Fail | Comments |
+|---|---|---|---|---|
+| 13 | Guest save-progress prompt | As a guest, finish one full session. On the summary, below the stats, a "Save your progress" banner appears (no pop-up sheet). Journey shows the "History stays on this device" banner | | |
+| 14 | Create an account (upgrade the guest) | Profile → Create account: enter nickname, email, password (8+ characters), tick the box. "You're all set!" appears. History and streak from the guest are still there | | |
+| 15 | Edit nickname | Profile → Display name → change it → Save. The new name shows on Profile. In the next session the partner sees this nickname (never the email) | | |
+| 16 | Sign out and sign in | Settings → Sign out → confirm. The Welcome screen appears. Sign in with the same email and password (on the same or another device): the same history and streak appear | | |
+| 17 | Wrong password | Sign in with a wrong password. A red message appears and the tester stays on the Sign in screen | | |
+| 18 | Reset password | Sign in → Forgot password? → enter the email → Send reset link. "Check your email" appears and the email arrives | | |
+| 19 | Sign in over a guest with history | As a new guest, finish a session, then Profile → I already have an account → sign in. A warning dialog appears before the guest is replaced | | |
+| 20 | Delete my data | Settings → Privacy & data → Delete my data → confirm. An account user must enter the password; a guest does not. The Welcome screen appears and signing in with the old account no longer works | | |
+
+## 5. Fixes and polish after Phase 4/5 testing (use a real Android phone)
+
+| # | Task | What should happen | Pass/Fail | Comments |
+|---|---|---|---|---|
+| 21 | Verification email | Create an account with an email you can open. A verification email arrives (check spam). Profile shows "Not verified" and a "Resend verification email" row. Everything else (find a partner, history) still works | | |
+| 22 | Verify and refresh | Open the link in the email, return to the app. Profile shows "Verified" (switch to another tab and back if needed) and the resend row disappears | | |
+| 23 | Resend cooldown | Tap "Resend verification email" twice quickly. The first shows "Verification email sent"; the second asks you to wait some seconds | | |
+| 24 | No stretch when scrolling | On Profile, History, Home and the Session screen, pull past the top and bottom. The content never stretches; it simply stops | | |
+| 25 | Session polish | During a session the progress line under the timer moves smoothly. When focus turns into break (and back) the phone vibrates. The summary says "You kept your lamp lit for X min" (or "You and <nickname> kept your lamps lit...") | | |
+| 26 | Week chart | After a completed session, Journey (W) shows this week Monday to Sunday with today's bar darker, showing the minutes | | |
+| 27 | Badges | Profile shows "Badges" with locked ones in grey. After the first completed session "First session" is coloured. Tapping a locked badge says how to unlock it | | |
+
+## 6. Visual identity "Two Lamps" (Phase 6, use a real Android phone)
+
+| # | Task | What should happen | Pass/Fail | Comments |
+|---|---|---|---|---|
+| 28 | Paper screens | Welcome, Home, Journey, Profile, Settings, Privacy, Create account and Sign in have a cool light-grey background with dark navy text. Each screen has at most one filled (dark navy) button | | |
+| 29 | Ink screens | After "Light your lamp", the Waiting, Session and Summary screens are dark navy, full screen, with no tab bar. The phone's status-bar icons are light and readable. The End-session dialog and the Report sheet are dark too | | |
+| 30 | Still looking | Wait 45 seconds without a partner. The text changes to "Still looking..." with "Keep waiting" and "Change session" | | |
+| 31 | Partner left | Partner ends the session. The dialog says "<nickname or Anonymous student>'s lamp went out. Yours is still lit." | | |
+| 32 | Timer | The countdown is large and the digits do not shift sideways as they change. A thin line under it fills up during each phase | | |
+| 33 | Reduce motion | Settings → Reduce motion on. In a session the progress line jumps once a second instead of gliding. Close and reopen the app: the switch is still on | | |
+| 34 | Phone setting | Switch Reduce motion off, then turn on the phone's "Remove animations" (Android Settings → Accessibility). The progress line again jumps instead of gliding | | |
+| 35 | Readability | Testers can read every text, including small grey text, in normal room light and outside | | |
+
+## 7. Two Lamps (Phase 7, two real phones)
+
+| # | Task | What should happen | Pass/Fail | Comments |
+|---|---|---|---|---|
+| 36 | Waiting lamps | After "Light your lamp", your amber lamp is lit and slowly breathes; the second lamp ("Not here yet") is dark | | |
+| 37 | Ignition | When paired, both phones show 3, 2, 1 between the lamps, then both lamps light up together. The timer keeps counting during the 3-2-1 | | |
+| 38 | Late join | Leave the app during the 3-2-1 and come back (or reload): no countdown, lamps already lit | | |
+| 39 | Partner's lamp follows status | Your lamp is amber, your partner's is sea-green. On a break both lamps dim and look cooler; back to focus they brighten | | |
+| 40 | Pool of light | The light pool between the lamps shrinks during each phase and is wide again at the start of the next phase | | |
+| 41 | Lamp goes out | Partner ends the session or closes the app. Their lamp fades out, then the dialog "<name>'s lamp went out. Yours is still lit." appears | | |
+| 42 | Names | Partner with an account: their nickname is under their lamp. Guest partner: "Anonymous student". Never an email | | |
+| 43 | Reduce motion | With Reduce motion on, the lamps do not breathe and fades are instant; everything else works | | |
+| 44 | Screen reader (TalkBack) | On the progress line TalkBack reads e.g. "18 minutes 42 seconds remaining, partner studying"; on a lamp "Your lamp, studying" | | |
+| 45 | Performance (low-end phone) | Settings → Developer options → "Profile HWUI rendering" (bars on screen). During a session the bars stay under the green line while both lamps breathe; the phone does not get warm or laggy over 10 minutes | | |
+
+## 8. Layout language (Phase 8, real phone)
+
+| # | Task | What should happen | Pass/Fail | Comments |
+|---|---|---|---|---|
+| 46 | Pill navigation | The bottom bar is a floating rounded pill with three icons. The active one has a soft amber pill. Long-press shows "Home", "Journey", "Profile"; TalkBack reads "Home tab" etc. Nothing is hidden behind it at the bottom of each tab | | |
+| 47 | Timer and cycle dots | The countdown is very large and thin. Under it, one dot per cycle: finished cycles are light, the current one is amber and slowly pulses, later ones are faint | | |
+| 48 | Home | One dark lamp panel, duration pills (the chosen one dark), a pencil "Custom" pill, one "Last session" row (tap opens Journey) and one dark "Light your lamp" button. (The "This week" bars moved to Journey in step 9.0) | | |
+| 49 | Custom pill | Tap "Custom", choose 40 / 8 / 3. The pill shows "40/8 ×3" and the lamp panel shows the same settings | | |
+| 50 | Journey D / W / M | Switch D, W, M: the big numbers change (sessions, focused); W shows Monday to Sunday bars with letters; M shows one thin bar per day. A range with no sessions shows "No sessions yet" between two thin lines | | |
+| 51 | Profile | Order: name, three tiles (Total focus, Together, Best streak), badges, then a list ending with Settings | | |
+| 52 | Settings and Privacy | Settings shows the groups Session, General, Account and privacy, About as soft grey rounded lists. Switches on are a dark track with an amber knob. Check that the grey lists stand out enough from the background | | |
+| 53 | Welcome | Three rows (Study next to someone; No chat, no camera, no pressure; Your progress is saved), one dark "Continue as guest", "I have an account" opens Sign in, and "Free. No ads." | | |
+
+## 9. Visual fixes (Phase 8.5, real phone; also try Settings → Display → Font size larger)
+
+| # | Task | What should happen | Pass/Fail | Comments |
+|---|---|---|---|---|
+| 54 | Home header | The greeting never runs into the streak chip (a long greeting ends with "..."). With no streak there is no chip at all | | |
+| 55 | Nothing behind the nav | On Home, Journey and Profile scroll to the bottom: "Light your lamp" and the last Profile row (Settings) are fully visible above the floating pill, with a small gap | | |
+| 56 | Arrows | Settings and Privacy rows end with a thin grey ">" arrow, not a triangle | | |
+| 57 | Journey title and banner | A new guest with no sessions sees the title "Journey" and no "History stays on this device" banner. After one completed session the banner appears. Profile always shows its own banner for guests | | |
+| 58 | Session sides | Under your lamp and your partner's lamp there is the same kind of status chip, at the same height. The Quick messages header is small grey text; the switch and buttons still work | | |
+| 59 | Home hero | Two dark lamps (yours, and a fainter "Partner" one) and a few very faint dots like stars. Nothing moves | | |
+| 60 | Avatar | Profile shows a small lamp on a sea-green circle (guest or no nickname), or the nickname's first letter | | |
+
+## 10. Step 9.0 (real phone; also try Settings → Display → Font size larger)
+
+| # | Task | What should happen | Pass/Fail | Comments |
+|---|---|---|---|---|
+| 61 | Home on one screen | On a ~360 x 640 phone at normal font size, Home does not scroll. The lamp panel gets smaller rather than pushing things off. There is no "This week" chart. With a larger font size Home scrolls, and the last row is never cut off by the "Light your lamp" button (it fades out above it) | | |
+| 62 | One chip row | The session-length pills are on one line; swipe sideways to reach "Custom" (last). There is an empty row under them (kept for a later feature) | | |
+| 63 | Summary banner | New install as a guest: end a session early. No banner. Then complete a full session: a "Save your progress" banner appears below the stats, with an outlined "Create account" button (no pop-up). Complete another session: the banner does not appear again | | |
+| 64 | Partner's streak | With a partner who has no streak, nothing is shown under the lamps. With a partner who has a streak, "Partner's streak: N days" appears | | |
+| 65 | Nav fade | On Journey or Profile scroll so cards pass under the floating pill: they fade into the page and do not show at the pill's sides | | |
+
+## 11. Phase 10 "Room light" (real phones, two testers; try with the phone's "Remove animations" off, then on)
+
+| # | Task | What should happen | Pass/Fail | Comments |
+|---|---|---|---|---|
+| 66 | Welcome | First start shows a dark room: another student's lamp glowing, yours dark. "Continue as guest" lights your lamp, then Home opens | | |
+| 67 | Pull the chain | On Home, drag your lamp's chain down and let go: the lamp lights and the waiting screen opens. A short pull springs back and does nothing. Tapping the lamp or "Light your lamp" also works | | |
+| 68 | Working on | On Home pick "Working on: Code" (tap again to clear it). In the session your partner sees "Code" under your name, and you see theirs | | |
+| 69 | Someone sat down | Tester A waits; tester B starts the same session length. On A's phone the empty seat's lamp lights dimly with "Someone sat down beside you." and a short vibration, then the session opens | | |
+| 70 | Session room | Both lamps light together after 3-2-1. On a break your lamp dims and cools. If one tester ends the session, their lamp goes out on the other phone | | |
+| 71 | Check-in and star | On Summary choose "How did it go?": a star rises from the desk into the window (with animations off it simply appears). The choice cannot be changed | | |
+| 72 | Thank-you | Each tester taps one "Thank ..." phrase. Within a few seconds the other phone shows "<name> sent you" with that phrase. It can be sent only once | | |
+| 73 | Night sky | Profile shows "N lamps lit" and one star per session: bright for finished, small and dim for ended early | | |
+| 74 | Whole app dark | Settings, Privacy, Sign in and Create account are dark too; all text is readable | | |
+| 75 | Shared flame: quick look | During focus, tester A opens another app for about 5 seconds and comes back. On B's phone A's lamp never flickers | | |
+| 76 | Shared flame: away | During focus, A leaves the app for 30 seconds. After about 10 seconds B sees A's lamp dim and flicker, with "Away from the app". When A returns, the lamp is lit again on both phones and A sees "Your lamp flickered while you were away" | | |
+| 77 | Twin star | Complete a short session (1/1) where nobody leaves the app: Summary says "Neither of you left the app: a twin star", and Profile's night sky shows two stars joined by a line. After a session with an absence: a single star | | |
+| 78 | Live streak | A tester with a streak of 1 sees a cup of tea next to their lamp; Summary says "Next on your desk: a small plant in 2 days." (Longer streaks: plant at 3, shelf at 7.) | | |
+| 79 | One room | Light your lamp on Home: the room glides into the waiting screen instead of jumping; the same when the session opens and when it ends | | |
+| 80 | Calm session | During focus, do not touch the phone for 5 seconds: the quick messages and the End / Report buttons fade away. Touch anywhere: they come back (that first touch does not press anything). During a break they stay | | |
+| 81 | Glass nav | On Journey or Profile scroll so content passes under the bottom bar: it shows blurred through the bar | | |
+| 82 | Lamp colour | Settings, Your lamp: choose Violet. Back on Home the lamp, the button and the selected pill are violet. Restart the app: still violet | | |
+| 83 | Glass nav, scrub | On an iPhone and an Android phone: touch the bottom bar and slide a finger from Home to Profile. The light lens follows the finger, the page changes as it crosses each tab (one small tick per change), and it settles on the chosen tab when you let go | | |
+| 84 | Journey progress | On Journey, the top card shows your streak (or "No streak yet") and the next badge with a bar. After finishing a session the bar moves. Nobody else's data appears | | |
+| 85 | Tab fade | Switching tabs fades the new page in quickly (under 0.2 s). With "Reduce motion" on, the page changes without a fade | | |
+| 86 | Glass tab bar | On Journey, scroll so the list passes under the bottom bar: it is bent and lit through the glass. Press and hold a tab: a clear glass lens swells over it and magnifies the icon. Slide the finger along the bar: the lens follows and wobbles, a tick plays at each tab, and on release it settles on the nearest tab | | |
+| 87 | App icon and name | In the phone's app list the app shows two small desk lamps (one amber, one green) on dark blue, named "Study Together" | | |
+| 88 | Opening moment | Close the app fully and open it: the launch screen shows the two lamps (green lit, amber out), then the amber lamp's chain is pulled and it lights, "Study Together" appears, and after about 2 seconds the app starts. Tapping the screen skips it. With "Reduce motion" on: no animation, the app starts after about 1 second | | |
+| 89 | Breathe together | Two testers in a 1/1 session, phones side by side. When the break starts, both phones show the two lights and "Breathe in 4". The words and the lights change at the same moment on both phones for the whole break | | |
+| 90 | Same window | Two testers in a session: both read the same "Outside your shared window: ..." line and see the same weather in the window. With a meteor shower or clear night, both say "now" when they see a shooting star: it is the same moment | | |
+| 91 | Lamps lit now | Tester C stays on Home while A and B start a session: C's Home shows "2 lamps are lit right now" and two small lights in the window within a few seconds. When A and B end the session (or A closes the app), the number goes down | | |
+| 92 | Share your night | After a completed session tap "Share your night": the phone's share sheet opens with a picture of the night (minutes, the two lamps, the date). Send it to yourself on WhatsApp: the picture arrives, and it shows no name of the partner | | |
+| 93 | Password twice | Create account with two different passwords: "Passwords do not match" shows and no account is made. With the same password twice the account is created | | |
+| 94 | Confirm your email | After Create account, "Check your email" shows your address. Tap "I've opened the link" before opening it: "Not confirmed yet". Open the link from your inbox, come back to the app: "You're all set!" shows by itself | | |
+| 95 | Unconfirmed account is held | Create an account and do NOT open the link. Close the app fully and open it: it opens on "Check your email", not Home. Signing in to that account opens "Check your email" again. "Wrong email? Start again" asks to confirm and for the password, then goes back to Welcome; in the Firebase console (Authentication) that email is gone and can be used again | | |
