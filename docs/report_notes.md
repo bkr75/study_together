@@ -480,3 +480,17 @@ Approved by the student on 28 Nov 2026 (replaces the non-blocking verification; 
 ### Checks after Phase 10.15
 - `flutter analyze`: no issues. `flutter test`: 290/290 passed. On the emulator an unconfirmed account opened on "Check your email" at start-up, and "I've opened the link" showed "Not confirmed yet". Not yet tried: opening a real link and the automatic "You're all set!", and the Confirm password box on screen. Update: "Wrong email? Start again" shows its red confirm on the emulator (cancelled, so the delete itself is not yet tried).
 - Fix (29 Nov 2026): the student signed in to his real, older unconfirmed account and got no email, because only Create account sent one (and hid any error). Now "Check your email" sends the link itself after Create account and after Sign in and shows any error; on start-up it offers "Send the email". On the emulator "Send the email" for that account showed "Email sent to ..." (Firebase accepted it); the student confirmed the email arrived (29 Nov 2026).
+
+## Full check before the freeze (29 Nov 2026)
+- `flutter analyze`: no issues. `flutter test`: 290/290 passed.
+- `flutter build apk --release`: built `app-release.apk` (52.3 MB). The first attempt failed while a web debug build was compiling in the same folder at the same time; the second attempt, alone, succeeded.
+- Rules: `database.rules.json` has not changed since it was deployed on 28 Nov.
+- Two-client end-to-end test on the web (debug build, two separate guests: the Claude desktop browser and Chrome), 1/1 preset:
+  - Pairing worked; both opened the session.
+  - Timer in sync (00:52 on A, 00:51 on B one second later); break started on both (00:56 / 00:54).
+  - Each side showed the other's "Working on" (Revise / Practice) and the same window weather ("falling snow").
+  - Shared flame: B's tab went to the background during focus, A showed "Away from the app"; when B came back it showed "Your lamp flickered while you were away. Welcome back."
+  - Breathe together showed in the break.
+  - A ended early: A got "Session ended early" (outcome and thanks chosen), B got "Anonymous student's lamp went out. Yours is still lit." and the partner status "Left".
+  - B's Home showed the session in history ("1/1 session · Ended early"). No errors in either console or in the app log.
+- Not covered by this check: a fully completed session (Summary, twin star, Share your night), the Lamps lit count (needs a third client), Report partner, quick messages, real phones (Android and iPhone), opening a real confirmation link, and the delete in "Wrong email? Start again".

@@ -1,58 +1,68 @@
 # Study Together
 
-A Flutter + Firebase mobile app that anonymously pairs two university students into a synchronized Pomodoro study session ("body doubling"). The two partners see only each other's status (Studying / On Break / Ended). There is no chat and no accounts. This is a Final Year Project (B.Sc. Computer Science).
+A Flutter + Firebase mobile app that anonymously pairs two university students into a synchronized Pomodoro study session ("body doubling"). The two partners see each other's lamp and status (Studying / On Break / Away / Ended), never a chat. This is a Final Year Project (B.Sc. Computer Science).
 
 ## Features (what is built)
-- Anonymous sign-in (no email or password).
-- Choose a session length from presets: 25/5 x4, 50/10 x2, 15/3 x4 (and a 1/1 x2 test preset that appears in debug builds only), or a custom one (focus 5-120 min in steps of 5, break 1-30 min, 1-8 cycles).
-- The partner's streak (a number of days, nothing else) is shown next to their status.
-- Pairing queue: two users who pick the same preset are matched, using a Realtime Database transaction so nobody is matched twice. Cancel while waiting is supported, and stale or abandoned waiting slots are handled.
-- Synchronized timer: both phones compute the same remaining time from the server start time.
-- Real-time partner status, and a "Your partner left" message (also on disconnect).
-- Optional quick messages (FR5): five fixed messages such as "Good luck!", no free text. Off by default; messages can be sent and shown only when both partners have switched "Quick messages" on. One message per 10 seconds.
-- End session, and Report partner (reason from a fixed list; the report is saved and the session ends).
-- Session history (completed / ended early) and a daily streak on the home screen.
+- **Guest first:** start straight away as an anonymous guest. An optional email account keeps history and streak across devices (same uid, nothing is copied). Creating one asks for the password twice and the email must be confirmed by a link before the account can be used. Sign in / out, password reset, nickname, delete my data.
+- **Session lengths:** 25/5 x4, 50/10 x2, 15/3 x4 (plus a 1/1 x2 test preset in debug builds only), or a custom one (focus 5-120 min in steps of 5, break 1-30 min, 1-8 cycles).
+- **Pairing queue:** two users who pick the same length are matched with a Realtime Database transaction, so nobody is matched twice. Cancel while waiting; stale or abandoned waiting slots are handled.
+- **Synchronized timer:** both phones compute the same remaining time from the server start time; nothing counts down in the database.
+- **The room:** each student is a desk lamp. The partner's lamp, status and streak are shown live; "Your partner's lamp went out" on leave or disconnect.
+- **Shared flame:** leaving the app for more than 10 s during focus makes your lamp flicker on the partner's phone; a session where nobody left gives both a twin star.
+- **During breaks:** Breathe together (a breathing guide in step on both phones). In the session room's window both partners see the same weather and the same shooting stars.
+- **Quick messages (FR5):** five fixed messages, no free text; off by default and shown only when both partners switch them on.
+- **Working on / check-in / thanks:** say what you will study, how it went, and thank your partner, all from fixed lists.
+- **End session and Report partner** (reason from a fixed list; the report is saved and the session ends).
+- **Journey and Profile:** history, Day / Week / Month focus statistics, live streak with rest nights, things that appear in your room as the streak grows, badges, night sky of stars.
+- **Lamps lit now:** Home shows how many students are in a session right now (a number only).
+- **Share your night:** after a completed session, share a picture card (your numbers only, never the partner).
+- **Accessibility:** Reduce motion switch (and the phone's own setting), screen-reader labels, contrast-tested colours.
 
 ## Try it online
-The web version is live at **https://study-together-fyp.web.app** (Firebase Hosting). Open it on two devices (for example a phone and a laptop), choose the same preset (use 15/3 or longer) and pair. Keep the screen on and stay on the tab during a session.
+A web version is hosted at **https://study-together-fyp.web.app** (Firebase Hosting). It may be older than this repository; build and deploy it again as shown below to update it.
 
 ## Tech stack
-- Flutter 3.41.2 (stable), Dart 3.11.0. Targets: Android and Web (Chrome).
-- Tested with Flutter 3.41.2 / Dart 3.11.0. Newer stable releases are allowed by `pubspec.yaml` (`sdk: <4.0.0`); the `compat-stable` workflow in `codemagic.yaml` builds on the latest stable to check this.
-- Firebase: Authentication (Anonymous) and Realtime Database.
+- Flutter 3.41.2 (stable), Dart 3.11.0. Targets: Android (main) and Web (Chrome); iOS builds unsigned on Codemagic.
+- Firebase: Authentication (Anonymous + Email/Password) and Realtime Database (Singapore).
 - State management: plain `StatefulWidget` + `StreamBuilder`.
+- Packages: `firebase_core`, `firebase_auth`, `firebase_database`, `shared_preferences` (local settings), `phosphoricons_flutter` (icons), `liquid_glass_renderer` + `motor` (glass tab bar and its springs), `share_plus` (share card). Dev only: `flutter_launcher_icons`, `flutter_native_splash`.
 
 ## Folder structure
 ```
 lib/
-  main.dart               app start, Firebase init
+  main.dart               app start, Firebase init, first screen
   firebase_options.dart   generated Firebase config (committed)
   models/                 plain classes: presets, session, history entry, report, quick messages
-  services/               Firebase access (auth, pairing, session, history, report)
-                          and pure logic (timer, pairing decision, streak, history, quick messages)
-  screens/                login, home, waiting, session, summary
-test/                     unit tests for the pure logic
-docs/                     report notes, test cases, UAT checklist
+  services/               Firebase access (auth, pairing, session, history, report, lit)
+                          and pure logic (*_logic.dart: timer, pairing decision, streak,
+                          badges, breath, weather, ...) that the tests cover
+  screens/                intro, welcome, sign in / create account / check your email,
+                          tabs (home, journey, profile), waiting, session, summary,
+                          settings, privacy
+  widgets/                lamp, desk scene, glass tab bar, share card and small parts
+  theme/                  colours, text styles, icons
+test/                     unit and widget tests
+docs/                     report notes, test cases, UAT checklist, handoff
 database.rules.json       Realtime Database security rules
 ```
 
 ## How to run
 1. Install Flutter (version used: 3.41.2 stable) and run `flutter pub get`.
 2. Run in Chrome: `flutter run -d chrome --web-port 5000`.
-3. Or run on an Android emulator / phone: `flutter run` (pick the device).
+3. Or on an Android emulator / phone: `flutter run` (pick the device).
 
 ### Testing pairing with two clients
-Pairing needs two different anonymous users, so run two clients:
-- **Two Chrome sessions:** open `http://localhost:5000` in a normal Chrome window and in an Incognito window (Incognito gives a separate anonymous user).
+Pairing needs two different users, so run two clients:
+- **Two Chrome sessions:** open `http://localhost:5000` in a normal window and in an Incognito window (Incognito is a separate guest).
 - **Or Chrome + Android emulator:** run the web version and `flutter run -d <emulator-id>` at the same time.
 
-In both clients, sign in, choose the same preset and tap "Find a partner". For a quick check in a debug build use the 1/1 preset (4 minutes). In a release build use 15/3.
+On both, continue as a guest, choose the same length and tap "Light your lamp". For a quick check in a debug build use 1/1 (4 minutes); in a release build use 15/3.
 
 ## Tests
 ```
 flutter test
 ```
-Currently **57 tests, all passing** (pairing 5, timer 10, streak 9, report validation 5, history decision 4, custom preset 9, quick messages 15). The test table for the report is in `docs/test_cases.md`.
+Currently **290 tests, all passing**. The test table for the report is in `docs/test_cases.md`.
 
 ## Build the Android APK
 ```
@@ -68,7 +78,7 @@ firebase deploy --only hosting --project study-together-fyp
 
 ## Firebase setup notes
 - Firebase project: `study-together-fyp`.
-- Authentication: the **Anonymous** provider must be enabled.
+- Authentication: the **Anonymous** and **Email/Password** providers must be enabled.
 - Realtime Database: created in **Singapore**, so the URL is not the default US one. It is set in `lib/services/database_provider.dart`.
 - Security rules: `database.rules.json` (deployed with `firebase deploy --only database --project study-together-fyp`).
 - `lib/firebase_options.dart` is committed on purpose, so the app runs straight after `flutter pub get`.
@@ -76,12 +86,14 @@ firebase deploy --only hosting --project study-together-fyp
 
 ## Known limitations
 - The security rules cannot fully stop a malicious client: any signed-in user can overwrite or delete another user's waiting slot, or write another user's `matches` pointer; the creator of a session chooses its members and durations; the timer start (`startedAt`) is only checked to be a number; the reported uid is not checked against a real session; and there is no rate limiting. A production version would do the matching in a trusted backend (Cloud Functions). Details are in `docs/report_notes.md`.
-- Custom durations only match a partner who chose exactly the same settings, so they can take longer to match than the standard presets.
-- Quick messages (FR5): the rules cannot check that the partner has the feature on, and the 10-second limit is only in the app, so a modified client could send messages faster. Only the fixed list of codes is accepted by the database.
-- No push notifications, accounts, profiles, free chat or leaderboards (out of scope).
-- iOS has not been tested.
+- Email confirmation is checked in the app, not in the database rules. Firebase creates the account before it can email the link, so an unconfirmed address exists until it is confirmed or deleted ("Wrong email? Start again" deletes it).
+- Custom durations only match a partner who chose exactly the same settings, so they can take longer to match.
+- Quick messages: the rules cannot check that the partner has the feature on, and the 10-second limit is only in the app.
+- No push notifications, public profiles, free chat or leaderboards (out of scope).
+- iOS builds on Codemagic but has not been tested on an iPhone.
 
 ## Documentation
 - `docs/report_notes.md`: how each feature works, files and APIs used (for the report).
 - `docs/test_cases.md`: unit test table with real results.
-- `docs/uat_checklist.md`: template for the User Acceptance Testing session.
+- `docs/uat_checklist.md`: tasks for the User Acceptance Testing sessions.
+- `DESIGN.md`: the visual identity and every screen's design decisions.
