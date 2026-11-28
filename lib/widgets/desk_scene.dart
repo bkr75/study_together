@@ -4,10 +4,12 @@ import 'package:flutter/material.dart';
 import '../services/glow_logic.dart';
 import '../services/motion_settings.dart';
 import '../services/streak_logic.dart';
+import '../services/weather_logic.dart';
 import '../theme/app_haptics.dart';
 import '../theme/app_theme.dart';
 import 'lamp.dart';
 import 'ui.dart';
+import 'window_weather.dart';
 
 /// Hero tag of the room shared by Welcome, Home, Waiting, Session, Summary.
 const roomHeroTag = 'study-room';
@@ -52,8 +54,15 @@ class DeskScene extends StatefulWidget {
   /// (the same path as the "Light your lamp" button, which always stays as
   /// the one-tap alternative to dragging).
   final VoidCallback? onLight;
+
+  /// Session: the weather in the shared window (DESIGN.md 24); null = the
+  /// plain night sky. [serverOffset] lets it follow the shared server clock.
+  final Sky? sky;
+  final Duration serverOffset;
   const DeskScene({
     super.key,
+    this.sky,
+    this.serverOffset = Duration.zero,
     this.onLight,
     this.myState,
     this.partnerState,
@@ -216,6 +225,18 @@ class DeskSceneState extends State<DeskScene>
             ),
           ),
         ),
+        if (widget.sky != null && g.window != null)
+          Positioned.fromRect(
+            rect: g.window!,
+            child: ExcludeSemantics(
+              child: RepaintBoundary(
+                child: WindowWeather(
+                  sky: widget.sky!,
+                  serverOffset: widget.serverOffset,
+                ),
+              ),
+            ),
+          ),
         if (widget.poolFraction != null)
           Positioned.fill(
             child: ExcludeSemantics(

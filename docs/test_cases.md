@@ -410,3 +410,15 @@ Source: `flutter test` run, 254/254 passed in total (251 above + I1-I3).
 | BT3 | `BreatheTogether` | Animates every frame with motion on, stops cleanly | pump frames, then remove | no exception | same | Pass |
 
 Source: `flutter test` run, 267/267 passed in total (254 above + BR1-BR8 + BT1 x3 + BT2 + BT3).
+
+| W1 | `stableHash` | FNV-1a 32-bit matches published values | ""; "a"; "foobar" | 0x811c9dc5; 0xe40c292c; 0xbf9cf968 | same | Pass |
+| W2 | `skyFor` | Same session, same sky | one id twice | equal | same | Pass |
+| W3 | `skyFor` | Every sky appears across sessions | 200 ids | all 4 skies | same | Pass |
+| W4 | `shootingStar` | None behind rain or snow | every 250 ms over 2 min | null | same | Pass |
+| W5 | `shootingStar` | Timing of shooting stars | meteors at 9.0 s, 9.6 s, 10.2 s; clear at 40 s, 20 s | 0; 0.5; null; 0; null | same | Pass |
+| W6 | `particleAt` | Drops and flakes stay in the window and repeat | rain/snow, 16 particles, 20 s | x, y in 0..1; rain repeats every 0.9 s, snow every 7 s | same | Pass |
+| W7 | `DeskScene(sky:)` | Session room draws each sky | clear, rain, snow, meteors | `WindowWeather` present, no exception | same | Pass |
+| W8 | `DeskScene` | Other screens keep the plain window | no sky | no `WindowWeather` | same | Pass |
+| W9 | `WindowWeather` | Still picture with motion off | snow, motion off | settles (nothing ticks) | same | Pass |
+
+Source: `flutter test` run, 279/279 passed in total (267 above + W1-W6 + W7 x4 + W8 + W9).

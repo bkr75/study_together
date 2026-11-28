@@ -427,3 +427,15 @@ No data-model or rules change (DESIGN.md 23). Approved by the student on 28 Nov 
 
 ### Checks after Phase 10.11
 - `flutter analyze`: no issues. `flutter test`: 267/267 passed. The card was rendered with the real fonts at 0, 2, 6 and 11 s into a break and checked by eye (temporary test deleted). Not yet seen in a real two-phone break: that both phones change step at the same moment (it depends on each phone's server-time offset, the same as the timer).
+
+## Phase 10.12: Same window, same weather
+No data-model or rules change (DESIGN.md 24). Approved by the student on 28 Nov 2026.
+- **Requirement:** FR1/FR2 (a shared presence between anonymous partners without any communication), the body-doubling idea of IR 2.2.4: the feeling of being in the same place.
+- **Files and key names:** `lib/services/weather_logic.dart` (`Sky`, `stableHash`, `skyFor`, `shootingStar`, `particleAt`), `lib/widgets/window_weather.dart` (`WindowWeather`, `_WeatherPainter`), `lib/widgets/desk_scene.dart` (`sky`, `serverOffset`), `lib/screens/session_screen.dart` (caption).
+- **How it works (plain English):** Both partners already know the same session id. A hash function (FNV-1a) turns that id into a number, and the number modulo 4 chooses the sky, so both phones choose the same one. The rain, snow and shooting stars are not random either: their positions are a function of the shared server time, like the timer. Because both phones run the same function on the same time, a shooting star appears in both windows at the same moment. Dart's built-in `hashCode` could not be used, because it is not guaranteed to be the same on Android and on the web; the multiplication in the hash is also split into two parts so the web, where numbers are doubles, gets exactly the same result.
+- **Algorithm/API:** FNV-1a hashing (tested against published test values), modulo arithmetic on server time, `Ticker`, `CustomPainter` with clipping.
+- **Screenshots for the report:** the session room with rain, with snow, and with a shooting star mid-flight; ideally two phones side by side.
+- **Tests:** W1-W6 (`test/weather_logic_test.dart`), W7-W9 (`test/window_weather_test.dart`). UAT task 90.
+
+### Checks after Phase 10.12
+- `flutter analyze`: no issues. `flutter test`: 279/279 passed. The hash was also compiled to JavaScript (`dart compile js`) and run in Node next to the Dart VM: the same numbers and the same skies for the same ids, so a web partner and an Android partner see the same weather. The room with rain, snow and a shooting star was rendered in a temporary widget test and checked by eye (deleted). Not yet seen in a real two-phone session.

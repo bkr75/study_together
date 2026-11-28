@@ -18,6 +18,7 @@ import '../services/session_service.dart';
 import '../services/settings_service.dart';
 import '../services/breath_logic.dart';
 import '../services/timer_logic.dart';
+import '../services/weather_logic.dart';
 import '../services/validators.dart';
 import '../theme/app_theme.dart';
 import '../widgets/breathe_together.dart';
@@ -548,6 +549,9 @@ class _SessionScreenState extends State<SessionScreen> {
               breath: breath,
               poolFraction: poolFraction,
               radius: 28,
+              // Same window, same weather (DESIGN.md 24).
+              sky: skyFor(widget.sessionId),
+              serverOffset: _offset,
               overlay: ignition == null
                   ? null
                   : Semantics(
@@ -571,6 +575,15 @@ class _SessionScreenState extends State<SessionScreen> {
             intent: intentLabels[s?.intents[partner]]),
       ),
       PartnerStreak(streak),
+      // Tells both partners they are looking out of the same window.
+      Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Text(
+          'Outside your shared window: ${skyName[skyFor(widget.sessionId)]}',
+          textAlign: TextAlign.center,
+          style: AppText.caption.copyWith(color: mutedOf(context)),
+        ),
+      ),
     ]);
   }
 
