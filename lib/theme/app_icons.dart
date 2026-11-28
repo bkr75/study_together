@@ -46,6 +46,7 @@ abstract final class AppIcons {
   static const decrease = PhosphorIconsDuotone.minus;
   static const increase = PhosphorIconsDuotone.plus;
   static const tip = PhosphorIconsDuotone.lightbulb;
+  static const share = PhosphorIconsDuotone.shareNetwork; // share card
 
   // Results
   static const done = PhosphorIconsDuotone.check;

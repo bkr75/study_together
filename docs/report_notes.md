@@ -451,3 +451,16 @@ Data-model and rules change approved by the student on 28 Nov 2026 (CLAUDE.md se
 
 ### Checks after Phase 10.13
 - `flutter analyze`: no issues. `flutter test`: 284/284 passed. The room with the note and 7 lights was rendered in a temporary test and checked by eye (deleted). **The new `lit` rules are NOT deployed yet** (waiting for the student's approval): until then the read is refused and Home shows no note, and the session's write fails quietly; nothing else is affected. After deploying, it must be checked with three testers (UAT 91).
+
+## Phase 10.14: Share your night
+No data-model or rules change (DESIGN.md 26). Approved by the student on 28 Nov 2026.
+- **Requirement:** motivation and habit (IR 2.2.7, gamification and habit formation): a finished session becomes something the student can show, which encourages coming back; it also lets the app spread by word of mouth without any social features inside it (IR 1.5.4).
+- **Files and key names:** `lib/widgets/share_card.dart` (`ShareCardData`, `shareCardText`, `paintShareCard`, `renderShareCard`, `shareSessionCard`), `lib/screens/summary_screen.dart` (`_share`), `lib/theme/app_icons.dart` (`share`).
+- **New package and why:** `share_plus` 13.3.1: opening the phone's own share sheet with a file needs native code on Android and iOS; this is the standard Flutter package for it (it also brings `path_provider` to save the image first).
+- **How it works (plain English):** The card is drawn directly with Flutter's `Canvas` (the same way the app icon is made): a `PictureRecorder` records the drawing commands, then turns them into a 1080 x 1350 image, and the image is encoded as PNG. The words come from a small pure function, so they can be tested without drawing. The PNG is handed to the share sheet, where the student chooses WhatsApp, Instagram, Photos and so on. Only the student's own numbers are on it, never the partner's name, so the session stays anonymous.
+- **APIs:** `PictureRecorder`, `Picture.toImage`, `Image.toByteData(png)`, `TextPainter`, `SharePlus.instance.share`.
+- **Screenshots for the report:** the Summary with the button, and the card itself.
+- **Tests:** SC1-SC3 (`test/share_card_test.dart`). UAT task 92.
+
+### Checks after Phase 10.14
+- `flutter analyze`: no issues. `flutter test`: 287/287 passed. The card was rendered with the real fonts and checked by eye (temporary test deleted). An Android debug build with `share_plus` built and installed on the emulator. Not yet tried: the share sheet itself on a real phone (it needs a completed session), and the web download fallback.

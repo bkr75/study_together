@@ -16,6 +16,7 @@ import '../theme/app_haptics.dart';
 import '../theme/app_theme.dart';
 import '../widgets/desk_scene.dart';
 import '../widgets/lamp.dart';
+import '../widgets/share_card.dart';
 import '../widgets/ui.dart';
 import 'create_account_screen.dart';
 import 'home_screen.dart';
@@ -148,6 +149,29 @@ class _SummaryScreenState extends State<SummaryScreen>
     _histSub?.cancel();
     _star.dispose();
     super.dispose();
+  }
+
+  /// Share card (DESIGN.md 26): draws my night as an image and opens the
+  /// phone's share sheet. [button] tells an iPad where the sheet points from.
+  Future<void> _share(BuildContext button, int minutes, bool twin) async {
+    final box = button.findRenderObject() as RenderBox?;
+    try {
+      await shareSessionCard(
+        ShareCardData(
+          minutes: minutes,
+          streak: _hist == null ? 0 : streakFromHistory(_hist!, DateTime.now()),
+          twin: twin,
+          date: DateTime.now(),
+        ),
+        origin: box == null ? null : box.localToGlobal(Offset.zero) & box.size,
+      );
+    } catch (e) {
+      debugPrint('share failed: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('Sharing is not available on this device.')));
+      }
+    }
   }
 
   /// The check-in is the commit of the session's ending: one haptic on the
@@ -308,6 +332,15 @@ class _SummaryScreenState extends State<SummaryScreen>
             ]),
             const SizedBox(height: 14),
             if (_hist != null) ..._streakNews(_hist!),
+            // Share card (DESIGN.md 26): an image of my night, mine only.
+            const SizedBox(height: 8),
+            Builder(
+              builder: (button) => OutlinedButton.icon(
+                icon: const PhosphorIcon(AppIcons.share, size: 20),
+                label: const Text('Share your night'),
+                onPressed: () => _share(button, minutes, twin),
+              ),
+            ),
           ],
           // Same banner as Profile, inline (no sheet), below the stats.
           if (_saveBanner) ...[

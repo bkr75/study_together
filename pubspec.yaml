@@ -53,6 +53,7 @@ dependencies:
   # Spring animations for the glass lens (already used inside the package
   # above; same author). Pinned to the version the package resolves.
   motor: 1.1.0
+  share_plus: 13.3.1
 
 dev_dependencies:
   flutter_test:

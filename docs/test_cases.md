@@ -431,3 +431,9 @@ Source: `flutter test` run, 279/279 passed in total (267 above + W1-W6 + W7 x4 +
 | H1 (updated) | `HomeScreen` | Home still fits with the two-line wall note (15 lamps) | 320/360/412 x 640, text x1.0 and x1.3 | no overflow, no scroll needed | same | Pass |
 
 Source: `flutter test` run, 284/284 passed in total (279 above + LT1-LT5).
+
+| SC1 | `shareCardText` | Words for a normal session, no partner data | 100 min, streak 0, no twin, 28 Nov 2026 | "100", "minutes", "of focus beside a stranger.", no streak line, "28 Nov 2026" | same | Pass |
+| SC2 | `shareCardText` | Twin star and streak lines | 1 min, streak 4, twin | "minute"; line mentions "twin star"; "4 nights in a row" | same | Pass |
+| SC3 | `renderShareCard` | The card is a PNG of the right size | 50 min, streak 3, twin | PNG signature; 1080 x 1350 | same | Pass |
+
+Source: `flutter test` run, 287/287 passed in total (284 above + SC1-SC3).
