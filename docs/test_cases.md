@@ -262,7 +262,7 @@ Source: `flutter test` run, 183/183 passed in total (164 above + H1 ×6 + S1-S6 
 
 | ID | Function/Feature | Test description | Input | Expected result | Actual result | Status |
 |---|---|---|---|---|---|---|
-| A1 | `AppIcons` (duotone) | Every icon keeps the glyphs it had with the old package | All 41 duotone entries (43 until two unused icons were removed on 29 Nov 2026); expected codepoints generated from the phosphor_flutter 2.1.0 source | Same fill and outline codepoints, font `PhosphorDuotone` | same (43/43) | Pass |
+| A1 | `AppIcons` (duotone) | Every icon keeps the glyphs it had with the old package | All 41 duotone entries (43 until two unused icons were removed on 29 Nov 2026); expected codepoints generated from the phosphor_flutter 2.1.0 source | Same fill and outline codepoints, font `PhosphorDuotone` | same (41/41) | Pass |
 | A2 | `AppIcons.chevron` | Still the regular caret-right | — | codepoint 0xe13a, font `PhosphorRegular` | same | Pass |
 
 Source: `flutter test` run, 185/185 passed in total (183 above + A1 + A2).
