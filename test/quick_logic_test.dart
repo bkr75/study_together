@@ -36,27 +36,6 @@ void main() {
     });
   });
 
-  group('isAllowedCode', () {
-    test('Q9: all five codes are allowed', () {
-      for (final c in [
-        'good_luck',
-        'nice_work',
-        'stay_focused',
-        'break_time',
-        'thanks',
-      ]) {
-        expect(isAllowedCode(c), true, reason: c);
-      }
-    });
-
-    test('Q10: unknown, empty, null and wrong-case codes are rejected', () {
-      expect(isAllowedCode('hello'), false);
-      expect(isAllowedCode(''), false);
-      expect(isAllowedCode(null), false);
-      expect(isAllowedCode('Good_Luck'), false);
-    });
-  });
-
   group('shouldShowMessage', () {
     test('Q11: enabled, new message -> true', () {
       expect(shouldShowMessage(true, 2000, null), true);

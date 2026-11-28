@@ -12,28 +12,28 @@ HistoryEntry entry(DateTime at, bool completed) => HistoryEntry(
 
 void main() {
   test('S1: empty list -> 0', () {
-    expect(currentStreak([], today), 0);
+    expect(liveStreak([], today).days, 0);
   });
 
   test('S2: only today -> 1', () {
-    expect(currentStreak([daysAgo(0)], today), 1);
+    expect(liveStreak([daysAgo(0)], today).days, 1);
   });
 
   test('S3: today and yesterday -> 2', () {
-    expect(currentStreak([daysAgo(0), daysAgo(1)], today), 2);
+    expect(liveStreak([daysAgo(0), daysAgo(1)], today).days, 2);
   });
 
   test('S4: a gap breaks the streak', () {
     // today, yesterday, (gap), 3 days ago
-    expect(currentStreak([daysAgo(0), daysAgo(1), daysAgo(3)], today), 2);
+    expect(liveStreak([daysAgo(0), daysAgo(1), daysAgo(3)], today).days, 2);
   });
 
   test('S5: only yesterday still counts', () {
-    expect(currentStreak([daysAgo(1), daysAgo(2)], today), 2);
+    expect(liveStreak([daysAgo(1), daysAgo(2)], today).days, 2);
   });
 
   test('S6: duplicates in one day count once', () {
-    expect(currentStreak([daysAgo(0, 8), daysAgo(0, 12), daysAgo(0, 20)], today), 1);
+    expect(liveStreak([daysAgo(0, 8), daysAgo(0, 12), daysAgo(0, 20)], today).days, 1);
   });
 
   test('S7: incomplete-only days are ignored', () {
@@ -46,11 +46,11 @@ void main() {
   });
 
   test('S8: last completed session two days ago -> 0', () {
-    expect(currentStreak([daysAgo(2)], today), 0);
+    expect(liveStreak([daysAgo(2)], today).days, 0);
   });
 
   test('S9: streak across a month boundary', () {
     final t = DateTime(2026, 12, 1, 9);
-    expect(currentStreak([DateTime(2026, 12, 1), DateTime(2026, 11, 30)], t), 2);
+    expect(liveStreak([DateTime(2026, 12, 1), DateTime(2026, 11, 30)], t).days, 2);
   });
 }

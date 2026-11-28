@@ -19,7 +19,6 @@ void main() {
       (AppIcons.partnerLeft, 0xe4ce, 0xe4cf), // userMinus
       (AppIcons.endSession, 0xe42a, 0xe42b), // signOut
       (AppIcons.quickMessages, 0xe168, 0xe169), // chatCircle
-      (AppIcons.noChat, 0xe15e, 0xe15f), // chatSlash
       (AppIcons.radioOn, 0xeb08, 0xeb09), // radioButton
       (AppIcons.radioOff, 0xe18a, 0xe18b), // circle
       (AppIcons.completed, 0xe46a, 0xe46b), // star
@@ -46,14 +45,13 @@ void main() {
       (AppIcons.signOut, 0xe42a, 0xe42b), // signOut
       (AppIcons.replaceGuest, 0xe1a0, 0xe1a1), // clockCounterClockwise
       (AppIcons.saveToCloud, 0xe1ae, 0xe1af), // cloudArrowUp
-      (AppIcons.progressSaved, 0xe1b0, 0xe1b1), // cloudCheck
       (AppIcons.reduceMotion, 0xe6a2, 0xe6a3), // sparkle
       (AppIcons.privacy, 0xe40c, 0xe40f), // shieldCheck
       (AppIcons.deleteData, 0xe4a6, 0xe4a7), // trash
       (AppIcons.about, 0xe2ce, 0xe2cf), // info
       (AppIcons.sdg, 0xe810, 0xe811), // handHeart
     ];
-    expect(expected, hasLength(43));
+    expect(expected, hasLength(41));
     for (final (icon, fill, outline) in expected) {
       expect(icon.primary.codePoint, fill); // fill layer (drawn faint)
       expect(icon.secondary.codePoint, outline); // outline layer

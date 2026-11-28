@@ -34,7 +34,6 @@ abstract final class AppIcons {
   static const partnerLeft = PhosphorIconsDuotone.userMinus;
   static const endSession = PhosphorIconsDuotone.signOut;
   static const quickMessages = PhosphorIconsDuotone.chatCircle;
-  static const noChat = PhosphorIconsDuotone.chatSlash;
   static const radioOn = PhosphorIconsDuotone.radioButton;
   static const radioOff = PhosphorIconsDuotone.circle;
   static const completed = PhosphorIconsDuotone.star;
@@ -68,7 +67,6 @@ abstract final class AppIcons {
   static const signOut = PhosphorIconsDuotone.signOut;
   static const replaceGuest = PhosphorIconsDuotone.clockCounterClockwise;
   static const saveToCloud = PhosphorIconsDuotone.cloudArrowUp;
-  static const progressSaved = PhosphorIconsDuotone.cloudCheck;
 
   // Settings, privacy, about
   static const reduceMotion = PhosphorIconsDuotone.sparkle;

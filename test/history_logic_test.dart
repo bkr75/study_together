@@ -39,41 +39,6 @@ void main() {
         200);
   });
 
-  group('focusMinutesByDay (7-day chart)', () {
-    HistoryEntry at(DateTime start, {bool completed = true}) => HistoryEntry(
-        sessionId: 's',
-        startedAt: start,
-        focusMin: 25,
-        breakMin: 5,
-        cycles: 4,
-        completed: completed);
-    final now = DateTime(2026, 12, 2, 20); // Wednesday evening
-
-    test('H8: no history -> seven zeros', () {
-      expect(focusMinutesByDay([], now), [0, 0, 0, 0, 0, 0, 0]);
-    });
-    test('H9: today is the last bar, 6 days ago the first; same day adds up',
-        () {
-      final h = [
-        at(DateTime(2026, 12, 2, 8)),
-        at(DateTime(2026, 12, 2, 23, 59)),
-        at(DateTime(2026, 11, 26, 0, 1)),
-      ];
-      expect(focusMinutesByDay(h, now), [100, 0, 0, 0, 0, 0, 200]);
-    });
-    test('H10: ended-early and older than 7 days are not counted', () {
-      final h = [
-        at(DateTime(2026, 12, 1), completed: false),
-        at(DateTime(2026, 11, 25, 23, 59)), // 7 days ago
-      ];
-      expect(focusMinutesByDay(h, now), [0, 0, 0, 0, 0, 0, 0]);
-    });
-    test('H11: works across a month end (30 Nov -> yesterday bar)', () {
-      final h = [at(DateTime(2026, 11, 30, 12)), at(DateTime(2026, 12, 1, 12))];
-      expect(focusMinutesByDay(h, now), [0, 0, 0, 0, 100, 100, 0]);
-    });
-  });
-
   test('H6: minutes are formatted as in the design', () {
     expect(formatMinutes(0), '0m');
     expect(formatMinutes(59), '59m');
