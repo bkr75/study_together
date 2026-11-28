@@ -62,3 +62,15 @@ Firebase rules (`database.rules.json`) for intents/outcomes/kudos and away/awayS
 - Appending text with Arabic or arrows through bash heredocs has broken before: write the text to a scratch file with the Write tool and `cat >>` it.
 - Visual check without a phone: a temporary widget test that renders to PNG with the real fonts (`loadAppFonts` from `test/home_fit_test.dart`), then delete the test.
 - Commit message ends with the Co-Authored-By line given by the harness.
+
+## 9. Added on 28 Nov 2026 (afternoon), all committed on `feat`, NOT pushed
+| Phase | What | Where described |
+|---|---|---|
+| 10.9 | Journey progress card (streak + next badge), tab fade | DESIGN 20 |
+| 10.10 | **Liquid glass tab bar** (`liquid_glass_renderer` 0.2.0-dev.4 + `motor`, Impeller only, fake glass on web), **app icon**, **launch screen**, **opening moment** (`IntroScreen`), Android name "Study Together" | DESIGN 21-22 |
+| 10.11 | **Breathe together**: shared breath during breaks from the server clock | DESIGN 23 |
+| 10.12 | **Same window, same weather**: sky from the session id, shooting stars in the same second | DESIGN 24 |
+| 10.13 | **Lamps lit now**: `lit/{uid}` + count on Home. **Rules for `lit` NOT deployed yet** (ask the student) | DESIGN 25, CLAUDE.md 5 |
+| 10.14 | **Share your night**: 1080x1350 card + `share_plus` | DESIGN 26 |
+
+Tests: 287/287. Checked on the Android emulator: glass bar, icon, launch screen and intro. Not yet on a real phone or in a two-phone session: breathe together, weather, lamps lit now (needs rules), share sheet. The icon and launch images are drawn by `tool/render_brand_test.dart`; re-run it and the two generators if the lamps change.
