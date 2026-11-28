@@ -201,3 +201,11 @@ Home shows how many other students are in a study session right now, as a number
 
 ## 26. Share your night (approved by the student, 28 Nov 2026)
 After a completed session, Summary has "Share your night" (outlined, under the numbers). It draws a 1080 x 1350 card (4:5, shown in full by Instagram and WhatsApp) straight onto a canvas: the night sky with my star (and the partner's, joined, for a twin star), the two lamps lit on the desk, the minutes in big Fraunces, "of focus beside a stranger.", "N nights in a row" from a streak of 2, the date and "Study alone, together." It never shows the partner's name or anything about them, so sharing keeps the session anonymous. The phone's share sheet opens with the image; on the web the image is downloaded instead. Package: `share_plus` (13.3.1).
+
+## 27. Confirmed email and password twice (approved by the student, 28 Nov 2026)
+Replaces the non-blocking email verification. Firebase emails a link, not a code (a code would need the paid Blaze plan and Cloud Functions).
+1. **Create account** has a "Confirm password" box under Password; "Passwords do not match" until both are the same (`validatePasswordAgain`).
+2. **Check your email** (`VerifyEmailScreen`) comes right after Create account, instead of "You're all set!": envelope tile, "Open the link we sent to" + the address, a spam-folder hint, then [I've opened the link] (filled), "Send the email again" (60 s countdown) and "Wrong email? Sign out". Back is blocked. Coming back to the app (resume) checks again by itself; once the link was opened, "You're all set!" follows.
+3. **The gate:** an email account that is not confirmed always opens on this screen: after Sign in, and on start-up (`main.dart` reloads the account first, so a link opened since is seen). Guests are never asked.
+4. Profile no longer has "Resend verification email" (the screen above owns it); its Verified chip stays.
+5. No data-model or rules change. A wrong address cannot be changed here: the student signs out and creates the account again.

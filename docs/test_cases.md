@@ -136,6 +136,9 @@ The banner itself, the toggle and the database rules are tested manually (see `d
 | V9 | `authErrorMessage` | Every listed Firebase code has a specific message | email-already-in-use, credential-already-in-use, weak-password, requires-recent-login, wrong-password, invalid-credential, user-not-found, network-request-failed, too-many-requests | not the generic message | specific message for each | Pass |
 | V10 | `authErrorMessage` | Wrong password and unknown user look the same (no account enumeration) | user-not-found, invalid-credential vs wrong-password | identical text | identical | Pass |
 | V11 | `authErrorMessage` | Unknown code | "something-new" | generic message | generic message | Pass |
+| V15 | `validatePasswordAgain` | Same password typed twice | "studyhard1" twice | null | null | Pass |
+| V16 | `validatePasswordAgain` | One character or the case is different | "studyhard2" / "StudyHard1" vs "studyhard1" | "Passwords do not match" | same | Pass |
+| V17 | `validatePasswordAgain` | Confirm box left empty | "" and null | "Type your password again" | same | Pass |
 
 The Firebase calls themselves (link, sign in, reset, delete) and the `names/{uid}` rule are tested manually (see `docs/uat_checklist.md` and the Rules Playground list in `docs/report_notes.md`).
 

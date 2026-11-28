@@ -9,6 +9,7 @@ import '../widgets/ui.dart';
 import 'create_account_screen.dart';
 import 'home_screen.dart';
 import 'reset_password_screen.dart';
+import 'verify_email_screen.dart';
 import 'welcome_screen.dart';
 
 /// Figma frames 31/32 "Sign in" (+ wrong password).
@@ -59,7 +60,14 @@ class _SignInScreenState extends State<SignInScreen> {
     try {
       if (!await _guestMayBeReplaced()) return;
       await signIn(_email.text, _password.text);
-      if (mounted) goHome(context);
+      if (!mounted) return;
+      final user = FirebaseAuth.instance.currentUser;
+      if (user != null && !user.emailVerified) {
+        // An unconfirmed account opens on "Check your email" (DESIGN.md 27).
+        goToVerifyEmail(context, user.email ?? _email.text.trim());
+      } else {
+        goHome(context);
+      }
     } on FirebaseAuthException catch (e) {
       setState(() => _error = authErrorMessage(e.code));
     } catch (_) {

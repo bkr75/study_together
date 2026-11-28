@@ -118,23 +118,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     super.dispose();
   }
 
-  Future<void> _resendVerification(String email) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final wait = verificationWait;
-    if (wait > Duration.zero) {
-      messenger.showSnackBar(SnackBar(
-          content: Text('Please wait ${wait.inSeconds + 1} s before resending.')));
-      return;
-    }
-    try {
-      await sendVerification();
-      messenger.showSnackBar(
-          SnackBar(content: Text('Verification email sent to $email.')));
-    } catch (e) {
-      if (mounted) showError(context, e, authErrorMessage);
-    }
-  }
-
   void _open(Widget screen) =>
       Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
 
@@ -260,7 +243,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   .copyWith(color: _good(context))),
                         ]),
                       ),
-                      // Information only: unverified users can use everything.
+                      // An unconfirmed account never gets here (it opens on
+                      // "Check your email", DESIGN.md 27), so this is a check.
                       verified
                           ? const StatusChip('Verified', tone: ChipTone.success)
                           : const StatusChip('Not verified',
@@ -300,12 +284,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       value: name.isEmpty ? 'Add' : name,
                       onTap: () => showEditNameSheet(context),
                     ),
-                    if (!verified)
-                      SettingsRow(
-                        icon: AppIcons.verifyEmail,
-                        title: 'Resend verification email',
-                        onTap: () => _resendVerification(user?.email ?? ''),
-                      ),
                   ],
                   if (guest)
                     SettingsRow(

@@ -25,8 +25,8 @@ Future<void> createAccount(String email, String password,
   // Fresh token, so the database rules see the new email claim right away
   // (the names/{uid} rule only lets account users write a nickname).
   await user.getIdToken(true);
-  // Verification is optional (no feature is blocked), so a failed send must
-  // not undo the new account; the student can resend from Profile.
+  // A failed send must not undo the new account: "Check your email"
+  // (DESIGN.md 27) has a "Send the email again" button.
   try {
     await sendVerification();
   } catch (_) {}

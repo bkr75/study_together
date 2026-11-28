@@ -17,6 +17,13 @@ String? validateEmail(String? value) {
 String? validatePassword(String? value) =>
     (value ?? '').length < 8 ? 'Use at least 8 characters' : null;
 
+/// The second password box must repeat the first one exactly, so a typo in
+/// a hidden password is caught before the account is made.
+String? validatePasswordAgain(String? value, String password) {
+  if ((value ?? '').isEmpty) return 'Type your password again';
+  return value == password ? null : 'Passwords do not match';
+}
+
 /// Same limits as the database rule for sessions/{id}/names/{uid} (2..20).
 String? validateDisplayName(String? value) {
   final name = value?.trim() ?? '';

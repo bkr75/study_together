@@ -465,3 +465,16 @@ No data-model or rules change (DESIGN.md 26). Approved by the student on 28 Nov 
 ### Checks after Phase 10.14
 - `flutter analyze`: no issues. `flutter test`: 287/287 passed. The card was rendered with the real fonts and checked by eye (temporary test deleted). An Android debug build with `share_plus` built and installed on the emulator. Not yet tried: the share sheet itself on a real phone (it needs a completed session), and the web download fallback.
 - Update (28 Nov 2026): the `lit` rules were deployed (`firebase deploy --only database --project study-together-fyp`, syntax checked by Firebase). On the emulator, Home now reads the node and shows "No lamps lit yet. Be the first tonight." The write from a session (`markLit`) still needs a real two-phone session to check (UAT 91).
+
+## Phase 10.15: Confirmed email and password twice (28 Nov 2026)
+Approved by the student on 28 Nov 2026 (replaces the non-blocking verification; DESIGN.md 27). No data-model or rules change.
+- **Requirement:** optional account (P3) made safer: an account is tied to an email its owner really controls, so "Forgot password" can reach them and nobody can claim someone else's address; the password is typed twice so a hidden typo cannot lock the student out.
+- **Files and key names:** `lib/screens/verify_email_screen.dart` (`VerifyEmailScreen`, `goToVerifyEmail`, `_check`, `_sendAgain`), `lib/screens/create_account_screen.dart` (Confirm password box), `lib/screens/sign_in_screen.dart` (`_submit`), `lib/main.dart` (`unconfirmedEmail`), `lib/services/validators.dart` (`validatePasswordAgain`), `lib/services/auth_service.dart` (`sendVerification`, `verificationWait`, `reloadUser`).
+- **How it works (plain English):** Creating an account links an email and password to the guest (same uid) and Firebase emails a confirmation link. The app then shows "Check your email" and will not open Home until Firebase says `emailVerified` is true. It asks Firebase again (`user.reload()`) when the student taps "I've opened the link" and every time they come back from the mail app. The same check runs after signing in and when the app starts, so closing the app does not skip it. The password box is repeated and compared before anything is sent to Firebase.
+- **APIs:** `User.sendEmailVerification`, `User.reload`, `User.emailVerified`, `AppLifecycleListener.onResume`, `PopScope`.
+- **Limit (say it in the viva):** the check is in the app, not in the database rules; Firebase sends a link because a numeric code would need Cloud Functions on the paid plan.
+- **Screenshots for the report:** Create account with the two password boxes; "Check your email"; the "Not confirmed yet" message.
+- **Tests:** V15-V17 (`test/validators_test.dart`). UAT tasks 93-95.
+
+### Checks after Phase 10.15
+- `flutter analyze`: no issues. `flutter test`: 290/290 passed. On the emulator an unconfirmed account opened on "Check your email" at start-up, and "I've opened the link" showed "Not confirmed yet". Not yet tried: opening a real link and the automatic "You're all set!", and the Confirm password box on screen.

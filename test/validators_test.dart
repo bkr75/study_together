@@ -44,6 +44,22 @@ void main() {
     });
   });
 
+  group('validatePasswordAgain', () {
+    test('V15: same password typed twice -> null', () {
+      expect(validatePasswordAgain('studyhard1', 'studyhard1'), isNull);
+    });
+    test('V16: one character different (or different case) -> mismatch', () {
+      expect(validatePasswordAgain('studyhard2', 'studyhard1'),
+          'Passwords do not match');
+      expect(validatePasswordAgain('StudyHard1', 'studyhard1'),
+          'Passwords do not match');
+    });
+    test('V17: empty or null -> asks to type it again', () {
+      expect(validatePasswordAgain('', 'studyhard1'), 'Type your password again');
+      expect(validatePasswordAgain(null, 'studyhard1'), 'Type your password again');
+    });
+  });
+
   group('validateDisplayName', () {
     test('V6: 2 and 20 characters -> null (boundaries)', () {
       expect(validateDisplayName('Al'), isNull);

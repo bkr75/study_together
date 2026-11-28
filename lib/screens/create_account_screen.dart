@@ -7,6 +7,7 @@ import '../theme/app_theme.dart';
 import '../widgets/ui.dart';
 import 'home_screen.dart';
 import 'sign_in_screen.dart';
+import 'verify_email_screen.dart';
 
 /// Figma frames 28/29 "Create account" (+ validation errors).
 /// Upgrades the current guest; if nobody is signed in yet (opened from
@@ -23,6 +24,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
   final _name = TextEditingController();
   final _email = TextEditingController();
   final _password = TextEditingController();
+  final _passwordAgain = TextEditingController();
   bool _agreed = false;
   bool _busy = false;
   String? _error; // Firebase error shown above the button
@@ -32,6 +34,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
     _name.dispose();
     _email.dispose();
     _password.dispose();
+    _passwordAgain.dispose();
     super.dispose();
   }
 
@@ -48,10 +51,11 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
       await createAccount(_email.text, _password.text,
           displayName: _name.text.trim().isEmpty ? null : _name.text);
       if (!mounted) return;
+      // Not ready yet: the email must be confirmed first (DESIGN.md 27).
       Navigator.pushReplacement(
           context,
           MaterialPageRoute(
-              builder: (_) => AccountCreatedScreen(email: _email.text.trim())));
+              builder: (_) => VerifyEmailScreen(email: _email.text.trim())));
     } on FirebaseAuthException catch (e) {
       setState(() => _error = authErrorMessage(e.code));
     } catch (_) {
@@ -101,6 +105,15 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
             password: true,
             controller: _password,
             validator: validatePassword,
+          ),
+          const SizedBox(height: 14),
+          AppTextField(
+            label: 'Confirm password',
+            hint: 'Type it again',
+            icon: AppIcons.password,
+            password: true,
+            controller: _passwordAgain,
+            validator: (v) => validatePasswordAgain(v, _password.text),
           ),
           const SizedBox(height: 8),
           // Checkbox: 26 px rounded square; on = lit (lamp fill, ink tick).

@@ -32,7 +32,7 @@ This is a **Final Year Project (Part 2: implementation)** for a B.Sc. Computer S
 | P2 | Session history + streak | Stored per user |
 | P3 | Preset quick messages (FR5) | Built. Fixed list, no free text, opt-in by BOTH users (off by default) |
 | P3 | Optional email account (guest-first) | Guest by default; upgrade = `linkWithCredential` (same uid, history kept); sign in/out, password reset, nickname, delete my data. Partner sees only nickname or "Anonymous student" |
-| P3 | Email verification (non-blocking) | Scope change approved by the student (Nov 2026). Mail sent after `createAccount`; Profile shows Verified / Not verified and can resend (60 s cooldown). **No feature is ever blocked for unverified users**; rules unchanged |
+| P3 | Email verification (required) | Changed by the student on 28 Nov 2026 (was non-blocking). Link mail sent after `createAccount`; an email account is usable only once confirmed: "Check your email" (`verify_email_screen.dart`) after Create account, after Sign in and on start-up, with resend (60 s cooldown) and sign out. Create account asks for the password twice. Guests are not affected; rules unchanged |
 
 **Visual identity:** changed on 26 Nov 2026 (approved by the student) from the Figma Design System (Nunito, cream/coral) to the "Two Lamps" identity in `DESIGN.md` (ink/paper colours, Fraunces + DM Sans, Phosphor duotone icons). `DESIGN.md` overrides the Figma colours/fonts; read it before touching any screen.
 

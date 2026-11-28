@@ -4,28 +4,45 @@ import 'package:flutter/material.dart';
 import 'firebase_options.dart';
 import 'screens/intro_screen.dart';
 import 'screens/main_tabs.dart';
+import 'screens/verify_email_screen.dart';
 import 'screens/welcome_screen.dart';
+import 'services/auth_service.dart';
 import 'services/lamp_color.dart';
 import 'services/motion_settings.dart';
 import 'theme/app_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   // Wait for Firebase to restore the saved login (on web this is async), so a
   // signed-in account goes straight to the app and never gets a new guest.
-  final user = await FirebaseAuth.instance.authStateChanges().first;
+  var user = await FirebaseAuth.instance.authStateChanges().first;
+  // The saved login may be out of date (the link was opened since), so an
+  // unconfirmed account asks Firebase again. Offline: stays unconfirmed.
+  if (user != null && !user.isAnonymous && !user.emailVerified) {
+    await reloadUser();
+    user = FirebaseAuth.instance.currentUser;
+  }
   await loadReduceMotion(); // local "Reduce motion" switch
   await loadLampHue(); // local "Lamp colour", before the first frame
 
-  runApp(MyApp(signedIn: user != null && !user.isAnonymous));
+  runApp(
+    MyApp(
+      signedIn: user != null && !user.isAnonymous,
+      unconfirmedEmail: user != null && !user.isAnonymous && !user.emailVerified
+          ? (user.email ?? '')
+          : null,
+    ),
+  );
 }
 
 class MyApp extends StatefulWidget {
   final bool signedIn;
-  const MyApp({super.key, required this.signedIn});
+
+  /// Set while an email account is not confirmed: it opens on "Check your
+  /// email" instead of Home (DESIGN.md 27).
+  final String? unconfirmedEmail;
+  const MyApp({super.key, required this.signedIn, this.unconfirmedEmail});
 
   @override
   State<MyApp> createState() => _MyAppState();
@@ -66,11 +83,17 @@ class _MyAppState extends State<MyApp> {
       theme: inkTheme(),
       // No Android "stretch" overscroll anywhere: it stretched the whole
       // Profile/Home/History content. Clamping stops scrolling at the edges.
-      scrollBehavior: const MaterialScrollBehavior()
-          .copyWith(overscroll: false, physics: const ClampingScrollPhysics()),
+      scrollBehavior: const MaterialScrollBehavior().copyWith(
+        overscroll: false,
+        physics: const ClampingScrollPhysics(),
+      ),
       // The opening moment first (DESIGN.md 22), then the real start.
       home: IntroScreen(
-        next: widget.signedIn ? const MainTabs() : const WelcomeScreen(),
+        next: widget.unconfirmedEmail != null
+            ? VerifyEmailScreen(email: widget.unconfirmedEmail!)
+            : widget.signedIn
+            ? const MainTabs()
+            : const WelcomeScreen(),
       ),
     );
   }
