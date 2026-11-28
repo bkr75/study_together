@@ -464,3 +464,4 @@ No data-model or rules change (DESIGN.md 26). Approved by the student on 28 Nov 
 
 ### Checks after Phase 10.14
 - `flutter analyze`: no issues. `flutter test`: 287/287 passed. The card was rendered with the real fonts and checked by eye (temporary test deleted). An Android debug build with `share_plus` built and installed on the emulator. Not yet tried: the share sheet itself on a real phone (it needs a completed session), and the web download fallback.
+- Update (28 Nov 2026): the `lit` rules were deployed (`firebase deploy --only database --project study-together-fyp`, syntax checked by Firebase). On the emulator, Home now reads the node and shows "No lamps lit yet. Be the first tonight." The write from a session (`markLit`) still needs a real two-phone session to check (UAT 91).
