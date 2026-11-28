@@ -203,7 +203,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   // page's contexts, its sheets and its snackbars are ink too.
   @override
   Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle.light,
+        value: inkSystemBars,
         child: Theme(data: inkTheme(), child: Builder(builder: _page)),
       );
 

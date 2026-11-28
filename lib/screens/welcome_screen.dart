@@ -37,7 +37,7 @@ class WelcomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
-    value: SystemUiOverlayStyle.light,
+    value: inkSystemBars,
     child: Theme(data: inkTheme(), child: const _Welcome()),
   );
 }

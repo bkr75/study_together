@@ -97,12 +97,8 @@ class _IntroScreenState extends State<IntroScreen>
       40.0,
     );
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      // Ink system bars, like the launch screen (no black strip at the
-      // bottom, no dark band at the top). They stay ink in the app.
-      value: SystemUiOverlayStyle.light.copyWith(
-        statusBarColor: AppColors.ink.withValues(alpha: 0),
-        systemNavigationBarColor: AppColors.ink,
-      ),
+      // Ink system bars, like the launch screen and every ink screen.
+      value: inkSystemBars,
       child: Semantics(
         label: 'Study Together',
         excludeSemantics: true,

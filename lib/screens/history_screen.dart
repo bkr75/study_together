@@ -164,7 +164,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
   Widget build(BuildContext context) {
     // Night page (DESIGN.md 14): the same ink as the room on Home.
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
+      value: inkSystemBars,
       child: Theme(
         data: inkTheme(),
         child: Scaffold(

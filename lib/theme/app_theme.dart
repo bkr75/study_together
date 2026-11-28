@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 
 /// Lamp colours the student can choose (DESIGN.md 19). None is close to the
 /// partner's seaglass, so the two lamps stay easy to tell apart.
@@ -92,6 +93,14 @@ ThemeData appTheme() => _theme(dark: false);
 
 /// Session flow (Waiting, Session, Summary): full-screen ink, immersive.
 ThemeData inkTheme() => _theme(dark: true);
+
+/// System bars on every ink screen (DESIGN.md 22): light icons, a clear
+/// status bar and an INK Android navigation bar, like the launch screen
+/// (SystemUiOverlayStyle.light alone would paint that bar black).
+final inkSystemBars = SystemUiOverlayStyle.light.copyWith(
+  statusBarColor: AppColors.ink.withValues(alpha: 0),
+  systemNavigationBarColor: AppColors.ink,
+);
 
 /// Secondary text colour for the current screen (paper or ink).
 Color mutedOf(BuildContext context) =>

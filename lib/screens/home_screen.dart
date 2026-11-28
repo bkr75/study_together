@@ -209,7 +209,10 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     // Home is the room at night (DESIGN.md 13): ink theme, light status bar.
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
+      // The desk reaches the bottom edge here, so the bar takes its colour.
+      value: inkSystemBars.copyWith(
+        systemNavigationBarColor: AppColors.inkRaised,
+      ),
       child: Theme(
         data: inkTheme(),
         child: Scaffold(

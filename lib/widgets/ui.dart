@@ -13,7 +13,7 @@ import '../theme/app_theme.dart';
 /// sheets are ink too. Light status-bar icons, because there is no AppBar.
 MaterialPageRoute<T> inkRoute<T>(Widget screen) => MaterialPageRoute<T>(
   builder: (_) => AnnotatedRegion<SystemUiOverlayStyle>(
-    value: SystemUiOverlayStyle.light,
+    value: inkSystemBars,
     child: Theme(data: inkTheme(), child: screen),
   ),
 );
