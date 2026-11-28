@@ -10,16 +10,16 @@ List<DateTime> run(int from, int to) => [
 ];
 
 void main() {
-  test('L1: same as the plain streak while no rest night is earned', () {
-    for (final days in [
-      <DateTime>[],
-      [ago(0)],
-      [ago(0), ago(1)],
-      [ago(0), ago(1), ago(3)],
-      [ago(1), ago(2)],
-      [ago(2)],
+  test('L1: a plain streak while no rest night is earned', () {
+    for (final (days, want) in [
+      (<DateTime>[], 0),
+      ([ago(0)], 1),
+      ([ago(0), ago(1)], 2),
+      ([ago(0), ago(1), ago(3)], 2), // a gap breaks it
+      ([ago(1), ago(2)], 2), // no session yet today is not "missed"
+      ([ago(2)], 0), // yesterday missed, no rest night
     ]) {
-      expect(liveStreak(days, today).days, currentStreak(days, today));
+      expect(liveStreak(days, today).days, want);
     }
   });
 

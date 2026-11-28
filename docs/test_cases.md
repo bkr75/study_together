@@ -31,15 +31,15 @@ Source: `flutter test` run, 15/15 passed in total (5 pairing + 10 timer).
 
 | ID | Function/Feature | Test description | Input | Expected result | Actual result | Status |
 |---|---|---|---|---|---|---|
-| S1 | `currentStreak` | Empty list | [] | 0 | 0 | Pass |
-| S2 | `currentStreak` | Only today | [today] | 1 | 1 | Pass |
-| S3 | `currentStreak` | Today and yesterday | [today, yesterday] | 2 | 2 | Pass |
-| S4 | `currentStreak` | A gap breaks the streak | [today, yesterday, 3 days ago] | 2 | 2 | Pass |
-| S5 | `currentStreak` | Only yesterday still counts | [yesterday, 2 days ago] | 2 | 2 | Pass |
-| S6 | `currentStreak` | Duplicates in one day count once | 3 sessions today | 1 | 1 | Pass |
+| S1 | `liveStreak(...).days` | Empty list | [] | 0 | 0 | Pass |
+| S2 | `liveStreak(...).days` | Only today | [today] | 1 | 1 | Pass |
+| S3 | `liveStreak(...).days` | Today and yesterday | [today, yesterday] | 2 | 2 | Pass |
+| S4 | `liveStreak(...).days` | A gap breaks the streak | [today, yesterday, 3 days ago] | 2 | 2 | Pass |
+| S5 | `liveStreak(...).days` | Only yesterday still counts | [yesterday, 2 days ago] | 2 | 2 | Pass |
+| S6 | `liveStreak(...).days` | Duplicates in one day count once | 3 sessions today | 1 | 1 | Pass |
 | S7 | `streakFromHistory` | Days with only incomplete sessions are ignored | today completed, yesterday ended early, 2 days ago completed | 1 | 1 | Pass |
-| S8 | `currentStreak` | Last session two days ago | [2 days ago] | 0 | 0 | Pass |
-| S9 | `currentStreak` | Streak across a month boundary | today = 1 Dec, [1 Dec, 30 Nov] | 2 | 2 | Pass |
+| S8 | `liveStreak(...).days` | Last session two days ago | [2 days ago] | 0 | 0 | Pass |
+| S9 | `liveStreak(...).days` | Streak across a month boundary | today = 1 Dec, [1 Dec, 30 Nov] | 2 | 2 | Pass |
 
 ## Report validation (`test/report_validation_test.dart`)
 
@@ -62,10 +62,6 @@ Source: `flutter test` run, 15/15 passed in total (5 pairing + 10 timer).
 | H5 | `focusedMinutes` | Only completed sessions count | [] ; 25x4 done, 50x2 done, 25x4 ended early | 0 ; 200 | 0 ; 200 | Pass |
 | H6 | `formatMinutes` | Format used on History/Profile tiles | 0, 59, 60, 400 | "0m", "59m", "1h 0m", "6h 40m" | as expected | Pass |
 | H7 | `dayLabel` | History group heading | now = 1 Dec 09:00; 1 Dec 23:59, 30 Nov 00:01, 29 Nov | "Today", "Yesterday", "29 Nov" | as expected | Pass |
-| H8 | `focusMinutesByDay` | No history | [], now = Wed 2 Dec 20:00 | [0,0,0,0,0,0,0] | [0,0,0,0,0,0,0] | Pass |
-| H9 | `focusMinutesByDay` | Today is the last bar, 6 days ago the first; same day adds up | 25x4 at 2 Dec 08:00 and 23:59, 25x4 at 26 Nov 00:01 | [100,0,0,0,0,0,200] | [100,0,0,0,0,0,200] | Pass |
-| H10 | `focusMinutesByDay` | Ended-early and 7-days-old sessions ignored | 1 Dec ended early; 25 Nov 23:59 completed | all zeros | all zeros | Pass |
-| H11 | `focusMinutesByDay` | Month boundary | 25x4 on 30 Nov and 1 Dec | [0,0,0,0,100,100,0] | [0,0,0,0,100,100,0] | Pass |
 | H12 | `WeekChart` (widget, `test/week_chart_test.dart`) | Fits a 320 px phone; weekday letters end on today | minutes [0,25,100,0,200,50,400], today Wed 2 Dec | no overflow; T F S S M T W | no overflow; T F S S M T W | Pass |
 
 ## Badges (`test/badge_logic_test.dart`; day(n) = n Nov 2026 10:00, sessions 25/5 x 4 unless stated)
@@ -108,8 +104,6 @@ Source: `flutter test` run, 15/15 passed in total (5 pairing + 10 timer).
 | Q6 | `canSendQuick` | Exactly at the rate limit | last sent 0, now 10000 ms | true | true | Pass |
 | Q7 | `canSendQuick` | Long after the last send | last sent 0, now 60000 ms | true | true | Pass |
 | Q8 | `canSendQuick` | Cooldown never overrides a disabled toggle | my on, partner off, 60 s later | false | false | Pass |
-| Q9 | `isAllowedCode` | All five codes are allowed | good_luck, nice_work, stay_focused, break_time, thanks | true | true | Pass |
-| Q10 | `isAllowedCode` | Unknown, empty, null, wrong case | "hello", "", null, "Good_Luck" | false | false | Pass |
 | Q11 | `shouldShowMessage` | Enabled and a newer message | on, ts 2000, last null / 1000 | true | true | Pass |
 | Q12 | `shouldShowMessage` | I am disabled | off, ts 2000, last null | false | false | Pass |
 | Q13 | `shouldShowMessage` | Same ts again (rebuild) | on, ts 2000, last 2000 | false | false | Pass |
@@ -268,7 +262,7 @@ Source: `flutter test` run, 183/183 passed in total (164 above + H1 ×6 + S1-S6 
 
 | ID | Function/Feature | Test description | Input | Expected result | Actual result | Status |
 |---|---|---|---|---|---|---|
-| A1 | `AppIcons` (duotone) | Every icon keeps the glyphs it had with the old package | All 43 duotone entries; expected codepoints generated from the phosphor_flutter 2.1.0 source | Same fill and outline codepoints, font `PhosphorDuotone` | same (43/43) | Pass |
+| A1 | `AppIcons` (duotone) | Every icon keeps the glyphs it had with the old package | All 41 duotone entries (43 until two unused icons were removed on 29 Nov 2026); expected codepoints generated from the phosphor_flutter 2.1.0 source | Same fill and outline codepoints, font `PhosphorDuotone` | same (43/43) | Pass |
 | A2 | `AppIcons.chevron` | Still the regular caret-right | — | codepoint 0xe13a, font `PhosphorRegular` | same | Pass |
 
 Source: `flutter test` run, 185/185 passed in total (183 above + A1 + A2).
@@ -359,7 +353,7 @@ Source: `flutter test` run, 215/215 passed in total (209 above + I1-I4 + R12 + R
 | F8 | `glowFor`, `progressLabel` | "away" = dim flicker glow and its own spoken text | "away" | level 0.3, `GlowTint.flicker`; "... partner away from the app" | same | Pass |
 | F9 | `SessionModel.fromMap` | Reads awaySince / awayCount, skips bad values | awaySince {a: 5000, b: "x"}, awayCount {a: 2} | {a: 5000}, {a: 2}; not a steady flame | same | Pass |
 | F10 | `skyStars` | A steady full session is a twin star; ended early never is | done+steady, done, early+steady | twin = true, false, false | same | Pass |
-| L1 | `liveStreak` | Same as the plain streak while no rest night is earned | 6 short histories | equal to `currentStreak` | same | Pass |
+| L1 | `liveStreak` | A plain streak while no rest night is earned | 6 short histories ([], today, today+yesterday, gap, only yesterday, 2 days ago) | 0, 1, 2, 2, 2, 0 | same | Pass |
 | L2 | `liveStreak` | 7 days in a row earn one rest night | 7 days; 6 days | 7 days, 1 rest; 0 rests | same | Pass |
 | L3 | `liveStreak` | A missed day spends the rest night; the streak survives | 7 days, 1 missed, 7 days | 14 days, 1 rest left | same | Pass |
 | L4 | `liveStreak` | A missed day without a rest night breaks it | 3 days, gap, 2 days | 2 days, 0 rests | same | Pass |
@@ -440,3 +434,7 @@ Source: `flutter test` run, 284/284 passed in total (279 above + LT1-LT5).
 | SC3 | `renderShareCard` | The card is a PNG of the right size | 50 min, streak 3, twin | PNG signature; 1080 x 1350 | same | Pass |
 
 Source: `flutter test` run, 287/287 passed in total (284 above + SC1-SC3).
+
+## Clean-up (29 Nov 2026)
+
+Unused code was removed: `focusMinutesByDay` (the old 7-day chart, replaced by `minutesPerDay`), `isAllowedCode` (the database rules check the codes), `currentStreak` (replaced by `liveStreak`), `isGuest` and two unused icons. Tests H8-H11 and Q9-Q10 went with them; S1-S9 and L1 now test `liveStreak`, the function the app uses. Source: `flutter test` run, 284/284 passed.

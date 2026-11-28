@@ -62,7 +62,7 @@ On both, continue as a guest, choose the same length and tap "Light your lamp". 
 ```
 flutter test
 ```
-Currently **290 tests, all passing**. The test table for the report is in `docs/test_cases.md`.
+Currently **284 tests, all passing**. The test table for the report is in `docs/test_cases.md`.
 
 ## Build the Android APK
 ```

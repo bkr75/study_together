@@ -9,9 +9,6 @@ Future<String> signInAnonymously() async {
   return cred.user!.uid;
 }
 
-/// True for a guest (anonymous user), or when nobody is signed in.
-bool get isGuest => _auth.currentUser?.isAnonymous ?? true;
-
 /// Upgrades the current guest to an email account. Linking keeps the same
 /// uid, so the history and streak under users/{uid} stay without copying.
 Future<void> createAccount(String email, String password,

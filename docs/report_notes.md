@@ -494,3 +494,7 @@ Approved by the student on 28 Nov 2026 (replaces the non-blocking verification; 
   - A ended early: A got "Session ended early" (outcome and thanks chosen), B got "Anonymous student's lamp went out. Yours is still lit." and the partner status "Left".
   - B's Home showed the session in history ("1/1 session · Ended early"). No errors in either console or in the app log.
 - Not covered by this check: a fully completed session (Summary, twin star, Share your night), the Lamps lit count (needs a third client), Report partner, quick messages, real phones (Android and iPhone), opening a real confirmation link, and the delete in "Wrong email? Start again".
+## Clean-up (29 Nov 2026)
+- Removed code the app no longer called: `isGuest` (auth_service), `focusMinutesByDay` (replaced by `minutesPerDay` when Journey got Day / Week / Month), `isAllowedCode` (quick message codes are checked by the database rules), `currentStreak` (replaced by `liveStreak` with rest nights), and the unused icons `noChat` and `progressSaved`. Earlier notes in this file that name them describe the code at that time.
+- Removed the unused `cupertino_icons` package and the Flutter template comments in `pubspec.yaml`; `.claude/` (local tool settings) is now ignored by Git; the desktop plugin registrants regenerated for `share_plus` are committed.
+- Nothing the student sees changed. `flutter analyze`: no issues. `flutter test`: 284/284 passed (the 6 tests of removed functions went with them; the streak tests now test `liveStreak`). `flutter build apk --release` succeeded (52.2 MB).
