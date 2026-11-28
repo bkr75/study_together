@@ -7,6 +7,37 @@ import '../theme/app_theme.dart';
 import '../widgets/ui.dart';
 import 'welcome_screen.dart';
 
+/// Account users type their password again (Firebase needs a recent
+/// sign-in to delete an account). Returns null if cancelled. Also used by
+/// "Wrong email? Start again" on Check your email.
+Future<String?> askPasswordToDelete(BuildContext context) {
+  final controller = TextEditingController();
+  return showDialog<String>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: const Text('Confirm it is you'),
+      content: Column(mainAxisSize: MainAxisSize.min, children: [
+        Text('Enter your password to delete your account.',
+            style: AppText.bodySmall.copyWith(color: mutedOf(context))),
+        const SizedBox(height: 12),
+        AppTextField(
+            label: 'Password',
+            icon: AppIcons.password,
+            password: true,
+            controller: controller),
+      ]),
+      actions: [
+        TextButton(
+            onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+        TextButton(
+            style: TextButton.styleFrom(foregroundColor: AppColors.alertOnDark),
+            onPressed: () => Navigator.pop(ctx, controller.text),
+            child: const Text('Delete')),
+      ],
+    ),
+  ).whenComplete(controller.dispose);
+}
+
 /// Figma frames 41 "Privacy & data" and 43 "Confirm – Delete my data".
 class PrivacyScreen extends StatefulWidget {
   const PrivacyScreen({super.key});
@@ -36,36 +67,6 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
           ),
       ]);
 
-  /// Account users type their password again (Firebase needs a recent
-  /// sign-in to delete an account). Returns null if cancelled.
-  Future<String?> _askPassword() {
-    final controller = TextEditingController();
-    return showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Confirm it is you'),
-        content: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text('Enter your password to delete your account.',
-              style: AppText.bodySmall.copyWith(color: mutedOf(context))),
-          const SizedBox(height: 12),
-          AppTextField(
-              label: 'Password',
-              icon: AppIcons.password,
-              password: true,
-              controller: controller),
-        ]),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
-          TextButton(
-              style: TextButton.styleFrom(foregroundColor: AppColors.alertOnDark),
-              onPressed: () => Navigator.pop(ctx, controller.text),
-              child: const Text('Delete')),
-        ],
-      ),
-    ).whenComplete(controller.dispose);
-  }
-
   Future<void> _delete() async {
     final ok = await showConfirmDialog(
       context,
@@ -80,7 +81,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
     // Guests have no password: they delete without re-authentication.
     String? password;
     if (!(FirebaseAuth.instance.currentUser?.isAnonymous ?? true)) {
-      password = await _askPassword();
+      password = await askPasswordToDelete(context);
       if (password == null || password.isEmpty || !mounted) return;
     }
     setState(() => _busy = true);

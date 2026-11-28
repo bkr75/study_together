@@ -8,6 +8,7 @@ import '../theme/app_icons.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ui.dart';
 import 'create_account_screen.dart';
+import 'privacy_screen.dart';
 import 'welcome_screen.dart';
 
 /// Opens "Check your email" as the only screen (like goHome).
@@ -105,9 +106,43 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
     }
   }
 
-  Future<void> _signOut() async {
-    await signOut();
-    if (mounted) goWelcome(context);
+  /// Deletes this unconfirmed account (and anything saved under it), so the
+  /// address is free again in Firebase, e.g. if it belongs to someone else.
+  Future<void> _startAgain() async {
+    final ok = await showConfirmDialog(
+      context,
+      icon: AppIcons.deleteData,
+      title: 'Start again?',
+      body: 'This deletes the account for ${widget.email} and anything saved '
+          'in it, so you can create it again with the right email.',
+      confirmLabel: 'Delete and start again',
+      danger: true,
+    );
+    if (!ok || !mounted) return;
+    final password = await askPasswordToDelete(context);
+    if (password == null || password.isEmpty || !mounted) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await deleteMyData(password: password);
+      if (mounted) goWelcome(context);
+    } on FirebaseAuthException catch (e) {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _error = authErrorMessage(e.code);
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _error = authErrorMessage('');
+        });
+      }
+    }
   }
 
   @override
@@ -180,8 +215,8 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                 ),
               ),
               TextButton(
-                onPressed: _busy ? null : _signOut,
-                child: const Text('Wrong email? Sign out'),
+                onPressed: _busy ? null : _startAgain,
+                child: const Text('Wrong email? Start again'),
               ),
             ],
           ),
