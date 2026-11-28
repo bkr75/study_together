@@ -15,7 +15,9 @@ import 'welcome_screen.dart';
 void goToVerifyEmail(BuildContext context, String email) =>
     Navigator.pushAndRemoveUntil(
       context,
-      MaterialPageRoute(builder: (_) => VerifyEmailScreen(email: email)),
+      MaterialPageRoute(
+        builder: (_) => VerifyEmailScreen(email: email, sendNow: true),
+      ),
       (_) => false,
     );
 
@@ -25,7 +27,16 @@ void goToVerifyEmail(BuildContext context, String email) =>
 /// unconfirmed account, and on start-up while the account is unconfirmed.
 class VerifyEmailScreen extends StatefulWidget {
   final String email;
-  const VerifyEmailScreen({super.key, required this.email});
+
+  /// Send the email as the screen opens (after Create account and Sign in,
+  /// which the student just did). Not on start-up: one email per app launch
+  /// would be spam, so there the student taps "Send the email".
+  final bool sendNow;
+  const VerifyEmailScreen({
+    super.key,
+    required this.email,
+    this.sendNow = false,
+  });
 
   @override
   State<VerifyEmailScreen> createState() => _VerifyEmailScreenState();
@@ -37,13 +48,21 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
   Timer? _tick; // redraws the "Send again in N s" countdown
   bool _busy = false;
   String? _error;
-  String? _note; // "Sent again" confirmation
+  String? _note; // "Email sent" confirmation
+  // An email went out from this app run (the countdown shows it was recent).
+  bool _sent = verificationWait > Duration.zero;
 
   @override
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(onResume: () => _check(quiet: true));
     _startCountdown();
+    // After the first frame: _send calls setState, not allowed in initState.
+    if (widget.sendNow && !_sent) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _send();
+      });
+    }
   }
 
   @override
@@ -90,7 +109,9 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
     });
   }
 
-  Future<void> _sendAgain() async {
+  /// Sends the link. A failure is shown (it used to be hidden, so a student
+  /// could wait for an email that was never sent).
+  Future<void> _send() async {
     setState(() {
       _error = null;
       _note = null;
@@ -98,7 +119,12 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
     try {
       await sendVerification();
       _startCountdown();
-      if (mounted) setState(() => _note = 'Sent again to ${widget.email}.');
+      if (mounted) {
+        setState(() {
+          _sent = true;
+          _note = 'Email sent to ${widget.email}.';
+        });
+      }
     } on FirebaseAuthException catch (e) {
       if (mounted) setState(() => _error = authErrorMessage(e.code));
     } catch (_) {
@@ -113,7 +139,8 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
       context,
       icon: AppIcons.deleteData,
       title: 'Start again?',
-      body: 'This deletes the account for ${widget.email} and anything saved '
+      body:
+          'This deletes the account for ${widget.email} and anything saved '
           'in it, so you can create it again with the right email.',
       confirmLabel: 'Delete and start again',
       danger: true,
@@ -171,7 +198,9 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
               ),
               const SizedBox(height: 12),
               Text(
-                'Open the link we sent to',
+                _sent
+                    ? 'Open the link we sent to'
+                    : 'To use your account, confirm',
                 textAlign: TextAlign.center,
                 style: AppText.body.copyWith(color: muted),
               ),
@@ -182,8 +211,11 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                'It shows this email is really yours. Then come back here. '
-                'Not there? Look in your spam folder.',
+                _sent
+                    ? 'It shows this email is really yours. Then come back '
+                          'here. Not there? Look in your spam folder.'
+                    : 'Tap "Send the email", then open the link in it. It '
+                          'shows this email is really yours.',
                 textAlign: TextAlign.center,
                 style: AppText.bodySmall.copyWith(color: muted),
               ),
@@ -207,11 +239,13 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
               ),
               const SizedBox(height: 8),
               TextButton(
-                onPressed: wait > Duration.zero ? null : _sendAgain,
+                onPressed: wait > Duration.zero ? null : _send,
                 child: Text(
                   wait > Duration.zero
                       ? 'Send again in ${wait.inSeconds + 1} s'
-                      : 'Send the email again',
+                      : _sent
+                      ? 'Send the email again'
+                      : 'Send the email',
                 ),
               ),
               TextButton(

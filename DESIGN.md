@@ -209,4 +209,5 @@ Replaces the non-blocking email verification. Firebase emails a link, not a code
 3. **The gate:** an email account that is not confirmed always opens on this screen: after Sign in, and on start-up (`main.dart` reloads the account first, so a link opened since is seen). Guests are never asked.
 4. Profile no longer has "Resend verification email" (the screen above owns it); its Verified chip stays.
 5. **Wrong email? Start again:** a red confirm ("Start again?"), then the password (Firebase needs a recent sign-in to delete), then the unconfirmed account and anything saved in it are deleted (`deleteMyData`) and the app goes back to Welcome. So a wrong or someone else's address does not stay taken in Firebase. Firebase itself must create the account before it can email the link; that is why it appears in the console until it is confirmed or deleted.
-6. No data-model or rules change.
+6. **When the email is sent:** by this screen, as it opens after Create account and after Sign in (`sendNow`), and a failure shows as a red message (it used to be hidden). On start-up nothing is sent (one email per launch would be spam): the screen says "To use your account, confirm <address>" and the button reads "Send the email". After a send it reads "Open the link we sent to" and "Email sent to <address>."
+7. No data-model or rules change.

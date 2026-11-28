@@ -25,11 +25,8 @@ Future<void> createAccount(String email, String password,
   // Fresh token, so the database rules see the new email claim right away
   // (the names/{uid} rule only lets account users write a nickname).
   await user.getIdToken(true);
-  // A failed send must not undo the new account: "Check your email"
-  // (DESIGN.md 27) has a "Send the email again" button.
-  try {
-    await sendVerification();
-  } catch (_) {}
+  // The confirmation email is sent by "Check your email" (DESIGN.md 27),
+  // which shows the student if sending fails.
 }
 
 /// Our own wait between verification emails (Firebase also rate-limits).

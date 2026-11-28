@@ -55,7 +55,8 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
       Navigator.pushReplacement(
           context,
           MaterialPageRoute(
-              builder: (_) => VerifyEmailScreen(email: _email.text.trim())));
+              builder: (_) =>
+                  VerifyEmailScreen(email: _email.text.trim(), sendNow: true)));
     } on FirebaseAuthException catch (e) {
       setState(() => _error = authErrorMessage(e.code));
     } catch (_) {
