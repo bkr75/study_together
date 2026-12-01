@@ -4,7 +4,7 @@ One copy per tester. The observer marks Pass/Fail during the session and writes 
 
 ## Before you start
 
-- Android: install `app-release.apk` (allow "Install unknown apps" for the app you opened it from). iPhone testers: open the web link instead.
+- Android only: install `app-release.apk` (allow "Install unknown apps" for the app you opened it from).
 - Two testers sit in the same recorded meeting (or the same room) and run the pair tasks at the same moment.
 - Use **Custom 5 / 1 x 1** (5 minutes focus + 1 minute break = 6 minutes) for the pair tasks. Both testers must choose exactly the same settings, or they will not be matched.
 - Keep the screen on. Do not close the app unless a task says so.
