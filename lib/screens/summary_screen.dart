@@ -496,8 +496,7 @@ class ReportSentScreen extends StatelessWidget {
               textAlign: TextAlign.center, style: AppText.h1),
           const SizedBox(height: 12),
           Text(
-              "We've recorded your report and ended the session. You won't be "
-              'paired with this partner again in this session.',
+              "We've recorded your report and ended the session.",
               textAlign: TextAlign.center,
               style: AppText.body.copyWith(color: mutedOf(context))),
           const Spacer(),
