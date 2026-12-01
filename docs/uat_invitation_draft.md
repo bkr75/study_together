@@ -27,11 +27,12 @@ I would be grateful if you could take part in a User Acceptance Test (UAT) as a 
 - An email address you can open (only for the optional account task).
 
 **Recording and privacy**
-- With your permission, I will record the meeting (screen sharing and voice) only as evidence for my project. You will be referred to by a pseudonym in the report (for example "Tester 1"). Your name and email will not appear in the report.
+- With your permission, I will record the meeting (screen sharing and voice) only as evidence for my project. If you prefer not to be recorded, a photo or no recording is possible: just tell me.
+- In the body of the report you will be referred to by a pseudonym (for example "Tester 1"). My supervisor and second marker may check that participants are genuine, so the evidence (this message, your reply and the recording) and your contact details may be seen by them for verification only. They are not published.
 - The app is anonymous by default and stores only your session history. You can ask me to delete your data at any time.
 - Taking part is voluntary and you can stop at any moment.
 
-Please reply by [Reply by date] to confirm that you can join, and to tell me that you agree to the recording. A short "I agree to take part and to the recording" is enough.
+Please reply by [Reply by date] to confirm that you can join, and to tell me that you agree to take part, to the recording (or a photo), and to the verification described above. A short "I agree" is enough.
 
 Thank you very much for your help.
 
@@ -45,9 +46,9 @@ Supervisor: Miss Sarimah
 
 ## Reply template for the tester (you can paste this in the message)
 
-> Hello [Your name], I confirm that I will join the test on [Date] at [Time]. I agree to take part and to the meeting being recorded for your project.
+> Hello [Your name], I confirm that I will join the test on [Date] at [Time]. I agree to take part, to the meeting being recorded (or photographed) for your project, and to my details being checked by your examiners.
 
-## Checklist for the evidence (Appendix G)
+## Checklist for the evidence (put it in the report's appendix; ask the supervisor which appendix letter, because the lecturer only said "in the appendix section". Appendix G is the demographic profile carried over from the IR)
 
 - [ ] Screenshot of the invitation sent (date and time visible).
 - [ ] Screenshot of each tester's reply.

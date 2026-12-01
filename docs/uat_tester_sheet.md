@@ -1,6 +1,6 @@
 # UAT tester sheet (short version, about 45 minutes)
 
-One copy per tester. The observer marks Pass/Fail during the session and writes a comment when something is wrong or confusing. **Leave Pass/Fail empty until the test is really done.** The "Full list" column points to the detailed task in `docs/uat_checklist.md` (95 tasks, used by the developer).
+One copy per tester. The tester performs each task; the observer writes what really happened in **Actual result** and marks **Status** (Pass if it matches the expected result, Fail if not). **Leave Actual result and Status empty until the test is really done.** The "Full list" column points to the detailed task in `docs/uat_checklist.md` (95 tasks, used by the developer).
 
 ## Before you start
 
@@ -9,64 +9,68 @@ One copy per tester. The observer marks Pass/Fail during the session and writes 
 - Use **Custom 5 / 1 x 1** (5 minutes focus + 1 minute break = 6 minutes) for the pair tasks. Both testers must choose exactly the same settings, or they will not be matched.
 - Keep the screen on. Do not close the app unless a task says so.
 
-## 1. Session details
+## 1. Participant details
 
 | Field | Value |
 |---|---|
-| Tester pseudonym | |
+| Pseudonym used in the report (for example Tester 1) | |
+| Is a university student (target user)? | |
+| University / course / year | |
+| Contact (email or phone), for verification by the examiners only | |
+| Agreed to the recording (or a photo only)? | |
+| Phone model and Android version | |
+| Partner pseudonym | |
 | Date | |
 | Start time / end time | |
-| Device and OS | |
-| Partner pseudonym | |
 | Recording link | |
 
 ## 2. Tasks
 
 ### A. Alone (each tester)
 
-| # | Task | What should happen | Full list | Pass/Fail | Comments |
+| # | Task | Expected result | Actual result | Status | Full list |
 |---|---|---|---|---|---|
-| 1 | Open the app and tap "Continue as guest" | Your lamp lights and Home opens | 1, 66 | | |
-| 2 | Pick a length; then tap "Custom" and choose 5 / 1 / 1 | The pill shows your choice and the lamp panel shows the same | 2, 49 | | |
-| 3 | Tap "Light your lamp", then Cancel on the waiting screen | You return home and are not matched | 9 | | |
+| 1 | Open the app and tap "Continue as guest" | Your lamp lights and Home opens | | | 1, 66 |
+| 2 | Pick a length; then tap "Custom" and choose 5 / 1 / 1 | The pill shows your choice and the lamp panel shows the same | | | 2, 49 |
+| 3 | Tap "Light your lamp", then Cancel on the waiting screen | You return home and are not matched | | | 9 |
 
 ### B. First session together (both testers, same settings)
 
-| # | Task | What should happen | Full list | Pass/Fail | Comments |
+| # | Task | Expected result | Actual result | Status | Full list |
 |---|---|---|---|---|---|
-| 4 | Both tap "Light your lamp" (one first, the other a few seconds later) | The first tester sees "Someone sat down beside you." and both sessions open | 3, 69 | | |
-| 5 | Watch the 3-2-1 and the timer | Both phones show (almost) the same remaining time | 4, 37 | | |
-| 6 | Look at your partner's lamp and name | Status is shown under each lamp; a guest partner is "Anonymous student" | 39, 42 | | |
-| 7 | One tester leaves the app for 30 seconds during focus, then returns | After about 10 s the other phone shows that lamp flickering and "Away from the app"; on return it is lit again and the tester sees "Your lamp flickered..." | 76 | | |
-| 8 | Both turn on "Quick messages", one sends a message | The other phone shows the message for about 4 s; a second tap within 10 s is not possible | 10-12 | | |
-| 9 | Wait for the break | Both phones show "Breathe in 4" and the lights change at the same moment | 89 | | |
-| 10 | Let the session finish | Summary opens on both phones: "You and ... kept your lamps lit for ..." | 6, 25 | | |
-| 11 | On Summary: choose "How did it go?" and send one thank-you | A star rises; the partner sees "... sent you" within a few seconds; each can be done only once | 71, 72 | | |
-| 12 | Tap "Share your night" | The share sheet opens with a picture; no partner name on it | 92 | | |
-| 13 | Go home and open Journey and Profile | The session is listed as completed; the streak and a star show | 7, 73 | | |
+| 4 | Both tap "Light your lamp" (one first, the other a few seconds later) | The first tester sees "Someone sat down beside you." and both sessions open | | | 3, 69 |
+| 5 | Watch the 3-2-1 and the timer | Both phones show (almost) the same remaining time | | | 4, 37 |
+| 6 | Look at your partner's lamp and name | Status is shown under each lamp; a guest partner is "Anonymous student" | | | 39, 42 |
+| 7 | One tester leaves the app for 30 seconds during focus, then returns | After about 10 s the other phone shows that lamp flickering and "Away from the app"; on return it is lit again and the tester sees "Your lamp flickered..." | | | 76 |
+| 8 | Both turn on "Quick messages", one sends a message | The other phone shows the message for about 4 s; a second tap within 10 s is not possible | | | 10-12 |
+| 9 | Wait for the break | Both phones show "Breathe in 4" and the lights change at the same moment | | | 89 |
+| 10 | Let the session finish | Summary opens on both phones: "You and ... kept your lamps lit for ..." | | | 6, 25 |
+| 11 | On Summary: choose "How did it go?" and send one thank-you | A star rises; the partner sees "... sent you" within a few seconds; each can be done only once | | | 71, 72 |
+| 12 | Tap "Share your night" | The share sheet opens with a picture; no partner name on it | | | 92 |
+| 13 | Go home and open Journey and Profile | The session is listed as completed; the streak and a star show | | | 7, 73 |
 
 ### C. Second session: ending early (both testers)
 
-| # | Task | What should happen | Full list | Pass/Fail | Comments |
+| # | Task | Expected result | Actual result | Status | Full list |
 |---|---|---|---|---|---|
-| 14 | Start a new pair session. Tester A taps "End session" and confirms | A sees "Session ended early". B's partner lamp fades, then "...'s lamp went out. Yours is still lit." with "Light your lamp again" and "Back to home" | 6, 41 | | |
+| 14 | Start a new pair session. Tester A taps "End session" and confirms | A sees "Session ended early". B's partner lamp fades, then "...'s lamp went out. Yours is still lit." with "Light your lamp again" and "Back to home" | | | 6, 41 |
 
 ### D. Third session: report (both testers; use a test account as the reported partner)
 
-| # | Task | What should happen | Full list | Pass/Fail | Comments |
+| # | Task | Expected result | Actual result | Status | Full list |
 |---|---|---|---|---|---|
-| 15 | Start a pair session. Tester A taps "Report a problem", picks a reason and sends | A sees "Thanks for letting us know" and the session ends for A; B sees the partner-left dialog | 8 | | |
+| 15 | Start a pair session. Tester A taps "Report a problem", picks a reason and sends | A sees "Thanks for letting us know" and the session ends for A; B sees the partner-left dialog | | | 8 |
 
 ### E. Account (one tester at a time, with an email you can open)
 
-| # | Task | What should happen | Full list | Pass/Fail | Comments |
+| # | Task | Expected result | Actual result | Status | Full list |
 |---|---|---|---|---|---|
-| 16 | Profile > Create account. First type two different passwords | "Passwords do not match" and no account is made | 93 | | |
-| 17 | Type the same password twice and create the account | "Check your email" opens and shows your address | 14, 94 | | |
-| 18 | Tap "I've opened the link" BEFORE opening the email | "Not confirmed yet" | 94 | | |
-| 19 | Open the link in the email, return to the app | "You're all set!" and Home; your history and streak are still there | 94 | | |
-| 20 | Settings > Sign out, then sign in with the same email | The same history and streak appear | 16 | | |
-| 21 | Settings > Privacy & data > Delete my data (enter the password) | Welcome opens; signing in with that email no longer works | 20 | | |
+| 16 | Profile > Create account. First type two different passwords | "Passwords do not match" and no account is made | | | 93 |
+| 17 | Type the same password twice and create the account | "Check your email" opens and shows your address | | | 14, 94 |
+| 18 | Tap "I've opened the link" BEFORE opening the email | "Not confirmed yet" | | | 94 |
+| 19 | Open the link in the email, return to the app | "You're all set!" and Home; your history and streak are still there | | | 94 |
+| 20 | Settings > Sign out, then sign in with the same email | The same history and streak appear | | | 16 |
+| 21 | Settings > Privacy & data > Delete my data (enter the password) | Welcome opens; signing in with that email no longer works | | | 20 |
 
 ## 3. Feedback form
 
@@ -84,8 +88,16 @@ Open questions (write a few words):
 
 1. What did you like?
 
-2. What was confusing?
+2. What was confusing or needs improvement?
 
 3. What would you add?
 
 4. The app has no chat; only an optional set of preset quick messages. Is that enough?
+
+## 4. After the test (for the developer, not the tester)
+
+For the report (Chapter 5.3 and Chapter 6), sort every comment into one of three groups:
+
+| Comment | Group (similar positive feedback / improvement I fixed / improvement kept for future work) | What I did |
+|---|---|---|
+| | | |
