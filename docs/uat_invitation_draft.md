@@ -16,7 +16,7 @@ I would be grateful if you could take part in a User Acceptance Test (UAT) as a 
 
 **What you will do**
 - Install the app on your Android phone (I will send the file) and complete a short list of tasks with a partner: find a partner, study for a short session, end a session, and (optionally) create an account.
-- Fill in a short feedback form (ratings and a few comments).
+- Fill in a short feedback form (ratings and a few comments): https://docs.google.com/forms/d/e/1FAIpQLSd9igYShqyk_stdmxYgmbYi2JdxFSuRqzDCDs-FXZN-ftJKjA/viewform
 
 **When and how long**
 - Date and time: [Date], [Time] (about 45 minutes).

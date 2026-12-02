@@ -2,6 +2,8 @@
 
 One copy per tester. The tester performs each task; the observer writes what really happened in **Actual result** and marks **Status** (Pass if it matches the expected result, Fail if not). **Leave Actual result and Status empty until the test is really done.** The "Full list" column points to the detailed task in `docs/uat_checklist.md` (95 tasks, used by the developer).
 
+Online version of this sheet (Google Form, one response per tester): https://docs.google.com/forms/d/e/1FAIpQLSd9igYShqyk_stdmxYgmbYi2JdxFSuRqzDCDs-FXZN-ftJKjA/viewform
+
 ## Before you start
 
 - Android only: install `app-release.apk` (allow "Install unknown apps" for the app you opened it from).
