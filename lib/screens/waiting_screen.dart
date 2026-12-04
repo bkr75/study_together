@@ -2,6 +2,8 @@ import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../models/preset.dart';
+import '../models/session_extras.dart';
+import '../services/pairing_logic.dart';
 import '../services/motion_settings.dart';
 import '../services/pairing_service.dart';
 import '../theme/app_haptics.dart';
@@ -33,6 +35,10 @@ class _WaitingScreenState extends State<WaitingScreen> {
   Timer? _ticker;
   bool _keepWaiting = false; // "Keep waiting" hides the still-looking hint
   bool _found = false; // UI only: a partner was matched, session opening
+  // Smart matching (Phase 11.2): first the queue of students doing the same
+  // kind of work, then (after 30 s) the queue for everyone on this length.
+  late String _queueId = queueIdFor(widget.preset.id, widget.intent);
+  bool _widening = false;
 
   @override
   void initState() {
@@ -40,10 +46,40 @@ class _WaitingScreenState extends State<WaitingScreen> {
     // Listen first, so a very fast match is never missed.
     _sub = watchMatch(_uid).listen(_onMatch,
         onError: (Object e) => setState(() => _error = e.toString()));
-    findPartner(widget.preset, _uid)
+    findPartner(widget.preset, _uid, queueId: _queueId)
         .catchError((Object e) => setState(() => _error = e.toString()));
-    _ticker = Timer.periodic(
-        const Duration(seconds: 1), (_) => mounted ? setState(() {}) : null);
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      if (!_found &&
+          !_widening &&
+          shouldWiden(
+              queueId: _queueId,
+              presetId: widget.preset.id,
+              waited: DateTime.now().difference(_since))) {
+        _widen();
+      }
+      setState(() {});
+    });
+  }
+
+  /// Nobody doing the same work came: move to the queue for everyone.
+  Future<void> _widen() async {
+    _widening = true;
+    try {
+      final held = await leaveQueue(widget.preset, _uid, _queueId);
+      if (!held) {
+        // My slot was taken: someone matched me just now. Give the match
+        // pointer a moment; if it does not come, widen anyway.
+        await Future<void>.delayed(const Duration(seconds: 3));
+      }
+      if (!mounted || _opened) return;
+      setState(() => _queueId = widget.preset.id);
+      await findPartner(widget.preset, _uid);
+    } catch (e) {
+      if (mounted) setState(() => _error = e.toString());
+    } finally {
+      _widening = false;
+    }
   }
 
   Future<void> _onMatch(String? sessionId) async {
@@ -54,7 +90,7 @@ class _WaitingScreenState extends State<WaitingScreen> {
     final linger = animationsOn(context);
     setState(() => _found = true);
     AppHaptics.partnerJoined();
-    await clearMatch(widget.preset, _uid);
+    await clearMatch(widget.preset, _uid, queueId: _queueId);
     if (linger) await Future<void>.delayed(const Duration(milliseconds: 600));
     if (!mounted) return;
     Navigator.pushReplacement(
@@ -64,7 +100,7 @@ class _WaitingScreenState extends State<WaitingScreen> {
 
   Future<void> _cancel() async {
     try {
-      await cancelWaiting(widget.preset, _uid);
+      await cancelWaiting(widget.preset, _uid, queueId: _queueId);
       if (mounted) Navigator.pop(context);
     } catch (e) {
       setState(() => _error = e.toString());
@@ -102,6 +138,9 @@ class _WaitingScreenState extends State<WaitingScreen> {
     final p = widget.preset;
     final clock =
         '${waited.inMinutes}:${(waited.inSeconds % 60).toString().padLeft(2, '0')}';
+    // Still in the same-work queue (smart matching): say so.
+    final doing = _queueId != p.id ? intentDoing[widget.intent] : null;
+    final left = subjectWait.inSeconds - waited.inSeconds;
     // Back button = Cancel, so we never leave a slot behind.
     return PopScope(
       canPop: false,
@@ -115,16 +154,21 @@ class _WaitingScreenState extends State<WaitingScreen> {
             Text(
                 _found
                     ? 'Someone sat down beside you.'
-                    : still
-                        ? 'Still looking...'
-                        : 'Looking for someone to study beside you...',
+                    : doing != null
+                        ? 'Looking for someone who is also $doing...'
+                        : still
+                            ? 'Still looking...'
+                            : 'Looking for someone to study beside you...',
                 textAlign: TextAlign.center,
                 style: AppText.h1),
             const SizedBox(height: 12),
             Text(
                 _found
                     ? 'Lighting both lamps...'
-                    : still
+                    : doing != null
+                        ? 'If nobody is $doing, we will look for anyone on the '
+                            'same session in ${left < 0 ? 0 : left} s.'
+                        : still
                         ? 'Students are usually around in the evening.'
                         : "We'll pair you with the next student who picks the "
                             'same session. This is anonymous.',

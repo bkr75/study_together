@@ -74,4 +74,14 @@ abstract final class AppIcons {
   static const deleteData = PhosphorIconsDuotone.trash;
   static const about = PhosphorIconsDuotone.info;
   static const sdg = PhosphorIconsDuotone.handHeart;
+
+  // Friends page (Phase 11)
+  static const friends = PhosphorIconsDuotone.usersThree;
+  static const addFriend = PhosphorIconsDuotone.userPlus;
+  static const removeFriend = PhosphorIconsDuotone.userMinus;
+  static const invite = PhosphorIconsDuotone.paperPlaneTilt;
+  static const copy = PhosphorIconsDuotone.copy;
+  static const everyone = PhosphorIconsDuotone.globeHemisphereWest;
+  static const memberSince = PhosphorIconsDuotone.calendarBlank;
+  static const performance = PhosphorIconsDuotone.chartBar;
 }

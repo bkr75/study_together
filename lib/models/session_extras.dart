@@ -26,6 +26,16 @@ const kudosLabels = {
   'great': 'Great focus',
 };
 
+/// Smart matching (Phase 11.2): "Looking for someone who is also coding".
+/// 'other' has no entry: it is matched with everyone at once.
+const intentDoing = {
+  'revise': 'revising',
+  'practice': 'practising',
+  'write': 'writing',
+  'read': 'reading',
+  'code': 'coding',
+};
+
 bool isIntent(Object? v) => v is String && intentLabels.containsKey(v);
 bool isOutcome(Object? v) => v is String && outcomeLabels.containsKey(v);
 bool isKudos(Object? v) => v is String && kudosLabels.containsKey(v);

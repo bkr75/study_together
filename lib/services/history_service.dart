@@ -42,4 +42,6 @@ Future<void> saveHistory(String uid, String sessionId, SessionModel s,
       if (s.intents[uid] != null) 'intent': s.intents[uid],
       // Twin star in the night sky: a full session where nobody left.
       if (completed) 'steady': steadyFlame(s.members, s.awayCount),
+      // Buddy streak (Phase 11.1): who I studied with (anonymous uid).
+      if (s.partnerOf(uid) != null) 'partner': s.partnerOf(uid),
     });

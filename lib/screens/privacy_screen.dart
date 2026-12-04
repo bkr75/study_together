@@ -106,7 +106,9 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
         const SizedBox(height: 24),
         _group('What we keep', const [
           'Account: email and nickname (only if you create one).',
-          'Study history: sessions, streak and focused time.',
+          'Study history: sessions, streak and focused time, and the '
+              'anonymous id of each partner (only to count days together with '
+              'a friend). Only you can read it.',
           'Reports you send about a partner.',
         ]),
         const SizedBox(height: 24),
@@ -117,9 +119,19 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
               'lamp flickers for your partner. They never see which app you '
               'opened.',
         ]),
+        const SizedBox(height: 24),
+        _group('What friends and Everyone see (accounts only)', const [
+          'Your friends: your nickname, whether you are online or studying, '
+              'your streak and your study numbers (totals and the last 7 '
+              'days). Never your email or your session list.',
+          'Everyone: the same, but only if you turn on "Show me in '
+              'Everyone" on the Friends page. It is off until you do.',
+          'Only friends can invite you to study. There is no chat.',
+        ]),
         const SizedBox(height: 16),
         Text(
-            'Deleting your data removes your account, history and settings. '
+            'Deleting your data removes your account, history, settings, '
+            'friends, friend code and public profile. '
             'Anonymous session records (timer settings, status and the '
             'nickname shown in that session) and reports may remain, because '
             'they are shared with your partner and kept for safety.',

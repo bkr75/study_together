@@ -36,6 +36,115 @@
       }
     },
 
+    // ---- Friends page (Phase 11). Every social write needs an ACCOUNT:
+    // an anonymous token has no email claim. Deletes skip .validate.
+
+    // Public summary of a student (never the history). Owner writes. Read by
+    // the owner, a friend, someone the owner sent a request to, or anyone
+    // signed in when the owner chose "Show me in Everyone".
+    "profiles": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || data.child('public').val() === true || root.child('friends').child(auth.uid).child($uid).exists() || root.child('friendRequests').child(auth.uid).child($uid).exists())",
+        ".write": "auth != null && auth.uid === $uid && auth.token.email != null",
+        ".validate": "newData.hasChildren(['name', 'code', 'public', 'day'])",
+        "name": { ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 20" },
+        "code": { ".validate": "newData.isString() && newData.val().matches(/^[A-HJKMNP-Z2-9]{6}$/)" },
+        "public": { ".validate": "newData.isBoolean()" },
+        "since": { ".validate": "newData.isNumber()" },
+        "streak": { ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 3650" },
+        "rests": { ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 2" },
+        "best": { ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 3650" },
+        "sessions": { ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 100000" },
+        "completed": { ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 100000" },
+        "focusMin": { ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 100000000" },
+        "finishPct": { ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 100" },
+        "badges": { ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 50" },
+        "lastDay": { ".validate": "newData.isString() && (newData.val() === '' || newData.val().matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/))" },
+        "day": { ".validate": "newData.isString() && newData.val().matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/)" },
+        "last7": {
+          "$i": { ".validate": "$i.matches(/^[0-6]$/) && newData.isNumber() && newData.val() >= 0 && newData.val() <= 20000" }
+        },
+        "$other": { ".validate": false }
+      }
+    },
+
+    // Friend code -> owner. One entry can be read at a time (no listing).
+    // Created only for myself and never taken over from someone else.
+    "codes": {
+      "$code": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.token.email != null && ((!data.exists() && newData.child('uid').val() === auth.uid) || data.child('uid').val() === auth.uid)",
+        ".validate": "$code.matches(/^[A-HJKMNP-Z2-9]{6}$/) && newData.hasChildren(['uid', 'name']) && newData.child('uid').val() === auth.uid",
+        "uid": { ".validate": "newData.isString()" },
+        "name": { ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 20" },
+        "$other": { ".validate": false }
+      }
+    },
+
+    // Everyone list: only students who switched "Show me in Everyone" on.
+    "directory": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid && auth.token.email != null",
+        ".validate": "newData.val() === true"
+      }
+    },
+
+    // The app is open (removed by onDisconnect). Read as a whole for status.
+    "online": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.isNumber() && newData.val() <= now"
+      }
+    },
+
+    // friendRequests/{to}/{from}: only the sender creates it (not to
+    // themselves, not to a friend); the receiver or the sender removes it.
+    "friendRequests": {
+      "$to": {
+        ".read": "auth != null && auth.uid === $to",
+        "$from": {
+          ".write": "auth != null && ((auth.uid === $from && auth.token.email != null && $from !== $to && !data.exists() && !root.child('friends').child($from).child($to).exists()) || (!newData.exists() && (auth.uid === $to || auth.uid === $from)))",
+          ".validate": "newData.hasChildren(['name', 'at'])",
+          "name": { ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 20" },
+          "at": { ".validate": "newData.isNumber() && newData.val() <= now" },
+          "$other": { ".validate": false }
+        }
+      }
+    },
+
+    // friends/{a}/{b} = true. Written on Accept, for both sides, only while
+    // a request between the two exists (root = the data before the update,
+    // which still holds the request). Either friend may remove it.
+    "friends": {
+      "$a": {
+        ".read": "auth != null && auth.uid === $a",
+        "$b": {
+          ".write": "auth != null && ((newData.val() === true && ((auth.uid === $a && root.child('friendRequests').child($a).child($b).exists()) || (auth.uid === $b && root.child('friendRequests').child($b).child($a).exists()))) || (!newData.exists() && (auth.uid === $a || auth.uid === $b)))"
+        }
+      }
+    },
+
+    // invites/{to}/{from}: friends only. The receiver reads all of theirs;
+    // the sender reads (and watches) only their own. Either removes it.
+    "invites": {
+      "$to": {
+        ".read": "auth != null && auth.uid === $to",
+        "$from": {
+          ".read": "auth != null && auth.uid === $from",
+          ".write": "auth != null && ((auth.uid === $from && auth.token.email != null && root.child('friends').child($from).child($to).exists()) || (!newData.exists() && (auth.uid === $to || auth.uid === $from)))",
+          ".validate": "newData.hasChildren(['name', 'focusMin', 'breakMin', 'cycles', 'at'])",
+          "name": { ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 20" },
+          "focusMin": { ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 120" },
+          "breakMin": { ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 30" },
+          "cycles": { ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 8" },
+          "at": { ".validate": "newData.isNumber() && newData.val() <= now" },
+          "$other": { ".validate": false }
+        }
+      }
+    },
+
     "sessions": {
       "$sessionId": {
         ".read": "auth != null && data.child('members').child(auth.uid).exists()",

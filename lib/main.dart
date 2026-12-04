@@ -7,6 +7,7 @@ import 'screens/main_tabs.dart';
 import 'screens/verify_email_screen.dart';
 import 'screens/welcome_screen.dart';
 import 'services/auth_service.dart';
+import 'services/database_provider.dart';
 import 'services/lamp_color.dart';
 import 'services/motion_settings.dart';
 import 'theme/app_theme.dart';
@@ -14,6 +15,13 @@ import 'theme/app_theme.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  // Testing only: `flutter run --dart-define=EMULATORS=true` talks to the
+  // local Firebase emulators (docs/report_notes.md, Phase 11), never to the
+  // real database. Off in every normal build.
+  if (const bool.fromEnvironment('EMULATORS')) {
+    await FirebaseAuth.instance.useAuthEmulator('localhost', 9099);
+    database.useDatabaseEmulator('localhost', 9000);
+  }
   // Wait for Firebase to restore the saved login (on web this is async), so a
   // signed-in account goes straight to the app and never gets a new guest.
   var user = await FirebaseAuth.instance.authStateChanges().first;

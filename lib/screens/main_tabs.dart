@@ -1,19 +1,27 @@
+import 'dart:async';
 import 'dart:math' as math;
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart' show kIsWeb, debugPrint;
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
 import 'package:motor/motor.dart';
+import '../models/history_entry.dart';
 import '../theme/app_haptics.dart';
 import '../theme/app_icons.dart';
 import '../services/auth_service.dart';
+import '../services/friends_service.dart';
+import '../services/history_service.dart';
 import '../services/motion_settings.dart';
+import '../services/validators.dart';
 import '../theme/app_theme.dart';
+import '../widgets/invite_banner.dart';
+import 'friends_screen.dart';
 import 'history_screen.dart';
 import 'home_screen.dart';
 import 'profile_screen.dart';
 
-/// The three tabs: Home / Journey / Profile. IndexedStack keeps each tab
-/// alive, so switching tabs does not restart its database listeners.
+/// The four tabs: Home / Journey / Friends / Profile. IndexedStack keeps
+/// each tab alive, so switching tabs does not restart its database listeners.
 class MainTabs extends StatefulWidget {
   const MainTabs({super.key});
 
@@ -31,31 +39,103 @@ class _MainTabsState extends State<MainTabs>
   late final _fade = AnimationController(
       vsync: this, duration: const Duration(milliseconds: 180), value: 1);
 
+  // Friends page (Phase 11): while the tabs are open, an ACCOUNT user with a
+  // nickname is "online" and their public summary follows their history.
+  StreamSubscription<User?>? _userSub;
+  StreamSubscription<List<HistoryEntry>>? _historySub;
+  StreamSubscription<Object?>? _onlineSub;
+  String? _syncUid;
+  List<HistoryEntry>? _history;
+  User? _user;
+
+  @override
+  void initState() {
+    super.initState();
+    _userSub = FirebaseAuth.instance.userChanges().listen(_onUser);
+  }
+
+  void _onUser(User? u) {
+    final ok = u != null &&
+        !u.isAnonymous &&
+        validateDisplayName(u.displayName) == null;
+    if (!ok) {
+      _stopSync();
+      setState(() => _user = null);
+      return;
+    }
+    _user = u;
+    if (_syncUid != u.uid) {
+      _stopSync();
+      _syncUid = u.uid;
+      _onlineSub = stayOnline(u.uid);
+      _historySub = watchHistory(u.uid).listen((h) {
+        _history = h;
+        _publish();
+      });
+      setState(() {});
+    } else {
+      _publish(); // nickname changed
+    }
+  }
+
+  void _publish() {
+    final u = _user, h = _history;
+    if (u == null || h == null) return;
+    publishProfile(
+      uid: u.uid,
+      name: u.displayName!.trim(),
+      sinceMs: u.metadata.creationTime?.millisecondsSinceEpoch ?? 0,
+      history: h,
+    ).catchError((Object e) => debugPrint('profile not published: $e'));
+  }
+
+  void _stopSync() {
+    _historySub?.cancel();
+    _onlineSub?.cancel();
+    _historySub = null;
+    _onlineSub = null;
+    _syncUid = null;
+    _history = null;
+  }
+
   @override
   void dispose() {
+    _userSub?.cancel();
+    _stopSync();
     _fade.dispose();
     super.dispose();
   }
 
   void _select(int i) {
-    if (i == 2) reloadUser(); // refresh "Verified" each time Profile opens
+    if (i == 3) reloadUser(); // refresh "Verified" each time Profile opens
     if (i != _index && animationsOn(context)) _fade.forward(from: 0.4);
     setState(() => _index = i);
   }
 
   @override
   Widget build(BuildContext context) {
+    final uid = _syncUid;
     return TabsFrame(
       index: _index,
       onSelect: _select,
-      child: FadeTransition(
-        opacity: _fade,
-        child: IndexedStack(index: _index, children: [
-          HomeScreen(onOpenJourney: () => _select(1)),
-          HistoryScreen(onFindPartner: () => _select(0)),
-          const ProfileScreen(),
-        ]),
-      ),
+      child: Stack(children: [
+        FadeTransition(
+          opacity: _fade,
+          child: IndexedStack(index: _index, children: [
+            HomeScreen(onOpenJourney: () => _select(1)),
+            HistoryScreen(onFindPartner: () => _select(0)),
+            const FriendsScreen(),
+            const ProfileScreen(),
+          ]),
+        ),
+        // A friend's invite floats over whichever tab is open.
+        if (uid != null)
+          Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: InviteBanner(key: ValueKey(uid), uid: uid)),
+      ]),
     );
   }
 }
@@ -101,6 +181,7 @@ class PillNav extends StatefulWidget {
   static const _items = [
     (AppIcons.home, 'Home'),
     (AppIcons.journey, 'Journey'),
+    (AppIcons.friends, 'Friends'),
     (AppIcons.profile, 'Profile'),
   ];
 
@@ -114,7 +195,7 @@ class PillNav extends StatefulWidget {
 }
 
 class _PillNavState extends State<PillNav> {
-  static const _n = 3; // number of tabs
+  static const _n = 4; // number of tabs (PillNav._items)
   final _barKey = GlobalKey();
   bool _down = false; // finger on the bar
   bool _dragging = false;
@@ -190,7 +271,7 @@ class _PillNavState extends State<PillNav> {
   @override
   Widget build(BuildContext context) {
     final animate = animationsOn(context);
-    // All three tabs are night pages (DESIGN.md 13-14). On Home the bar sits
+    // All tabs are night pages (DESIGN.md 13-14). On Home the bar sits
     // on the desk (inkRaised), so it is tinted ink; on Journey and Profile
     // the page is ink, so it is tinted with the raised ink.
     final onDesk = widget.index == 0;
@@ -425,7 +506,7 @@ class _Lens extends StatelessWidget {
       top: 4,
       bottom: 4,
       child: FractionallySizedBox(
-        widthFactor: 1 / 3,
+        widthFactor: 1 / _PillNavState._n,
         alignment: Alignment(x, 0),
         child: Stack(clipBehavior: Clip.none, children: [
           Positioned(

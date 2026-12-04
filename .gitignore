@@ -49,3 +49,7 @@ app.*.map.json
 
 # Local Claude Code settings (launch configs, permissions)
 /.claude/
+
+# Firebase emulator logs
+firebase-debug.log
+database-debug.log

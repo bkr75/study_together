@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'database_provider.dart';
+import 'friends_service.dart';
 
 FirebaseAuth get _auth => FirebaseAuth.instance;
 
@@ -57,7 +58,12 @@ Future<void> reloadUser() async {
 Future<void> signIn(String email, String password) =>
     _auth.signInWithEmailAndPassword(email: email.trim(), password: password);
 
-Future<void> signOut() => _auth.signOut();
+Future<void> signOut() async {
+  final uid = _auth.currentUser?.uid;
+  // Friends see me as offline at once (after sign-out the rules refuse it).
+  if (uid != null) await goOffline(uid).catchError((Object _) {});
+  await _auth.signOut();
+}
 
 Future<void> sendReset(String email) =>
     _auth.sendPasswordResetEmail(email: email.trim());
@@ -81,6 +87,8 @@ Future<void> deleteMyData({String? password}) async {
     }
     await user.reauthenticateWithCredential(
         EmailAuthProvider.credential(email: user.email!, password: password));
+    // Friends page data exists for accounts only (the rules need an email).
+    await deleteSocialData(user.uid);
   }
   await database.ref('users/${user.uid}').remove();
   await user.delete();

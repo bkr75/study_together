@@ -12,9 +12,13 @@ class HistoryEntry {
   final String? intent; // optional, see session_extras.dart
   final String? outcome; // optional, my own check-in
   final bool steady; // full session where nobody left: a twin star
+  // Phase 11.1: the partner's anonymous uid, for the buddy streak with a
+  // friend. Private like the rest of my history; older entries have none.
+  final String? partner;
 
   HistoryEntry({
     this.steady = false,
+    this.partner,
     this.intent,
     this.outcome,
     required this.sessionId,
@@ -38,5 +42,6 @@ class HistoryEntry {
         intent: isIntent(data['intent']) ? data['intent'] as String : null,
         outcome: isOutcome(data['outcome']) ? data['outcome'] as String : null,
         steady: data['steady'] == true,
+        partner: data['partner'] is String ? data['partner'] as String : null,
       );
 }

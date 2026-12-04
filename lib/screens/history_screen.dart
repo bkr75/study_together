@@ -8,6 +8,7 @@ import '../services/history_logic.dart';
 import '../services/streak_logic.dart';
 import '../services/history_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/insights_card.dart';
 import '../widgets/ui.dart';
 import 'create_account_screen.dart';
 
@@ -88,6 +89,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
           const SizedBox(height: 16),
         ],
         _ProgressCard(all, now),
+        const SizedBox(height: 16),
+        InsightsCard(all, now),
         const SizedBox(height: 16),
         SegmentedButton<StatsRange>(
           showSelectedIcon: false,

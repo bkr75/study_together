@@ -4,7 +4,7 @@ import 'package:study_together/screens/main_tabs.dart';
 import 'package:study_together/theme/app_theme.dart';
 
 void main() {
-  testWidgets('N1: pill nav has 3 labelled tabs, fits 320 px, tap selects', (
+  testWidgets('N1: pill nav has 4 labelled tabs, fits 320 px, tap selects', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(320, 640);
@@ -25,7 +25,7 @@ void main() {
       ),
     );
     expect(tester.takeException(), isNull);
-    for (final l in ['Home tab', 'Journey tab', 'Profile tab']) {
+    for (final l in ['Home tab', 'Journey tab', 'Friends tab', 'Profile tab']) {
       expect(find.bySemanticsLabel(l), findsOneWidget);
     }
     await tester.tap(find.bySemanticsLabel('Journey tab'));
@@ -65,12 +65,12 @@ void main() {
       Offset(pill.width - 60, 0),
     );
     await tester.pumpAndSettle();
-    expect(selected, 2);
-    expect(taps.last, 2); // a drag is one jump in a test; on a phone, steps
+    expect(selected, 3);
+    expect(taps.last, 3); // a drag is one jump in a test; on a phone, steps
     taps.clear();
     await tester.tap(find.bySemanticsLabel('Profile tab'));
     await tester.pumpAndSettle();
-    expect(taps, [2]);
+    expect(taps, [3]);
     expect(tester.takeException(), isNull);
   });
 
