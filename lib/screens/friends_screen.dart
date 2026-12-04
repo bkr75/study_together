@@ -111,44 +111,75 @@ class _FriendsBodyState extends State<_FriendsBody> {
   String? _codeError;
   bool _sending = false;
 
-  late final _me = watchProfile(widget.uid);
-  late final _friendIds = watchFriendIds(widget.uid);
-  late final _requests = watchRequests(widget.uid);
-  late final _directory = watchDirectory();
-  late final _lit = watchLit().handleError((Object _) {});
-  late final _online = watchOnline().handleError((Object _) {});
+  // Every stream is listened to ONCE here and its latest value kept in the
+  // state. (Building StreamBuilders inside the two segments re-listened to
+  // the same streams when switching back and forth, which Dart refuses for
+  // single-listener streams, and a re-listen gets no "latest value".)
+  final _subs = <StreamSubscription<Object?>>[];
+  PublicProfile? _me;
+  Set<String> _friendIds = const {};
+  List<FriendRequest> _requests = const [];
+  Set<String> _directoryIds = const {};
+  Map<Object?, Object?>? _lit;
+  Map<Object?, Object?>? _online;
   // Buddy streaks (Phase 11.1) come from MY history only.
   List<HistoryEntry> _myHistory = const [];
-  StreamSubscription<List<HistoryEntry>>? _historySub;
 
-  // watchProfiles() opens one listener per student; keep the stream while
-  // the set of students is the same, or every rebuild would reopen them.
-  final _profiles = <_Segment, (Set<String>, Stream<Map<String, PublicProfile>>)>{};
-  Stream<Map<String, PublicProfile>> _profilesOf(_Segment s, Set<String> ids) {
-    final old = _profiles[s];
-    if (old != null && old.$1.length == ids.length && old.$1.containsAll(ids)) {
-      return old.$2;
-    }
-    final stream = watchProfiles(ids).asBroadcastStream();
-    _profiles[s] = (ids, stream);
-    return stream;
-  }
+  // Profiles of my friends / of Everyone, re-listened only when the set of
+  // students changes. null = not answered yet (spinner).
+  Map<String, PublicProfile>? _friendProfiles;
+  Map<String, PublicProfile>? _everyoneProfiles;
+  StreamSubscription<Map<String, PublicProfile>>? _friendProfilesSub;
+  StreamSubscription<Map<String, PublicProfile>>? _everyoneProfilesSub;
+
+  void _keep<T>(Stream<T> stream, void Function(T value) onData) =>
+      _subs.add(stream.listen((v) {
+        if (mounted) setState(() => onData(v));
+      }, onError: (Object _) {}));
 
   @override
   void initState() {
     super.initState();
-    _historySub = watchHistory(widget.uid).listen(
-        (h) => setState(() => _myHistory = h),
-        onError: (Object _) {});
+    _keep(watchProfile(widget.uid), (p) => _me = p);
+    _keep(watchFriendIds(widget.uid), (ids) {
+      if (!_sameSet(ids, _friendIds) || _friendProfilesSub == null) {
+        _friendProfilesSub?.cancel();
+        _friendProfiles = ids.isEmpty ? const {} : null;
+        _friendProfilesSub = watchProfiles(ids).listen(
+            (p) => mounted ? setState(() => _friendProfiles = p) : null);
+      }
+      _friendIds = ids;
+    });
+    _keep(watchRequests(widget.uid), (r) => _requests = r);
+    _keep(watchDirectory(), (all) {
+      final ids = {...all}..remove(widget.uid);
+      if (!_sameSet(ids, _directoryIds) || _everyoneProfilesSub == null) {
+        _everyoneProfilesSub?.cancel();
+        _everyoneProfiles = ids.isEmpty ? const {} : null;
+        _everyoneProfilesSub = watchProfiles(ids).listen(
+            (p) => mounted ? setState(() => _everyoneProfiles = p) : null);
+      }
+      _directoryIds = ids;
+    });
+    _keep(watchLit(), (v) => _lit = v);
+    _keep(watchOnline(), (v) => _online = v);
+    _keep(watchHistory(widget.uid), (h) => _myHistory = h);
     // A new code typed: the old error no longer applies.
     _code.addListener(() {
       if (_codeError != null) setState(() => _codeError = null);
     });
   }
 
+  static bool _sameSet(Set<String> a, Set<String> b) =>
+      a.length == b.length && a.containsAll(b);
+
   @override
   void dispose() {
-    _historySub?.cancel();
+    for (final s in _subs) {
+      s.cancel();
+    }
+    _friendProfilesSub?.cancel();
+    _everyoneProfilesSub?.cancel();
     _code.dispose();
     super.dispose();
   }
@@ -202,34 +233,18 @@ class _FriendsBodyState extends State<_FriendsBody> {
           builder: (_) => StudentProfileScreen(uid: uid, initial: p)));
 
   @override
-  Widget build(BuildContext context) => StreamBuilder<PublicProfile?>(
-        stream: _me,
-        builder: (context, me) => StreamBuilder<Set<String>>(
-          stream: _friendIds,
-          builder: (context, friends) => StreamBuilder<Map<Object?, Object?>?>(
-            stream: _lit,
-            builder: (context, lit) => StreamBuilder<Map<Object?, Object?>?>(
-              stream: _online,
-              builder: (context, online) {
-                final friendIds = friends.data ?? const <String>{};
-                return ListView(
-                  padding:
-                      EdgeInsets.fromLTRB(24, 8, 24, tabBottomInset(context)),
-                  children: [
-                    const Text('Friends', style: AppText.h1),
-                    const SizedBox(height: 16),
-                    _segments(),
-                    const SizedBox(height: 20),
-                    if (_segment == _Segment.friends)
-                      ..._friendsPart(me.data, friendIds, lit.data, online.data)
-                    else
-                      ..._everyonePart(me.data, friendIds, lit.data, online.data),
-                  ],
-                );
-              },
-            ),
-          ),
-        ),
+  Widget build(BuildContext context) => ListView(
+        padding: EdgeInsets.fromLTRB(24, 8, 24, tabBottomInset(context)),
+        children: [
+          const Text('Friends', style: AppText.h1),
+          const SizedBox(height: 16),
+          _segments(),
+          const SizedBox(height: 20),
+          if (_segment == _Segment.friends)
+            ..._friendsPart(_me, _friendIds, _lit, _online)
+          else
+            ..._everyonePart(_me, _friendIds, _lit, _online),
+        ],
       );
 
   Widget _segments() => SegmentedButton<_Segment>(
@@ -281,35 +296,25 @@ class _FriendsBodyState extends State<_FriendsBody> {
           label: const Text('Send friend request'),
         ),
         const SizedBox(height: 24),
-        StreamBuilder<List<FriendRequest>>(
-          stream: _requests,
-          builder: (context, snap) {
-            final list = snap.data ?? const [];
-            if (list.isEmpty) return const SizedBox.shrink();
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 24),
-              child: GroupedList(
-                title: 'Friend requests',
-                children: [for (final r in list) _RequestRow(widget.uid, r)],
-              ),
-            );
-          },
-        ),
+        if (_requests.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 24),
+            child: GroupedList(
+              title: 'Friend requests',
+              children: [
+                for (final r in _requests)
+                  _RequestRow(widget.uid, r, key: ValueKey(r.fromUid)),
+              ],
+            ),
+          ),
         if (friendIds.isEmpty)
           const Padding(
             padding: EdgeInsets.only(top: 8),
             child: HairlineNote('No friends yet. Share your code.'),
           )
         else
-          StreamBuilder<Map<String, PublicProfile>>(
-            stream: _profilesOf(_Segment.friends, friendIds),
-            builder: (context, snap) => _studentList(
-                'Friends · ${friendIds.length}',
-                friendIds,
-                snap.data,
-                lit,
-                online),
-          ),
+          _studentList('Friends · ${friendIds.length}', friendIds,
+              _friendProfiles, lit, online),
       ];
 
   Widget _codeCard(PublicProfile? me) {
@@ -383,21 +388,12 @@ class _FriendsBodyState extends State<_FriendsBody> {
           ),
         ),
         const SizedBox(height: 24),
-        StreamBuilder<Set<String>>(
-          stream: _directory,
-          builder: (context, snap) {
-            final ids = {...?snap.data}..remove(widget.uid);
-            if (ids.isEmpty) {
-              return const HairlineNote('Nobody here yet');
-            }
-            return StreamBuilder<Map<String, PublicProfile>>(
-              stream: _profilesOf(_Segment.everyone, ids),
-              builder: (context, p) => _studentList('Everyone · ${ids.length}',
-                  ids, p.data, lit, online,
-                  friends: friendIds),
-            );
-          },
-        ),
+        if (_directoryIds.isEmpty)
+          const HairlineNote('Nobody here yet')
+        else
+          _studentList('Everyone · ${_directoryIds.length}', _directoryIds,
+              _everyoneProfiles, lit, online,
+              friends: friendIds),
       ];
 
   // ---- Shared list -------------------------------------------------------------
@@ -573,7 +569,7 @@ class PresenceAvatar extends StatelessWidget {
 class _RequestRow extends StatefulWidget {
   final String me;
   final FriendRequest request;
-  const _RequestRow(this.me, this.request);
+  const _RequestRow(this.me, this.request, {super.key});
 
   @override
   State<_RequestRow> createState() => _RequestRowState();

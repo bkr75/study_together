@@ -114,39 +114,41 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
 
   Widget _page(BuildContext context) => Scaffold(
         appBar: topBar(context, 'Student'),
-        body: StreamBuilder<PublicProfile?>(
-          stream: _profile,
-          initialData: widget.initial,
-          builder: (context, snap) {
-            final p = snap.data;
-            if (p == null) {
-              return Padding(
-                padding: const EdgeInsets.all(24),
-                child: Text(
-                    snap.connectionState == ConnectionState.waiting
-                        ? 'Loading...'
-                        : 'This profile is private now.',
-                    textAlign: TextAlign.center,
-                    style: AppText.body.copyWith(color: mutedOf(context))),
-              );
-            }
-            return StreamBuilder<Set<String>>(
-              stream: _friends,
-              builder: (context, f) => StreamBuilder<Map<Object?, Object?>?>(
-                stream: _lit,
-                builder: (context, lit) =>
-                    StreamBuilder<Map<Object?, Object?>?>(
-                  stream: _online,
-                  builder: (context, online) => _content(
+        // The listeners that never go away are outside; only the profile's
+        // own builder changes what it shows (a stream is listened to once).
+        body: StreamBuilder<Set<String>>(
+          stream: _friends,
+          builder: (context, f) => StreamBuilder<Map<Object?, Object?>?>(
+            stream: _lit,
+            builder: (context, lit) => StreamBuilder<Map<Object?, Object?>?>(
+              stream: _online,
+              builder: (context, online) => StreamBuilder<PublicProfile?>(
+                stream: _profile,
+                initialData: widget.initial,
+                builder: (context, snap) {
+                  final p = snap.data;
+                  if (p == null) {
+                    return Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Text(
+                          snap.connectionState == ConnectionState.waiting
+                              ? 'Loading...'
+                              : 'This profile is private now.',
+                          textAlign: TextAlign.center,
+                          style:
+                              AppText.body.copyWith(color: mutedOf(context))),
+                    );
+                  }
+                  return _content(
                     p,
                     friend: f.data?.contains(p.uid) ?? false,
                     presence: presenceOf(p.uid, lit.data, online.data,
                         DateTime.now().millisecondsSinceEpoch),
-                  ),
-                ),
+                  );
+                },
               ),
-            );
-          },
+            ),
+          ),
         ),
       );
 

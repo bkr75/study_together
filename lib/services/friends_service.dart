@@ -111,15 +111,14 @@ Future<void> setPublic(String uid, bool on) async {
   _lastPublished?['public'] = on;
 }
 
-/// A student's profile, live. null = not readable (not public, not a
-/// friend) or deleted.
+/// A student's profile, live. null = deleted. A profile I may not read (not
+/// public, not a friend) ends the stream with a permission error.
 Stream<PublicProfile?> watchProfile(String uid) => database
     .ref('profiles/$uid')
     .onValue
     .map((e) => e.snapshot.value is Map
         ? PublicProfile.fromMap(uid, e.snapshot.value as Map)
-        : null)
-    .handleError((Object _) {});
+        : null);
 
 /// Several profiles at once (friends list, Everyone), live. Unreadable or
 /// missing ones are left out.
@@ -132,6 +131,11 @@ Stream<Map<String, PublicProfile>> watchProfiles(Set<String> uids) {
     for (final uid in uids) {
       subs.add(watchProfile(uid).listen((p) {
         p == null ? found.remove(uid) : found[uid] = p;
+        controller.add(Map.of(found));
+      }, onError: (Object _) {
+        // Not readable: leave this student out, but still answer, so the
+        // list never waits forever for them.
+        found.remove(uid);
         controller.add(Map.of(found));
       }));
     }
