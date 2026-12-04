@@ -1,6 +1,39 @@
 # HANDOFF — read this first in a new chat
 
-Last updated: 28 Nov 2026. Branch `feat`, last commit pushed `b19dfe1` (plus this file). Everything below is the state at that moment; check `git log` for anything newer.
+## 0. Update 4 Dec 2026 (read this part first; sections 1-9 below are the 28 Nov state)
+
+- **Branch:** work is on `main` now (the `feat` branch was merged by PR #1 and #2). Check `git log` for the latest commit.
+- **Supervisor meeting (4 Dec 2026), the first of semester 2:**
+  - Miss Sarimah said the app was too simple and needed stronger, more unique features.
+  - She approved the student's idea of a Friends page. This changes IR 1.5.2 / 1.5.4, so in the report it is a change approved by the supervisor.
+  - The student must record her approval in the FYP Meeting Log; meeting logs are online on the FYP site, not paper.
+  - The student's meeting prep file is `meeting_prep/supervisor_meeting_1.md`. It is local only and git-ignored through `.git/info/exclude`.
+- **Built on 4 Dec (Phase 11; details in `docs/report_notes.md`, Phase 11 and 11.1-11.3):**
+  - Friends page (4th tab): friend codes, requests, friends list, opt-in Everyone list, student profile with a 7-day chart, invite a friend to study (in-app banner, 2-minute expiry, an accept/cancel race decided by a transaction). Accounts with a nickname only.
+  - Buddy streak ("N days together"); each history entry now stores `partner`.
+  - Smart matching by "Working on": the queue key is `{presetId}_{intent}`, widening to everyone after 30 s.
+  - Focus insights card on Journey.
+  - New rules: `profiles`, `codes`, `directory`, `online`, `friendRequests`, `friends`, `invites`. They were checked with `tool/rules_check.mjs` (50/50) on the local emulator and **deployed on 4 Dec** (see `git log`).
+- **Testing:**
+  - 308/308 unit tests.
+  - A full two-account test on the local emulators: the app runs against them with `--dart-define=EMULATORS=true`, and `firebase.json` has the emulator ports.
+  - The Android release APK was tested on the emulator against the real Firebase.
+  - A "Delete my data" bug (the profile was re-published after deletion) was found and fixed.
+- **Freeze:** feature freeze moved to **8 Dec 2026**. UAT tasks 96-107 and tester sheet tasks 22-24 were added. The student must add tasks 22-24 to the live Google Form by hand.
+- **Still to do:**
+  - UAT with real students.
+  - Report (Chapter 4: redraw the UML with the new nodes and use cases from `docs/uml_facts.md`; excerpts 7-10 in `docs/code_excerpts.md`).
+  - New screenshots for the Friends screens.
+  - Real-phone test.
+  - Submission on 16 Dec.
+- **Known limits:**
+  - No push notifications: an invite is seen only on the tabs.
+  - The Everyone list has no paging.
+  - Two students doing the same work who start more than 30 s apart meet only after the second one widens.
+
+---
+
+Last updated (sections 1-9): 28 Nov 2026. Branch `feat`, last commit pushed `b19dfe1` (plus this file). Everything below is the state at that moment; check `git log` for anything newer.
 
 ## 1. Who and how
 - Student: B.Sc. CS final year project (APU, Malaysia). Supervisor: Miss Sarimah Binti Samsudin; 2nd marker: Miss Thavamalini A/P Sivasamy.

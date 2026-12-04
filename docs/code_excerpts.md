@@ -207,7 +207,129 @@ Points to explain: validation before writing (reason from a fixed list, cannot r
 
 Points to explain: a user can only put their own uid in the queue; each user can only write their own status, only from the fixed list, and only if they are a member of that session.
 
+## 7. Accepting a friend request (Phase 11) — Friends page, security
+
+`lib/services/friends_service.dart` lines 221-226 and `database.rules.json` lines 120-127 (copied 4 Dec 2026).
+
+```dart
+Future<void> acceptRequest(String me, String from) => database.ref().update({
+      'friends/$me/$from': true,
+      'friends/$from/$me': true,
+      'friendRequests/$me/$from': null,
+      'friendRequests/$from/$me': null,
+    });
+```
+
+```json
+"friends": {
+  "$a": {
+    ".read": "auth != null && auth.uid === $a",
+    "$b": {
+      ".write": "auth != null && ((newData.val() === true && ((auth.uid === $a && root.child('friendRequests').child($a).child($b).exists()) || (auth.uid === $b && root.child('friendRequests').child($b).child($a).exists()))) || (!newData.exists() && (auth.uid === $a || auth.uid === $b)))"
+    }
+  }
+},
+```
+
+Points to explain: one multi-path `update`, so both friend entries appear and the request disappears together (never half a friendship); in the rule, `root` is the database BEFORE the update, so it still contains the request; nobody can make themselves someone's friend without a request from that person; either friend can remove it. Checked by R29-R31 and R46-R47 in `tool/rules_check.mjs`.
+
+## 8. Accept vs cancel an invite: one transaction decides (Phase 11)
+
+`lib/services/friends_service.dart` lines 283-318.
+
+```dart
+Future<bool> _takeInvite(String to, String from) async {
+  var had = false;
+  final result =
+      await database.ref('invites/$to/$from').runTransaction((Object? v) {
+    had = v != null;
+    return Transaction.success(null);
+  });
+  return result.committed && had;
+}
+
+Future<bool> cancelInvite(String me, String to) async {
+  final cancelled = await _takeInvite(to, me);
+  await database.ref('invites/$to/$me').onDisconnect().cancel();
+  return cancelled;
+}
+
+Future<String?> acceptInvite(String me, Invite invite) async {
+  if (!await _takeInvite(me, invite.fromUid)) return null;
+  final sessionId = database.ref('sessions').push().key!;
+  await database.ref().update({
+    'sessions/$sessionId': newSessionData(invite.preset, invite.fromUid, me),
+    'matches/${invite.fromUid}': sessionId,
+  });
+  return sessionId;
+}
+```
+
+(Comments removed here to save space; they are in the source.)
+
+Points to explain: the race (the friend taps Accept in the same second the inviter cancels or the 2 minutes end); both sides remove the invite with a transaction on the SAME node, and only the one that still finds it there goes on; the accepted session is created exactly like a pairing session (`newSessionData`) and opened on the inviter's phone through the same `matches/{uid}` pointer as pairing, so no new session code was needed.
+
+## 9. Smart matching: same work first, then everyone (Phase 11.2)
+
+`lib/services/pairing_logic.dart` lines 32-48 (pure, tested by SM1-SM3), `lib/services/pairing_service.dart` lines 94-103, `lib/screens/waiting_screen.dart` lines 66-83.
+
+```dart
+const subjectWait = Duration(seconds: 30);
+
+String queueIdFor(String presetId, String? intent) =>
+    intent == null || intent == 'other' ? presetId : '${presetId}_$intent';
+
+bool shouldWiden({
+  required String queueId,
+  required String presetId,
+  required Duration waited,
+}) =>
+    queueId != presetId && waited >= subjectWait;
+```
+
+```dart
+Future<bool> leaveQueue(Preset preset, String myUid, String queueId) async {
+  var held = false;
+  await _slot(preset, queueId).runTransaction((Object? value) {
+    held = value is Map && value['uid'] == myUid; // the last run counts
+    if (value == null || held) return Transaction.success(null);
+    return Transaction.abort(); // someone else's slot, leave it
+  });
+  await _slot(preset, queueId).onDisconnect().cancel();
+  return held;
+}
+```
+
+Points to explain: only the queue KEY changes ("25-5_code"), so the same transaction and `decide()` from excerpts 1-2 protect it; after 30 s the phone leaves that queue with a transaction and joins the normal one; if its slot is already gone, someone matched it a moment ago, so it waits 3 s for the match pointer before widening; the limit (two coders more than 30 s apart meet only after the second widens).
+
+## 10. Buddy streak from my own history (Phase 11.1)
+
+`lib/services/friends_logic.dart` lines 169-184 (pure, tested by BS1-BS3).
+
+```dart
+int buddyStreak(List<HistoryEntry> history, String partner, DateTime now) {
+  final days = {
+    for (final h in history)
+      if (h.completed && h.partner == partner) dateKey(h.startedAt),
+  };
+  final l = now.toLocal();
+  var d = DateTime(l.year, l.month, l.day);
+  if (!days.contains(dateKey(d))) d = DateTime(d.year, d.month, d.day - 1);
+  var n = 0;
+  while (days.contains(dateKey(d))) {
+    n++;
+    d = DateTime(d.year, d.month, d.day - 1);
+  }
+  return n;
+}
+```
+
+Points to explain: a Set of calendar days (no duplicates), counting back day by day; "today without a session yet" is not a break; days are built with `DateTime(y, m, d - 1)`, not by subtracting 24 hours, so daylight-saving changes cannot skip a day; computed only from MY history, so no private data of the friend is read.
+
 ## Optional (if you have room)
+
+- Focus insights: `lib/services/insights_logic.dart` (`focusInsights`), tested by IN1-IN6.
+- Friend codes and the public summary: `lib/services/friends_logic.dart` (`makeFriendCode`, `normalizeFriendCode`, `publicStats`, `streakAsOf`), tested by FD1-FD12.
 
 - Streak calculation: `lib/services/streak_logic.dart` (`longestStreak` lines 6-24, `liveStreak` from line 39).
 - Quick messages limit: `lib/services/quick_logic.dart`.

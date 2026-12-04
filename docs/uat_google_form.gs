@@ -57,7 +57,10 @@ function createUatForm() {
     ['E. Account (one tester at a time)', 18, 'Tap "I\'ve opened the link" BEFORE opening the email', '"Not confirmed yet"'],
     ['E. Account (one tester at a time)', 19, 'Open the link in the email, return to the app', '"You\'re all set!" and Home; your history and streak are still there'],
     ['E. Account (one tester at a time)', 20, 'Settings > Sign out, then sign in with the same email', 'The same history and streak appear'],
-    ['E. Account (one tester at a time)', 21, 'Settings > Privacy & data > Delete my data (enter the password)', 'Welcome opens; signing in with that email no longer works']
+    ['E. Account (one tester at a time)', 21, 'Settings > Privacy & data > Delete my data (enter the password)', 'Welcome opens; signing in with that email no longer works'],
+    ['F. Friends (both testers, with accounts)', 22, "Tester B types Tester A's friend code on the Friends tab and sends a request; A accepts", 'Both see each other under "Friends" with status and streak'],
+    ['F. Friends (both testers, with accounts)', 23, 'A switches on "Show me in Everyone"; B opens Everyone and taps A', "A is listed; A's profile shows streak, totals and the last 7 days, but no email"],
+    ['F. Friends (both testers, with accounts)', 24, 'A invites B to study (15 / 3); B taps "Study together" on the banner', 'The same session opens on both phones with the timer in sync']
   ];
   var lastSection = '';
   tasks.forEach(function (t) {

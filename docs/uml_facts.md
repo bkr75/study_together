@@ -115,6 +115,35 @@ Relationships: UC24, UC25, UC26 **extend** "View summary" (or UC23). UC26 only `
 
 Relationships: "Create account" can be reached from Profile, Journey and Summary banners for guests (all go to UC2).
 
+### 2.5 Friends (Phase 11, added 4 Dec 2026, approved by the supervisor)
+
+Only **Account student** (confirmed email + nickname) can use these; a guest sees "Create an account to add friends" (that leads to UC2).
+
+| ID | Use case | Actor(s) | Screen / code | What it does | IR FR |
+|---|---|---|---|---|---|
+| UC34 | Share my friend code | Account student | Friends tab, code card (Copy / Share) | My 6-character code (created once by `publishProfile` → `_createCode`) | |
+| UC35 | Send a friend request | Account student, Database | Friends tab, "Friend's code" + Send, `lookupCode`, `sendRequest`; or "Add friend" on a profile | Code → owner; refused if it is my own code, already a friend, or already sent | |
+| UC36 | Answer a friend request | Account student, Database | Friends tab, Friend requests: Accept / Decline, `acceptRequest`, `declineRequest` | Accept writes both friend entries and deletes the request in one update | |
+| UC37 | View friends | Account student, Database | Friends segment, `watchFriendIds`, `watchProfiles` | Each friend: status (Studying now / Online / Offline), streak, "N days together" | |
+| UC38 | Show me in Everyone | Account student, Database | Everyone segment switch, `setPublic` | Off by default; adds/removes `directory/{uid}` and `profiles/{uid}/public` together | |
+| UC39 | Browse Everyone | Account student, Database | Everyone segment, `watchDirectory` | Students who switched it on, studying first, then by streak | |
+| UC40 | View a student's profile | Account student, Database | Student page, `watchProfile` | Streak, best, completed, total focus, finish %, badges, last 7 days chart, "days together" | |
+| UC41 | Invite a friend to study | Account student, Friend (secondary), Database | Student page → length sheet → "Waiting for ...", `sendInvite`, `cancelInvite` | Friends only; disabled while the friend is studying; expires after 2 minutes | |
+| UC42 | Answer an invite | Account student, Database | Banner on any tab: "Study together" / "Not now", `acceptInvite`, `declineInvite` | Accept creates the session (same as pairing) and opens it on both phones | |
+| UC43 | Remove a friend | Account student, Database | Student page → "Remove friend" (confirm), `removeFriend` | Deletes both friend entries | |
+
+Relationships:
+- UC35 **includes** "Look up code". "Add friend" on a profile **extends** UC35 (no code needed).
+- UC41 **includes** UC9 (choose a length) and leads to UC14 (the same synchronized session).
+- UC42 **extends** UC28/UC29/UC37 (it appears on any tab) and also **includes** "start the session" like UC12.
+- UC8 (Delete my data) now also removes all Friends data (see 6A).
+- Secondary actor: the friend (same kind of user as Partner).
+
+Other Phase 11 additions to existing use cases:
+- **UC12 Find a partner (smart matching):** with "Working on" chosen, the student first waits in the queue for the same work (`queue/{presetId}_{intent}`); after 30 s the phone leaves it (`leaveQueue`) and joins the normal queue. Draw it as an alternative flow in UC12, or as "Widen the search" **extends** UC12 `[nobody doing the same work after 30 s]`.
+- **UC29 View Journey:** now also shows "Your focus insights" (UC44, `focusInsights`), computed from my own history after 3 completed sessions.
+- **UC37/UC40:** "days together" = buddy streak (`buddyStreak`), from my own history (each history entry now stores `partner`).
+
 **Advice for the diagram:** 33 ovals on one page is too many to read. A clean professional option is one system boundary with **four packages** (Access & account, Study session, After the session, Progress & settings), or two diagrams (one for account, one for studying). Keep only user goals as ovals (e.g. "View Profile" rather than every tile on it).
 
 ---
@@ -294,6 +323,28 @@ Variant: disconnect instead of step 1-3: FirebaseRTDB runs the onDisconnect (`st
 5. Student → SummaryScreen: "Steady company" → SessionService: `sendKudos` → FirebaseRTDB → PartnerApp (SummaryScreen B) sees it live
 6. `opt` "Share your night" → share_card: `renderShareCard` → OS share sheet
 
+### S7 Invite a friend to study (Phase 11; a good second "important" sequence)
+Lifelines: Student A, InviteWaitScreen (A), FriendsService, FirebaseRTDB, InviteBanner (B), Student B, SessionScreen (A and B).
+1. Student A → StudentProfileScreen: "Invite to study", picks 15 / 3 → InviteWaitScreen opens
+2. InviteWaitScreen → FriendsService: `sendInvite(me, name, B, preset)` → FirebaseRTDB: remove `matches/A`; `onDisconnect().remove()` on `invites/B/A`; set `invites/B/A = {name, focusMin, breakMin, cycles, at}` (rules: only if `friends/A/B` exists)
+3. InviteWaitScreen → FirebaseRTDB: listen `matches/A` and `invites/B/A`; `loop` every 1 s: countdown
+4. FirebaseRTDB → InviteBanner (B): `invites/B` changed → banner "A invites you to study"
+5. `alt [B taps "Study together"]`:
+   - InviteBanner → FriendsService: `acceptInvite(B, invite)` → FirebaseRTDB: **transaction** on `invites/B/A` (sets it to null; returns whether it was still there)
+   - `alt [it was still there]` → FirebaseRTDB: one `update`: `sessions/{newId}` (members A, B; startedAt = server time) + `matches/A = newId` → InviteBanner → SessionScreen (B) opens
+   - FirebaseRTDB → InviteWaitScreen (A): `matches/A = newId` → `clearInviteMatch` → SessionScreen (A) opens (then the normal S2 flow)
+   - `[it was gone]` → B sees "This invite is no longer available."
+6. `[B taps "Not now"]` → `declineInvite` removes `invites/B/A` → A sees it disappear, waits 3 s for a match, then "B can't study right now."
+7. `[2 minutes pass, or A taps Cancel]` → InviteWaitScreen → FriendsService: `cancelInvite` = the same transaction on `invites/B/A`. Whoever runs second finds it gone, so an invite is never both cancelled and accepted.
+
+### S8 Smart matching with widening (Phase 11.2)
+1. Student → Home: "Working on: Code", 15 / 3, "Light your lamp" → WaitingScreen
+2. WaitingScreen → PairingService: `findPartner(preset, me, queueId: "15-3_code")` → same transaction as S1 on `queue/15-3_code/waiting`
+3. `alt [someone doing Code was waiting]` → matched at once (S1 steps)
+4. `[nobody within 30 s]` (`shouldWiden`) → WaitingScreen → PairingService: `leaveQueue` = transaction that removes my slot only if it is still mine
+   - `opt [my slot was already gone]` → wait 3 s (someone matched me a moment ago; the match pointer is on its way)
+   - → `findPartner(preset, me)` on the normal `queue/15-3/waiting` → S1 continues
+
 ---
 
 ## 6. Facts for the class diagram
@@ -314,6 +365,16 @@ The database is a JSON tree, not tables. Each node below can be drawn as a class
 | `reports/{reportId}` | sessionId, reporterUid, reportedUid, reason (non-empty string), createdAt (number) | create only (never overwrite), `reporterUid` = writer; nothing else allowed; **nobody can read** | reporter | nobody (only the Firebase console) |
 | `lit/{uid}` | server time (number ≤ now) | write only by that uid; read by any signed-in user | owner (`markLit` / `clearLit`) | everyone signed in (Home shows only the count) |
 | `.info/serverTimeOffset` | number (ms) | Firebase built-in | Firebase | every client |
+| `queue/{presetId}_{intent}/waiting` (Phase 11.2) | same as `queue/{presetId}/waiting` | same rule (any queue key) | same | same |
+| `profiles/{uid}` (Phase 11) | name (string 2-20), code (6 chars), public (bool), since (number), streak (int 0-3650), rests (int 0-2), lastDay (date string or ""), day (date string), best, sessions, completed, focusMin, finishPct (0-100), badges (ints), last7 (7 ints) | owner writes, only with an email in the token; every field validated, no others; read by owner, friends, someone the owner sent a request to, or anyone if public | owner (`publishProfile`, `setPublic`) | see rule |
+| `codes/{code}` | uid (string), name (string 2-20) | create only for myself, never take another's code; one code readable at a time, no listing | owner | any signed-in user (one at a time) |
+| `directory/{uid}` | true | owner only, account only | owner (`setPublic`) | any signed-in user (Everyone list) |
+| `online/{uid}` | server time (number ≤ now) | owner only; removed by onDisconnect | owner (`stayOnline`) | any signed-in user |
+| `friendRequests/{toUid}/{fromUid}` | name (string 2-20), at (number ≤ now) | only the sender creates it (not to self, not to a friend, not twice); receiver or sender deletes | sender | receiver |
+| `friends/{a}/{b}` | true | written only while a request between a and b exists (accept); either friend deletes | the one who accepts (both entries in one update) | owner of `{a}` |
+| `invites/{toUid}/{fromUid}` | name, focusMin (1-120), breakMin (1-30), cycles (1-8), at | only the sender, only if they are friends; receiver or sender deletes | sender (`sendInvite`); removed by `acceptInvite` / `cancelInvite` transactions | receiver (all), sender (own) |
+
+Also new: `users/{uid}/history/{sessionId}` has **partner?** (string, the other member's uid), used for the buddy streak.
 
 **Relationships and multiplicities (database):**
 - Firebase Auth user (uid) **1 — 0..\*** HistoryEntry (`users/{uid}/history`), keyed by sessionId.
@@ -325,6 +386,11 @@ The database is a JSON tree, not tables. Each node below can be drawn as a class
 - Report **\* — 1** Session; Report **\* — 1** reporter (User) and **\* — 1** reported (User).
 - User **0..1** lit entry.
 - HistoryEntry (sessionId) refers to Session **\* — 1** (the same session appears in both members' histories).
+- Phase 11: User **1 — 0..1** Profile; Profile **1 — 1** Code; User **0..1** directory entry and **0..1** online entry.
+- User **\* — \*** User through **Friendship** (`friends/{a}/{b}` and `friends/{b}/{a}`, always both); draw it as a self-association on User, or an association class Friendship.
+- FriendRequest: **\* — 1** sender (User) and **\* — 1** receiver (User); at most one per pair and direction.
+- Invite: **\* — 1** sender, **\* — 1** receiver (both friends); **0..1** per pair; an accepted Invite leads to **1** Session.
+- HistoryEntry **\* — 0..1** partner (User), by uid.
 
 **Things that are NOT stored (derived on each phone; worth saying in the report):** the countdown and phase (from `startedAt`), the streak and rest nights (from history), badges, the night sky stars, Day/Week/Month statistics, the window weather and the breath step (from the session id and server time).
 
@@ -344,6 +410,11 @@ The database is a JSON tree, not tables. Each node below can be drawn as a class
 | SkyStar | x, y: double; lit: bool; twin: bool | — | services/sky_logic.dart |
 | BreathState | step: BreathStep; fullness: double; secondsLeft: int | — | services/breath_logic.dart |
 | ShareCardData | minutes, streak: int; twin: bool; date: DateTime | — | widgets/share_card.dart |
+| PublicProfile (Phase 11) | uid, name, code, lastDay, day: String; public: bool; sinceMs, streak, rests, best, sessions, completed, focusMin, finishPct, badges: int; last7: List\<int\> | «factory» fromMap(uid, Map); streakNow(today): int; last7Now(today): List\<int\> | models/public_profile.dart |
+| FriendRequest | fromUid, name: String; at: int | — | services/friends_service.dart |
+| Invite | fromUid, name: String; preset: Preset; at: int | — | services/friends_service.dart |
+| Insight (Phase 11.3) | kind: InsightKind; text: String | — | services/insights_logic.dart |
+| HistoryEntry (changed) | + partner: String? | — | models/history_entry.dart |
 
 **Associations between app classes:**
 - SessionModel **◆— 0..\*** QuickMessage (composition: built inside `fromMap`, one per member at most).
@@ -360,6 +431,9 @@ The database is a JSON tree, not tables. Each node below can be drawn as a class
 - `report_service`: submitReport
 - `lit_service`: markLit, clearLit, watchLit
 - `settings_service`: quickDefault, setQuickDefault
+- `friends_service` (Phase 11): publishProfile, setPublic, watchProfile, watchProfiles, stayOnline, goOffline, watchOnline, lookupCode, watchFriendIds, watchDirectory, watchRequests, sendRequest, acceptRequest, declineRequest, removeFriend, watchInvites, sendInvite, watchMyInvite, cancelInvite, acceptInvite, declineInvite, clearInviteMatch, deleteSocialData
+- `pairing_service` additions: newSessionData, leaveQueue; findPartner / cancelWaiting / clearMatch take an optional queueId
+- pure logic added: `friends_logic` (makeFriendCode, normalizeFriendCode, publicStats, lastDays, streakAsOf, last7AsOf, presenceOf, compareStudents, inviteLive, buddyStreak, sessionsWith, togetherLabel), `pairing_logic` (queueIdFor, shouldWiden), `insights_logic` (focusInsights, hourLabel, lengthLabel)
 - pure logic (no Firebase, unit tested): `pairing_logic.decide`, `timer_logic` (currentPhase, remainingInPhase, currentCycle, ignitionPhase), `flame_logic`, `streak_logic` (liveStreak, longestStreak, streakFromHistory, roomItems), `history_logic`, `badge_logic`, `breath_logic`, `weather_logic`, `lit_logic`, `glow_logic`, `sky_logic`, `quick_logic`, `validators`
 
 A clear way to explain the architecture in the report: **three layers** — screens (UI) → services (Firebase access) → pure logic and models (no Firebase, unit tested).
@@ -387,9 +461,12 @@ A clear way to explain the architecture in the report: **three layers** — scre
 | Sky (window weather) | clear, rain, snow, meteors | weather_logic.dart |
 | BreathStep | inhale (4 s), hold (4 s), exhale (6 s) | breath_logic.dart |
 | LampHue | amber, rose, violet, sky | app_theme.dart |
+| Presence (Phase 11) | studying, online, offline | friends_logic.dart |
+| InsightKind (Phase 11.3) | time, length, day, trend, tip | insights_logic.dart |
+| Friend code alphabet | A-Z and 2-9 without 0, 1, O, I, L; 6 characters | friends_logic.dart |
 | GlowTint | warm, cool, flicker, none | glow_logic.dart |
 
-Key numbers: waiting slot stale after **120 s**; "Still looking" after **45 s**; away grace **10 s**; quick message cooldown **10 s**; verification email cooldown **60 s**; 3-2-1 lighting **3 s**; partner lamp fade **0.6 s**; lit entries ignored after **21 h**; rest night every **7** study days, at most **2**.
+Key numbers: same-work queue **30 s** before widening; invite lasts **2 min**; insights after **3** completed sessions; waiting slot stale after **120 s**; "Still looking" after **45 s**; away grace **10 s**; quick message cooldown **10 s**; verification email cooldown **60 s**; 3-2-1 lighting **3 s**; partner lamp fade **0.6 s**; lit entries ignored after **21 h**; rest night every **7** study days, at most **2**.
 
 ---
 
@@ -399,9 +476,10 @@ Key numbers: waiting slot stale after **120 s**; "Still looking" after **45 s**;
 - Welcome → "Continue as guest" → Main tabs; "I have an account" → Sign in.
 - Sign in → Main tabs, or Check your email (unconfirmed); "Forgot password?" → Reset password; "New here? Create account" → Create account; "Continue as guest".
 - Create account → Check your email → You're all set! → Main tabs.
-- Main tabs = **Home | Journey | Profile** (glass tab bar).
+- Main tabs = **Home | Journey | Friends | Profile** (glass tab bar); a friend's invite banner can appear on top of any tab.
   - Home → (Custom sheet) → Waiting → Session → Summary or the report-sent screen → Home / Waiting again.
   - Journey → "Light your lamp" (when empty) / Create account banner (guests).
+  - Friends (accounts only; guests see "Create account") → Friends / Everyone segments → Student profile → Invite length sheet → Waiting for friend → Session; or Add friend / Remove friend.
   - Profile → Display name sheet, I already have an account, Settings.
   - Settings → Allow quick messages, Reduce motion, Your lamp (colour), Create account / Sign in / Display name / Email, Privacy & data (→ Delete my data), Sign out, About.
 - Session → partner-left dialog → Waiting (same length) or Home.

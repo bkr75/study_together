@@ -438,3 +438,46 @@ Source: `flutter test` run, 287/287 passed in total (284 above + SC1-SC3).
 ## Clean-up (29 Nov 2026)
 
 Unused code was removed: `focusMinutesByDay` (the old 7-day chart, replaced by `minutesPerDay`), `isAllowedCode` (the database rules check the codes), `currentStreak` (replaced by `liveStreak`), `isGuest` and two unused icons. Tests H8-H11 and Q9-Q10 went with them; S1-S9 and L1 now test `liveStreak`, the function the app uses. Source: `flutter test` run, 284/284 passed.
+
+## Phase 11: Friends page (`test/friends_logic_test.dart`, `test/pill_nav_test.dart`)
+
+| ID | Function/Feature | Test description | Input | Expected result | Actual result | Status |
+|---|---|---|---|---|---|---|
+| FD1 | `makeFriendCode`, `normalizeFriendCode` | New codes use only the safe alphabet | 200 codes from `Random(7)` | 6 characters each, valid, never 0 1 O I L | same | Pass |
+| FD2 | `normalizeFriendCode`, `formatFriendCode` | Typed codes are cleaned; bad ones refused | "4k7-qxp", " 4K7 QXP ", 5 or 7 characters, "4K7QX0", "4K7.QX" | "4K7QXP" twice; null for the rest; shown as "4K7 QXP" | same | Pass |
+| FD3 | `publicStats` | Public summary from history; empty history is all 0 | 4 completed sessions (3 days in a row) + 1 ended early, 5 Dec 2026 | streak 3, best 3, lastDay 2026-12-05, 5 sessions, 4 completed, 400 min, 80%, last 7 days [0,0,0,0,100,100,100] | same | Pass |
+| FD4 | `lastDays` | Last 7 days across a month and year end | Session 30 Nov; today 1 Jan 2027 / 2 Dec 2026 | all 0 / 100 on the 5th bar | same | Pass |
+| FD5 | `streakAsOf` | Streak seen by someone else, no rest night | streak 4 published 5 Dec; viewed 5, 6, 7 Dec | 4, 4, 0 | same | Pass |
+| FD6 | `streakAsOf` | A rest night covers one missed day | streak 9, 1 rest; viewed 7 and 8 Dec | 9, then 0 | same | Pass |
+| FD7 | `streakAsOf` | Published on a day without a session; bad keys | lastDay 4 Dec, published 5 Dec; streak 0; key "bad" | 2 on 5 Dec, 0 on 6 Dec; 0; 0 | same | Pass |
+| FD8 | `last7AsOf`, `daysSince` | The 7 bars move forward to today | [1..7] published 5 Dec; viewed 5, 7, 20 Dec; days across DST | unchanged; [3,4,5,6,7,0,0]; all 0; 2 days | same | Pass |
+| FD9 | `presenceOf` | Studying beats online; leftovers ignored | lit and online maps with fresh and 22-hour-old times | studying / online / online / offline / offline | same | Pass |
+| FD10 | `compareStudents` | Everyone order | 5 students with different status, streak, name | Bo (studying), Cy (online, 5), amy, Ann (online, 1), Zed (offline) | same | Pass |
+| FD11 | `inviteLive` | An invite lasts 2 minutes | age 0, 119 s, 120 s, -30 s, -120 s | true, true, false, true, false | same | Pass |
+| FD12 | `PublicProfile.fromMap` | Another student's data never crashes the app | sparse last7 map, wrong type, empty map, short list | [10,0,0,0,0,0,50]; best 0; name ""; padded with 0 | same | Pass |
+| N1 | `PillNav` (updated) | 4 labelled tabs fit 320 px; tap selects | 320 x 640 | Home, Journey, Friends, Profile tabs; Journey selected | same | Pass |
+| N3 | `PillNav` (updated) | Dragging across the bar selects the last tab | drag left to right, re-tap Profile | selected 3; onSelect [3] | same | Pass |
+
+Source: `flutter test` run on 4 Dec 2026, 296/296 passed in total (284 above + FD1-FD12; N1 and N3 updated).
+
+### Security rules checks R01-R50 (`tool/rules_check.mjs`, local Database emulator)
+Each check writes or reads as a fake student (A, B, C with an email, G a guest) and expects "allowed" or "refused". Run on 4 Dec 2026: 50/50 passed. Examples: R02 a guest cannot write a profile (expected refused, got refused); R10 B cannot take A's code (expected refused, got refused); R15 B cannot read A's private profile (expected refused, got refused); R29 C cannot make itself A's friend (expected refused, got refused); R31 A accepts B in one update (expected allowed, got allowed); R38 a non-friend cannot invite (expected refused, got refused); R50 the old queue rule still works (expected allowed, got allowed). The full list with expected results is in the script itself.
+
+## Phase 11.1-11.3: buddy streak, smart matching, focus insights (`test/buddy_insights_match_test.dart`)
+
+| ID | Function/Feature | Test description | Input | Expected result | Actual result | Status |
+|---|---|---|---|---|---|---|
+| BS1 | `buddyStreak` | Days in a row with the same friend; today without a session is not missed | Sara on 2, 3, 4 Dec; Omar on 5 Dec; today 5 Dec | Sara 3, Omar 1, nobody 0 | same | Pass |
+| BS2 | `buddyStreak` | A gap or an ended-early session breaks it | Sara 5 Dec, 4 Dec ended early, 3 Dec | 1; a single session 2 days ago gives 0 | same | Pass |
+| BS3 | `togetherLabel`, `HistoryEntry.fromMap` | Label text; entries without a partner; wrong partner type | Sara 2 days in a row; Omar 2 sessions; one old entry; partner = 42 | "2 days together", "Studied together 2 times", "Studied together once", null; partner null | same | Pass |
+| SM1 | `queueIdFor` | Queue key per kind of work | 25-5 + code, c40-8-3 + read, no intent, "other" | 25-5_code, c40-8-3_read, 25-5, 25-5; all valid Firebase keys | same | Pass |
+| SM2 | `shouldWiden` | Move to everyone after 30 s, never from the plain queue | 29 s, 30 s, 90 s in 25-5_code; 90 s in 25-5 | false, true, true, false | same | Pass |
+| SM3 | `intentDoing` | Every same-work queue has a waiting text | all intents | each intent either uses the plain queue or has a text | same | Pass |
+| IN1 | `focusInsights` | No insights before 3 completed sessions | empty; 2 completed + 1 ended early | empty lists | same | Pass |
+| IN2 | `focusInsights`, `hourLabel` | Best 3-hour block | sessions at 21:30, 22:00, 09:00 | "You focus most between 9 pm and midnight."; 0 = midnight, 12 = noon, 6 = 6 am | same | Pass |
+| IN3 | `focusInsights` | Finish rate per length and the tip | 25/5: 2 of 2; 50/10: 1 of 3 | "You finish 100% of your 25 / 5 sessions, but only 33% of 50 / 10."; tip names 25 / 5 | same | Pass |
+| IN4 | `focusInsights`, `lengthLabel` | Close rates: no tip; custom length label | 25/5 2 of 2, 40/8 x3 2 of 2 | "...whatever the length (100-100%)."; no tip; "40 / 8 x3" | same | Pass |
+| IN5 | `focusInsights` | Strongest day and week trend | Tue 24 Nov; Tue 1 Dec x2; Thu 3 Dec (today Sat 5 Dec) | "Your strongest day is Tuesday."; "200% more focus than the week before." | same | Pass |
+| IN6 | `focusInsights` | Less focus; no trend without the week before | 200 min the week before, 100 this week; only this week | "50% less focus than the week before."; no trend line | same | Pass |
+
+Source: `flutter test` run on 4 Dec 2026, 308/308 passed in total (296 above + BS1-BS3, SM1-SM3, IN1-IN6).

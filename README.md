@@ -15,6 +15,10 @@ A Flutter + Firebase mobile app that anonymously pairs two university students i
 - **End session and Report partner** (reason from a fixed list; the report is saved and the session ends).
 - **Journey and Profile:** history, Day / Week / Month focus statistics, live streak with rest nights, things that appear in your room as the streak grows, badges, night sky of stars.
 - **Lamps lit now:** Home shows how many students are in a session right now (a number only).
+- **Friends page (accounts with a nickname):** a 4th tab with **Friends** (your friend code, add a friend by code, requests, friends with their status and streak) and **Everyone** (only students who switch on "Show me in Everyone", off by default). Tap a student to see their public numbers and a 7-day chart, never their email or session list. **Invite a friend to study:** they get a banner in the app; accepting opens the same synchronized session on both phones.
+- **Buddy streak:** "3 days together" with a friend, counted from your own history.
+- **Smart matching:** choose what you are working on (e.g. Code) and you are first matched with someone doing the same; after 30 s the search widens to everyone on that session length.
+- **Focus insights:** Journey tells you your best time of day, which session lengths you finish, your strongest day, this week against the last, and a tip.
 - **Share your night:** after a completed session, share a picture card (your numbers only, never the partner).
 - **Accessibility:** Reduce motion switch (and the phone's own setting), screen-reader labels, contrast-tested colours.
 
@@ -33,11 +37,14 @@ lib/
   main.dart               app start, Firebase init, first screen
   firebase_options.dart   generated Firebase config (committed)
   models/                 plain classes: presets, session, history entry, report, quick messages
-  services/               Firebase access (auth, pairing, session, history, report, lit)
+  services/               Firebase access (auth, pairing, session, history, report, lit,
+                          friends)
                           and pure logic (*_logic.dart: timer, pairing decision, streak,
-                          badges, breath, weather, ...) that the tests cover
+                          badges, breath, weather, friends, insights, ...) that the
+                          tests cover
   screens/                intro, welcome, sign in / create account / check your email,
-                          tabs (home, journey, profile), waiting, session, summary,
+                          tabs (home, journey, friends, profile), student profile,
+                          invite wait, waiting, session, summary,
                           settings, privacy
   widgets/                lamp, desk scene, glass tab bar, share card and small parts
   theme/                  colours, text styles, icons
@@ -62,7 +69,12 @@ On both, continue as a guest, choose the same length and tap "Light your lamp". 
 ```
 flutter test
 ```
-Currently **284 tests, all passing**. The test table for the report is in `docs/test_cases.md`.
+Currently **308 tests, all passing**. The test table for the report is in `docs/test_cases.md`.
+
+### Security rules and two-account tests on the local emulators
+The Friends features need confirmed email accounts, so they were tested on the Firebase emulators on this computer (Java and the Firebase CLI are needed); the real database is never touched.
+- Rules check (50 allowed / refused cases): `firebase emulators:exec --only database --project demo-study "node tool/rules_check.mjs"`
+- App on the emulators: start `firebase emulators:start --only auth,database --project study-together-fyp`, then run the app with `--dart-define=EMULATORS=true` (for example `flutter run -d chrome --dart-define=EMULATORS=true`). Accounts made in the Auth emulator can be confirmed from its REST API, so no real email is needed.
 
 ## Build the Android APK
 ```
@@ -89,7 +101,8 @@ firebase deploy --only hosting --project study-together-fyp
 - Email confirmation is checked in the app, not in the database rules. Firebase creates the account before it can email the link, so an unconfirmed address exists until it is confirmed or deleted ("Wrong email? Start again" deletes it).
 - Custom durations only match a partner who chose exactly the same settings, so they can take longer to match.
 - Quick messages: the rules cannot check that the partner has the feature on, and the 10-second limit is only in the app.
-- No push notifications, public profiles, free chat or leaderboards (out of scope).
+- No push notifications (a friend sees an invite only while the app is open on one of the tabs), no free chat (also not between friends), no leaderboards. The Everyone list loads every listed student at once: fine for a class, it would need paging at a larger scale.
+- Smart matching: two students doing the same work who start more than 30 s apart meet only when the second one widens the search (at most 30 s later).
 - iOS builds on Codemagic but has not been tested on an iPhone.
 
 ## Documentation

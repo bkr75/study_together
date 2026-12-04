@@ -74,6 +74,14 @@ Online version of this sheet (Google Form, one response per tester): https://doc
 | 20 | Settings > Sign out, then sign in with the same email | The same history and streak appear | | | 16 |
 | 21 | Settings > Privacy & data > Delete my data (enter the password) | Welcome opens; signing in with that email no longer works | | | 20 |
 
+### F. Friends (both testers, each with a confirmed account and a nickname; do this BEFORE task 21, which deletes the account)
+
+| # | Task | Expected result | Actual result | Status | Full list |
+|---|---|---|---|---|---|
+| 22 | Tester B types Tester A's friend code on the Friends tab and sends a request; A accepts | Both see each other under "Friends" with status and streak | | | 97, 98 |
+| 23 | A switches on "Show me in Everyone"; B opens Everyone and taps A | A is listed; A's profile shows streak, totals and the last 7 days, but no email | | | 99, 100 |
+| 24 | A invites B to study (15 / 3); B taps "Study together" on the banner | The same session opens on both phones with the timer in sync | | | 101 |
+
 ## 3. Feedback form
 
 Rate from 1 (very poor) to 5 (very good).

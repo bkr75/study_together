@@ -192,3 +192,27 @@ Use a test email address you can open. The Email/Password sign-in method must be
 | 93 | Password twice | Create account with two different passwords: "Passwords do not match" shows and no account is made. With the same password twice the account is created | | |
 | 94 | Confirm your email | After Create account, "Check your email" shows your address. Tap "I've opened the link" before opening it: "Not confirmed yet". Open the link from your inbox, come back to the app: "You're all set!" shows by itself | | |
 | 95 | Unconfirmed account is held | Create an account and do NOT open the link. Close the app fully and open it: it opens on "Check your email", not Home. Signing in to that account opens "Check your email" again. "Wrong email? Start again" asks to confirm and for the password, then goes back to Welcome; in the Firebase console (Authentication) that email is gone and can be used again | | |
+
+## 12. Phase 11 Friends page (two testers, both with a confirmed account and a nickname)
+
+| # | Task | Expected result | Actual result | Status |
+|---|---|---|---|---|
+| 96 | Guest gate | As a guest open the Friends tab: "Study with friends" and "Create account". With an account but no nickname: "Add a nickname first" | | |
+| 97 | Friend code and request | Tester A opens Friends and reads the code (e.g. 4K7 QXP). Tester B types it (spaces and lower case are fine) and taps "Send friend request": "Request sent to A". Sending again: "You already sent A a request". Typing B's own code: "That is your own code" | | |
+| 98 | Accept | A sees "Friend requests: B wants to be friends", taps Accept: both see each other in "Friends · 1" with status Online and their streak | | |
+| 99 | Everyone (opt-in) | A switches on "Show me in Everyone". Tester C (or B) opens Everyone: A appears with status and streak. A switches it off: A disappears from Everyone | | |
+| 100 | Student profile | Tap a friend: streak, best streak, completed, total focus, finished %, badges and the last 7 days chart. No email and no session list anywhere | | |
+| 101 | Invite to study | A opens B's profile, "Invite to study", picks 15 / 3: A sees "Waiting for B..." with a 2-minute countdown. B (on any tab) sees "A invites you to study" and taps "Study together": the same session opens on both phones with the timer in sync. Repeat with "Not now": A sees "B can't study right now". Repeat and let it run 2 minutes: A sees "No answer from B" and B's banner disappears | | |
+| 102 | Studying now | While A and B are in a session, tester C (A's friend) sees A as "Studying now" and the Invite button says "A is studying now" (disabled) | | |
+| 103 | Remove and delete | B removes A (confirm): both friends lists are empty. Settings > Privacy & data > Delete my data on a test account: it disappears from Everyone and from friends | | |
+
+## 13. Phase 11.1-11.3 (two testers who are friends)
+
+| # | Task | Expected result | Actual result | Status |
+|---|---|---|---|---|
+| 104 | Buddy streak | After finishing a session together (invite or matched), each tester's Friends list shows the other with "Studied together once"; after sessions on 2 days in a row: "2 days together". The profile shows the same with the number of sessions | | |
+| 105 | Same work first | Both testers choose "Working on: Code" and the same length: they are matched and both see "Code" under the lamps. The waiting screen said "Looking for someone who is also coding..." | | |
+| 106 | Widen after 30 s | One tester alone chooses "Working on: Read": after about 30 s the text changes to "Looking for someone to study beside you...". The other tester (no "Working on", same length) is then matched with them | | |
+| 107 | Focus insights | With fewer than 3 finished sessions Journey says how many more are needed. After 3 or more it shows lines such as the best time of day and the finish rate per length, matching the tester's own history | | |
+
+Note (4 Dec 2026): a friend's invite appears only while the friend is on one of the four tabs (Home, Journey, Friends, Profile); during a session or on the summary it is not shown. In UAT task 101 the invited tester must be on a tab.

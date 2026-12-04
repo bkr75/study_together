@@ -498,3 +498,108 @@ Approved by the student on 28 Nov 2026 (replaces the non-blocking verification; 
 - Removed code the app no longer called: `isGuest` (auth_service), `focusMinutesByDay` (replaced by `minutesPerDay` when Journey got Day / Week / Month), `isAllowedCode` (quick message codes are checked by the database rules), `currentStreak` (replaced by `liveStreak` with rest nights), and the unused icons `noChat` and `progressSaved`. Earlier notes in this file that name them describe the code at that time.
 - Removed the unused `cupertino_icons` package and the Flutter template comments in `pubspec.yaml`; `.claude/` (local tool settings) is now ignored by Git; the desktop plugin registrants regenerated for `share_plus` are committed.
 - Nothing the student sees changed. `flutter analyze`: no issues. `flutter test`: 284/284 passed (the 6 tests of removed functions went with them; the streak tests now test `liveStreak`). `flutter build apk --release` succeeded (52.2 MB).
+
+## Phase 11: Friends page (4 Dec 2026)
+Requested by the student after the first supervisor meeting of semester 2 (4 Dec 2026): the supervisor said the app was too simple and needed stronger features, and she approved the student's idea of a Friends page. **This changes the IR scope** (IR 1.5.2: anonymous pairing only, no chosen partner; IR 1.5.4: no social features or public profiles), so in the report it is a change approved by the supervisor; record her approval in the Meeting Log. Data model (CLAUDE.md section 5) and rules changed, as approved by the student. Feature freeze moved from 6 to 8 Dec.
+- **Requirement:** extends FR1 (pairing: now also with a chosen friend, not only a stranger), FR2 (a friend's status and streak are visible outside a session) and FR4 (history and streak, now as a public summary). It also answers two survey points from IR 3.4.5: streak/leaderboard-style motivation and "shared goal setting between study partners", without adding chat (FR5 is unchanged).
+- **What the student sees:** a 4th tab, Friends, with two segments. *Friends*: my friend code (copy or share), "Friend's code" box to send a request, incoming requests (Accept / Decline), and my friends with their status (Studying now / Online / Offline) and streak. *Everyone*: the students who switched on "Show me in Everyone" (off by default), studying ones first, then by streak. Tapping a student opens their profile: streak, best streak, completed sessions, total focus, finish rate, badges, and a bar chart of the last 7 days. A friend can be invited to study; anyone else can be sent a friend request.
+- **Files and key names:** `lib/services/friends_logic.dart` (pure: `makeFriendCode`, `normalizeFriendCode`, `publicStats`, `lastDays`, `streakAsOf`, `last7AsOf`, `presenceOf`, `compareStudents`, `inviteLive`), `lib/models/public_profile.dart` (`PublicProfile.fromMap`, `streakNow`, `last7Now`), `lib/services/friends_service.dart` (`publishProfile`, `setPublic`, `watchProfiles`, `stayOnline`, `lookupCode`, `sendRequest`, `acceptRequest`, `removeFriend`, `sendInvite`, `cancelInvite`, `acceptInvite`, `deleteSocialData`), `lib/screens/friends_screen.dart`, `lib/screens/student_profile_screen.dart`, `lib/screens/invite_wait_screen.dart`, `lib/widgets/invite_banner.dart`, `lib/screens/main_tabs.dart` (4th tab, profile sync, banner), `lib/services/pairing_service.dart` (`newSessionData`, shared with invites), `database.rules.json`, `tool/rules_check.mjs`.
+- **How it works (plain English):**
+  - *Public summary, not history.* My history stays private (`users/{uid}` is owner-only). While the tabs are open, my phone computes a small summary from my own history with the functions the app already had (live streak, best streak, focus total, badges) and writes only those numbers to `profiles/{uid}`. It writes again only when something changed. Other students never read my history.
+  - *A streak that stays true.* If I do not open the app for days, my published streak would get old. So I also publish the day it was computed and my rest nights; a viewer's phone recalculates "the streak as of today" with the same rest-night rule (`streakAsOf`). The 7 bars are moved forward the same way (`last7AsOf`).
+  - *Friend codes.* Each account gets a 6-character code without look-alike characters (no 0/O, 1/I/L). `codes/{code}` maps it to the owner. The rules allow creating a code only for yourself and never taking someone else's, so if a random code is taken the write is refused and the phone tries another.
+  - *Requests and friends.* A request is `friendRequests/{to}/{from}`. Accepting writes `friends/A/B`, `friends/B/A` and deletes the request in ONE multi-path update. The rules allow a friend entry only while a request between the two exists, so nobody can make themselves someone's friend.
+  - *Status.* "Studying now" reuses `lit/{uid}`. "Online" is `online/{uid}`, removed by the server when the app closes (`onDisconnect`) and written again whenever the connection comes back (`.info/connected`).
+  - *Invites.* The inviter writes `invites/{friend}/{me}` and waits on a screen like the waiting room. The friend sees a banner on any tab. Accepting runs a **transaction** that removes the invite, creates the session (same shape as pairing) and writes the inviter's `matches/{uid}`. The inviter's phone opens the session exactly as after normal pairing. Cancel (or the 2-minute timeout) runs a transaction on the same node, so an invite can never be both cancelled and accepted: whoever comes second finds it gone.
+- **Privacy and safety:** accounts with a nickname only (the rules check the email claim); Everyone is opt-in; friends and Everyone never see email or the session list; only friends can invite; no chat anywhere; "Delete my data" also removes the profile, code, Everyone entry, friends on both sides, requests and invites. The Privacy & data screen explains what friends and Everyone see.
+- **Algorithms / APIs:** RTDB multi-path `update`, `runTransaction`, `onDisconnect`, `.info/connected`, security rules with `root` (checking other paths) and `auth.token.email`.
+- **Limits (say them in the viva):** no push notification for an invite (the friend must have the app open; push needs Cloud Functions on the paid plan); Everyone downloads the whole list, fine for a class but it needs paging at real scale; the invite expiry is checked with the phone's clock (a minute of difference is allowed); there is no block list, but a friend can be removed and Everyone is opt-in.
+- **Screenshots for the report:** Friends (code, request, friends list), Everyone with the switch, a student profile with the 7-day chart, the invite banner, the "Waiting for ..." screen.
+- **Tests:** FD1-FD12 (`test/friends_logic_test.dart`), N1/N3 updated for 4 tabs, rules checks R01-R50 (`tool/rules_check.mjs`). UAT tasks 96-103; tester sheet tasks 22-24.
+- **Testing method (new): local Firebase emulators.** Friends need two confirmed email accounts, and the rules are new, so nothing was tested on the real database. `flutter build web --dart-define=EMULATORS=true` makes the app talk to the Auth and Realtime Database emulators on this computer (`lib/main.dart`; normal builds never do). The same build was served on two ports (two origins = two separate signed-in students in one browser), with three test accounts made in the Auth emulator.
+
+### Checks after Phase 11 (4 Dec 2026)
+- `flutter analyze`: no issues. `flutter test`: 296/296 passed (284 before + FD1-FD12; N1 and N3 changed for 4 tabs).
+- Security rules on the Database emulator (`firebase emulators:exec --only database --project demo-study "node tool/rules_check.mjs"`): 50/50 checks passed (R01-R50: allowed and refused writes and reads for profiles, codes, Everyone, requests, friends, invites, presence, and the old queue rule).
+- Two-client test on the emulators (web release build, Amy and Bob):
+  - Amy's friend code (7PT FGW) was created on her first visit to Friends.
+  - Bob typed "7pt-fgw": "Request sent to Amy." Sending again: "You already sent Amy a request."
+  - Amy saw "Friend requests: Bob, wants to be friends" and tapped Accept. Both lists then showed the other as Online with the right streak (Bob 2, Amy 4).
+  - Bob's profile on Amy's phone: 2 days, best 2, 2 completed, 3h 20m, 100%, 1 of 5 badges, and bars of 100 on Wednesday and Thursday.
+  - Amy invited Bob (15 / 3). Amy saw "Waiting for Bob... 1:56". Bob's Friends tab showed the banner "Amy invites you to study". He tapped "Study together", and the same session opened on both (14:57 on Bob, 14:52 on Amy a few seconds later, the same weather "soft rain", each seeing the other's streak).
+  - Amy ended early: Bob got "Amy's lamp went out", and his history showed "15 / 3 session · Ended early".
+  - Amy's profile on Bob's phone then updated by itself to 83% finished.
+  - Amy turned on "Show me in Everyone" and appeared in Bob's Everyone list (Online, 4, friend icon).
+  - Bob invited Amy and she tapped "Not now": Bob saw "Amy can't study right now."
+  - Bob removed Amy ("Amy was removed from your friends."); the button became "Add friend".
+  - No errors in either console.
+- Not covered yet: the 2-minute expiry on screen, "Delete my data" from the app with friends (the rules for it passed R49), real phones, and the **real database: the new rules are NOT deployed yet** (needs the student's OK). Until then the Friends tab on the real app cannot save anything.
+
+## Phase 11.1-11.3: Buddy streak, smart matching, focus insights (4 Dec 2026)
+Asked by the student on 4 Dec 2026, after the supervisor said that more unique features give a higher mark. One small data-model change (history `partner`) and a new queue key; no rules change (the queue rule accepts any queue key, and users/{uid} is owner-only).
+
+### 11.1 Buddy streak with a friend
+- **Requirement:** builds on the Friends page and FR2/FR4 (streak). It targets the accountability reason in the survey (IR 3.4.3: 32.3% said "no external accountability"): a streak that belongs to two people is harder to break.
+- **Files and key names:** `lib/services/friends_logic.dart` (`buddyStreak`, `sessionsWith`, `togetherLabel`), `lib/models/history_entry.dart` (`partner`), `lib/services/history_service.dart` (`saveHistory` writes `partner`), `lib/screens/friends_screen.dart` (`StudentRow.together`), `lib/screens/student_profile_screen.dart` (chip under the name).
+- **How it works (plain English):** Every history entry now also stores the partner's anonymous uid (it stays private: only I can read my history). For a friend, the phone looks at MY history only and counts the days in a row on which I completed a session with that uid, counting back from today, or from yesterday if there is no session today yet. Unlike my own streak there are no rest nights: one day apart breaks it. The friends list shows "3 days together"; with no streak it shows "Studied together 2 times". Because both friends have the same sessions in their own history, both phones show the same number without sharing anything.
+- **Limit:** sessions saved before this change have no partner, so they do not count.
+
+### 11.2 Smart matching by "Working on"
+- **Requirement:** FR1 (pairing), improved: a partner doing the same kind of work (coding, revising...) is a better study companion, and the survey asked for "shared goal setting" (IR 3.4.5).
+- **Files and key names:** `lib/services/pairing_logic.dart` (`subjectWait`, `queueIdFor`, `shouldWiden`), `lib/services/pairing_service.dart` (`findPartner`, `cancelWaiting` and `clearMatch` take an optional `queueId`; new `leaveQueue`), `lib/screens/waiting_screen.dart` (`_widen`), `lib/models/session_extras.dart` (`intentDoing`).
+- **How it works (plain English):** The queue key now includes the kind of work: a student who chose "Code" on 25/5 waits in `queue/25-5_code` instead of `queue/25-5`. It is the same transaction and the same `decide()` as before, so two coders can never take the same slot. If nobody doing the same work comes within 30 seconds, the phone leaves that queue and joins the normal one for everyone on 25/5. Leaving is also a transaction. If my slot is already gone, someone took it a moment ago (we were matched), so the phone waits 3 seconds for the match before widening. A student with no "Working on" (or "Other") uses the normal queue at once, as before. The waiting screen says "Looking for someone who is also coding..." and counts down to the wider search.
+- **Limit (say it in the viva):** two students doing the same work who start more than 30 s apart can miss each other: the second one waits in the same-work queue while the first has already moved to the general one, and they meet when the second one widens (at most 30 s later).
+
+### 11.3 Focus insights on Journey
+- **Requirement:** FR4 (history) turned into advice; the "visible sense of progress" lesson from IR 2.3.7 and habit formation (IR 2.2.7).
+- **Files and key names:** `lib/services/insights_logic.dart` (`focusInsights`, `hourLabel`, `lengthLabel`), `lib/widgets/insights_card.dart` (`InsightsCard`), `lib/screens/history_screen.dart`.
+- **How it works (plain English):** After 3 completed sessions, Journey shows up to five sentences, all computed on the phone from my own history (nothing is stored):
+  - the 3-hour block of the day with the most focus minutes ("You focus most between 9 pm and midnight");
+  - the finish rate per session length, counting only lengths with at least 2 sessions ("You finish 100% of your 25 / 5 sessions, but only 33% of 50 / 10");
+  - my strongest weekday;
+  - the last 7 days compared with the 7 before;
+  - a tip naming the length I finish best, when it is at least 20 points better than another.
+  Before 3 sessions the card says how many are still needed.
+
+### Checks after Phase 11.1-11.3 (4 Dec 2026)
+- `flutter analyze`: no issues. `flutter test`: 308/308 passed (296 before + BS1-BS3, SM1-SM3, IN1-IN6 in `test/buddy_insights_match_test.dart`).
+- Two-client test on the emulators (web release build; Amy and Bob already friends with 3 sessions together on the last 3 days):
+  - **Buddy streak:** Bob's Friends list showed "Amy · Online · 3 days together" and Amy's showed the same for Bob.
+  - **Insights:** Amy's Journey showed five lines, all matching her seeded history:
+    - "You focus most between 9 pm and midnight."
+    - "You finish 100% of your 25 / 5 sessions, but only 33% of 50 / 10."
+    - "Your strongest day is Wednesday."
+    - "300% more focus than the week before."
+    - "Tip: 25 / 5 suits you best."
+  - **Smart matching, same work:** Amy chose Code + 15/3 and saw "Looking for someone who is also coding... in 28 s". Bob chose Code + 15/3 and the session opened at once on both, with "Code" under both lamps.
+  - **Smart matching, fallback:** Amy alone with Code + 15/3. At 0:32 her screen changed to "Looking for someone to study beside you...". The emulator database then had only `queue/15-3/waiting` = Amy (the coding queue was empty). Bob with no "Working on" picked 15/3 and was matched with her at once.
+- Bug found and fixed in this test: a friend whose profile cannot be read (not opened the app since this version) made the Friends list spin forever. Now the list shows the others and a note "1 profile is not available yet".
+
+## Full test before the freeze (4 Dec 2026, after Phase 11)
+- **Automated:**
+  - `flutter analyze`: no issues.
+  - `flutter test`: 308/308 passed.
+  - Security rules on the Database emulator (`tool/rules_check.mjs`): 50/50 passed.
+- **Release APK:** `flutter build apk --release` built `app-release.apk` (52.7 MB). One attempt failed while `flutter test` ran at the same moment; the second attempt, run alone, succeeded (same as on 29 Nov).
+- **Two students on the local emulators** (web release build, accounts Amy and Bob, friends, 3 earlier days together):
+  - **Matching, timer, names:** pairing on a custom 5 / 1 x1 worked. The timers matched (Bob 04:08, Amy 04:12 four seconds earlier). Each saw the other's nickname, streak (3) and the same window weather.
+  - **Quick messages:** both turned them on and Amy sent "Good luck!". Bob saw "Partner: Good luck!", and Amy's chips were greyed for 10 s.
+  - **Break and summary:** the break showed "On Break" and the breathing lights. The session completed on both: "You and Amy kept your lamps lit for 5 min", streak 4.
+  - **Check-in and thanks:** Bob chose "Finished it" and sent "Great focus"; Amy saw "Bob sent you: Great focus".
+  - **Buddy streak:** after the completed session, Friends showed "4 days together" on both phones. Bob's profile on Amy's phone showed "4 days together · 4 sessions" and today's bar.
+  - **Lamps lit:** a third account (Cat) on Home saw "2 lamps are lit right now" while Amy and Bob studied. Cat's Friends list showed Amy as "Studying now", with "Amy is studying now" on a disabled invite button.
+  - **Invite expiry:** Amy invited Bob and Bob did not answer. After 2 minutes Amy saw "No answer from Bob"; the database had no invite and no match pointer left.
+  - **Invite banner:** it showed on Bob's Home tab too. Bob accepted, the same session opened on both, and the timers matched.
+  - **Report:** Amy reported Bob ("Not studying"). Amy saw "Thanks for letting us know"; the report record was saved with reporter, reported, session and reason. Bob saw "Amy's lamp went out".
+  - **Everyone:** Bob switched "Show me in Everyone" on, and Amy's Everyone list showed him. Switched off, he disappeared at once.
+  - **Guest:** Friends showed "Study with friends / Create account"; Journey showed the empty state.
+- **Bug found and fixed:** "Delete my data" removed the profile, friends, history, presence and account, but the open tabs then published the profile again (with a new friend code), because deleting the history triggered the profile sync. Now `deleteSocialData` first stops publishing for that uid and waits for any publish in progress. Retested with a new account (Dan) on a new build: profile, code, friends on both sides, history, presence and Everyone entry were all gone afterwards.
+- **Android emulator (Pixel 7) with the new release APK on the real Firebase:**
+  - The intro, Welcome and guest sign-in worked.
+  - The 4-tab glass bar showed Home, Journey, Friends and Profile.
+  - Friends showed the guest gate; Journey showed "Complete 1 more session" in the insights card.
+  - **Cross-platform matching:** the phone chose Code + 15/3 ("Looking for someone who is also coding..."), widened after 30 s, and was matched with a web guest who also chose Code. Both showed "Code" and "a clear night", with timers 14:49 and 14:46 a few seconds apart. The web guest ended the session and the phone showed "Anonymous student's lamp went out".
+- **Known limits found in this test:**
+  - The invite banner shows only on the four tabs, not on top of a session or summary screen. An invite sent then is seen after returning to the tabs, if it has not expired.
+  - On the web, a background tab stops drawing, so its partner briefly shows "Anonymous student" or "Away from the app" until the tab is opened. Phones in the foreground do not have this.
+- **Not tested:** real phones; the Friends features on the real database (the new rules are not deployed yet).

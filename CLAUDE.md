@@ -9,7 +9,7 @@ This is a **Final Year Project (Part 2: implementation)** for a B.Sc. Computer S
 - Code must be simple, readable, commented, and **fully explainable by the student** (he will be questioned on it).
 - Every main feature must be **testable** and **documented for the report** (see sections 9 and 10).
 
-**Hard deadline: submission 16 December 2026.** Feature freeze: 6 December 2026. Do not add scope.
+**Hard deadline: submission 16 December 2026.** Feature freeze: 8 December 2026 (moved from 6 Dec for the Friends page, Phase 11). Do not add scope.
 
 ## 2. Stack
 - Flutter (stable, Dart) — targets: **Android (primary), Web/Chrome (for quick two-client testing)**, iOS only if it works for free.
@@ -34,9 +34,12 @@ This is a **Final Year Project (Part 2: implementation)** for a B.Sc. Computer S
 | P3 | Optional email account (guest-first) | Guest by default; upgrade = `linkWithCredential` (same uid, history kept); sign in/out, password reset, nickname, delete my data. Partner sees only nickname or "Anonymous student" |
 | P3 | Email verification (required) | Changed by the student on 28 Nov 2026 (was non-blocking). Link mail sent after `createAccount`; an email account is usable only once confirmed: "Check your email" (`verify_email_screen.dart`) after Create account, after Sign in and on start-up, with resend (60 s cooldown) and sign out. Create account asks for the password twice. Guests are not affected; rules unchanged |
 
+| P2 | Friends page (Phase 11) | Added on 4 Dec 2026 at the supervisor's request ("the app is too simple"); she approved the student's idea. 4th tab: Friends (friend code, requests, friends list) and Everyone (opt-in list); student profile with public numbers and last 7 days; invite a friend to study (in-app banner, no push). Accounts with a nickname only. Feature freeze moved to 8 Dec 2026. Changes IR 1.5.2 / 1.5.4: write it in the report as a supervisor-approved change |
+| P2 | Buddy streak, smart matching, focus insights (Phase 11.1-11.3) | Asked by the student on 4 Dec 2026 (supervisor: "more unique features, higher mark"). 11.1 days in a row with the same friend (history stores the partner uid). 11.2 same "Working on" matched first, everyone after 30 s (queue key `{presetId}_{intent}`). 11.3 Journey card of insights from my own history (best time, finish rate per length, best day, week trend, tip). Pure logic in friends_logic / pairing_logic / insights_logic |
+
 **Visual identity:** changed on 26 Nov 2026 (approved by the student) from the Figma Design System (Nunito, cream/coral) to the "Two Lamps" identity in `DESIGN.md` (ink/paper colours, Fraunces + DM Sans, Phosphor duotone icons). `DESIGN.md` overrides the Figma colours/fonts; read it before touching any screen.
 
-**Out of scope (do not build):** Google/social sign-in, public profiles, free chat, push notifications, leaderboards, payments, admin panel.
+**Out of scope (do not build):** Google/social sign-in, public profiles beyond the opt-in Friends page summary, free chat (also between friends), push notifications, leaderboards, payments, admin panel.
 
 ## 4. Folder structure
 ```
@@ -65,6 +68,8 @@ docs/
 ## 5. Firebase data model (Realtime Database)
 ```
 queue/{presetId}/waiting            -> { uid, joinedAt }      // ONE waiting slot per preset, or null
+queue/{presetId}_{intent}/waiting   -> same, smart matching (Phase 11.2): students with the same "Working on" wait
+                                    //   here first; after 30 s they move to queue/{presetId}. No rules change
 matches/{uid}                       -> sessionId              // written when a match is made; waiting user listens here
 sessions/{sessionId}
     members/{uidA}: true
@@ -89,13 +94,31 @@ sessions/{sessionId}
     kudos/{uid}:    steady | thanks | great                             // kudos I send; owner writes once; session members read
                                     //   (approved 26 Nov 2026, DESIGN.md section 9) writable only by that uid AND a
                                     //   session member, validated against the fixed list, write-once (!data.exists())
-users/{uid}/history/{sessionId}     -> { startedAt, focusMin, breakMin, cycles, completed: bool, intent?, outcome?, steady? }
+users/{uid}/history/{sessionId}     -> { startedAt, focusMin, breakMin, cycles, completed: bool, intent?, outcome?, steady?, partner? }
                                     //   steady = completed and nobody left the app (twin star)
+                                    //   partner = the other member's uid (Phase 11.1, buddy streak; private like the rest)
 users/{uid}/settings/quickDefault   -> bool   // starting value of the per-session FR5 switch (off unless set)
 reports/{reportId}                  -> { sessionId, reporterUid, reportedUid, reason, createdAt }
 lit/{uid}                           -> <server ms>   // "lamps lit now" (DESIGN.md 25, approved 28 Nov 2026): set when
                                     //   I open a session, removed when I leave or disconnect (onDisconnect).
                                     //   Owner writes only; any signed-in user reads; Home shows only the COUNT.
+// ---- Friends page (Phase 11, approved by the supervisor on 4 Dec 2026). ACCOUNT users only:
+// every social write needs auth.token.email. Rules checked on the local emulator (tool/rules_check.mjs).
+profiles/{uid}                      -> { name, code, public, since, streak, rests, lastDay, day, best, sessions,
+                                    //   completed, focusMin, finishPct, last7[7], badges }
+                                    //   public summary computed from MY history on my phone (never the history).
+                                    //   Owner writes. Read: owner, friends, someone I sent a request to, or anyone if public.
+codes/{CODE}                        -> { uid, name }   // friend code (6 chars, no 0/O/1/I/L); create-once by the owner;
+                                    //   one code readable at a time, no listing
+directory/{uid}                     -> true    // "Show me in Everyone" is on (off by default); any signed-in user lists it
+online/{uid}                        -> <server ms>    // app open; onDisconnect remove; re-set on .info/connected
+friendRequests/{toUid}/{fromUid}    -> { name, at }   // sender creates (not to self, not to a friend, not twice);
+                                    //   receiver reads; either deletes
+friends/{a}/{b}                     -> true    // written on Accept for both sides in one update, only while a request
+                                    //   between the two exists; either friend removes
+invites/{toUid}/{fromUid}           -> { name, focusMin, breakMin, cycles, at }   // friends only; lasts 2 min;
+                                    //   receiver reads all, sender reads own; accept/cancel race decided by a
+                                    //   transaction on this node; accepter creates the session + matches/{sender}
 ```
 `presetId` example: `"25-5"`, `"50-10"` (built-in), `"c40-8-3"` (custom, FR4: focus 5-120 step 5, break 1-30, cycles 1-8; the id contains all three values, so only identical settings are matched).
 
