@@ -5,7 +5,7 @@ Taken on 3 Dec 2026 from the release APK on an Android emulator (Pixel 7, 1080x2
 | File | Screen | Feature |
 |---|---|---|
 | 01_welcome.png | Welcome | Anonymous sign-in (guest-first) |
-| 02_home.png | Home | Duration presets, start matching |
+| 02_home.png | Home (retaken 4 Dec: 4-tab bar) | Duration presets, start matching, lamps lit now |
 | 03_custom_session.png | Custom session sheet | Custom durations (FR4) |
 | 04_waiting.png | Waiting | Pairing queue, cancel |
 | 05_session_focus_calm.png | Session (controls faded) | Synchronized timer, partner status |
@@ -17,10 +17,10 @@ Taken on 3 Dec 2026 from the release APK on an Android emulator (Pixel 7, 1080x2
 | 08b_partner_away.png | Session, break | Partner shown "Away from the app" (the web client was in a background tab) |
 | 09_summary.png | Summary | Session completed |
 | 10_summary_checkin_thanks.png | Summary (scrolled) | Check-in, thank-you, streak |
-| 11_home_after_session.png | Home after a session | Streak, last session, lamps lit count |
-| 12_journey.png | Journey | History + weekly chart |
-| 13_profile.png | Profile | Totals, best streak |
-| 13b_profile_badges.png | Profile (scrolled) | Night sky of sessions, badges, Settings link |
+| 11_home_after_session.png | Home with an account (retaken 4 Dec) | Streak (5 days), things in the room, last session, lamps lit count |
+| 12_journey.png | Journey (retaken 4 Dec) | Streak card, **focus insights** (Phase 11.3), weekly statistics |
+| 13_profile.png | Profile (retaken 4 Dec) | Account, totals, best streak, night sky |
+| 13b_profile_badges.png | Profile, scrolled (retaken 4 Dec) | Badges, display name, Settings link |
 | 14_create_account.png | Create account | Optional email account |
 | 15_end_session_dialog.png | End session dialog | End session early |
 | 16_report_sheet.png | Report a problem | Report partner (fixed reasons) |
@@ -31,3 +31,21 @@ Taken on 3 Dec 2026 from the release APK on an Android emulator (Pixel 7, 1080x2
 | 21_partner_left.png | Partner-left dialog | Partner ended the session (FR: partner-left handling) |
 
 Not captured: email verification ("Check your email"), because it needs a real email account; take it yourself with your own test email if you need it.
+
+## Phase 11 screens (taken 4 Dec 2026)
+
+Taken on the same Android emulator (Pixel 7, status bar fixed at 9:30, timezone Malaysia). The Friends screens need confirmed accounts, so this build talked to the **local Firebase emulators** (`--dart-define=EMULATORS=true`), never the real database. The students are test accounts with made-up names (Sara, Omar, Lina, Yousef, Noor). The second student (Omar) was a web client.
+
+| File | Screen | Feature |
+|---|---|---|
+| 22_friends_guest.png | Friends tab, guest | Friends need an account ("Study with friends", Create account) |
+| 23_friends.png | Friends tab | Friend code, a friend request (Accept / Decline), friends with status: "Studying now", "Online · 5 days together" (buddy streak, Phase 11.1) |
+| 24_everyone.png | Friends tab, Everyone | "Show me in Everyone" switch (off), listed students sorted by status and streak |
+| 25_student_profile.png | Student profile | Public numbers, "5 days together · 5 sessions", last 7 days chart, Invite to study, Remove friend |
+| 26_invite_length.png | Invite sheet | Choosing the session length for an invite |
+| 27_invite_waiting.png | Waiting for a friend | "Waiting for Omar...", 2-minute countdown, Cancel invite |
+| 28_invite_banner.png | Invite banner on Home | "Omar invites you to study" with Not now / Study together |
+| 29_friend_session.png | Session with a friend | The normal synchronized session, opened from an invite |
+| 30_smart_matching.png | Waiting with "Working on: Code" | Smart matching (Phase 11.2): "Looking for someone who is also coding..." and the countdown to the wider search |
+
+Note: screenshots 05-10 and 14-21 were taken on 3 Dec and are unchanged (those screens have no tab bar or did not change). 13_profile shows the test email `sara@test.local`.

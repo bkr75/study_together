@@ -23,7 +23,7 @@
 - **Still to do:**
   - UAT with real students.
   - Report (Chapter 4: redraw the UML with the new nodes and use cases from `docs/uml_facts.md`; excerpts 7-10 in `docs/code_excerpts.md`).
-  - New screenshots for the Friends screens.
+  - Screenshots: done on 4 Dec (`docs/screenshots/` 22-30 new; 02, 11, 12, 13, 13b retaken).
   - Real-phone test.
   - Submission on 16 Dec.
 - **Known limits:**
