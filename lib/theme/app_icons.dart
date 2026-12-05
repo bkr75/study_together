@@ -84,4 +84,6 @@ abstract final class AppIcons {
   static const everyone = PhosphorIconsDuotone.globeHemisphereWest;
   static const memberSince = PhosphorIconsDuotone.calendarBlank;
   static const performance = PhosphorIconsDuotone.chartBar;
+  static const listed = PhosphorIconsDuotone.eye; // shown in Everyone
+  static const unlisted = PhosphorIconsDuotone.eyeSlash; // hidden from Everyone
 }

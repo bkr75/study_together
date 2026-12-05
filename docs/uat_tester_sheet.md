@@ -78,8 +78,8 @@ Online version of this sheet (Google Form, one response per tester): https://doc
 
 | # | Task | Expected result | Actual result | Status | Full list |
 |---|---|---|---|---|---|
-| 22 | Tester B types Tester A's friend code on the Friends tab and sends a request; A accepts | Both see each other under "Friends" with status and streak | | | 97, 98 |
-| 23 | A switches on "Show me in Everyone"; B opens Everyone and taps A | A is listed; A's profile shows streak, totals and the last 7 days, but no email | | | 99, 100 |
+| 22 | Tester B taps + on the Friends tab, types Tester A's friend code and sends a request; A accepts | Both see each other under "Friends" with status and streak | | | 97, 98 |
+| 23 | A opens Everyone and taps "Show me"; B opens Everyone and taps A | A is listed; A's profile shows streak, totals and the last 7 days, but no email | | | 99, 100 |
 | 24 | A invites B to study (15 / 3); B taps "Study together" on the banner | The same session opens on both phones with the timer in sync | | | 101 |
 
 ## 3. Feedback form

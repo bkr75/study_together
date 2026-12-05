@@ -39,8 +39,11 @@ Taken on the same Android emulator (Pixel 7, status bar fixed at 9:30, timezone 
 | File | Screen | Feature |
 |---|---|---|
 | 22_friends_guest.png | Friends tab, guest | Friends need an account ("Study with friends", Create account) |
-| 23_friends.png | Friends tab | Friend code, a friend request (Accept / Decline), friends with status: "Studying now", "Online · 5 days together" (buddy streak, Phase 11.1) |
-| 24_everyone.png | Friends tab, Everyone | "Show me in Everyone" switch (off), listed students sorted by status and streak |
+| 23_friends.png | Friends tab (redesign 5 Dec) | People first: two requests folded into one row, friends with status ("Studying now", "Online · 5 days together", buddy streak), quick Invite button for the friend who is online, + button for adding a friend |
+| 23b_add_friend.png | "Add a friend" sheet | My friend code with Copy and Share, the box for a friend's code, Send friend request |
+| 23c_friends_empty.png | Friends tab, no friends yet | Empty state: two lamps, "Study with someone you know", Add a friend, Share my code |
+| 23d_friend_requests.png | Friends tab, requests opened | The folded requests row opened in place: Accept / Decline for each |
+| 24_everyone.png | Friends tab, Everyone (redesign 5 Dec) | "You are hidden · Show me" banner (opt-in, with a confirm dialog), listed students sorted by status and streak |
 | 25_student_profile.png | Student profile | Public numbers, "5 days together · 5 sessions", last 7 days chart, Invite to study, Remove friend |
 | 26_invite_length.png | Invite sheet | Choosing the session length for an invite |
 | 27_invite_waiting.png | Waiting for a friend | "Waiting for Omar...", 2-minute countdown, Cancel invite |

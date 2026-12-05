@@ -19,6 +19,7 @@
   - A full two-account test on the local emulators: the app runs against them with `--dart-define=EMULATORS=true`, and `firebase.json` has the emulator ports.
   - The Android release APK was tested on the emulator against the real Firebase.
   - A "Delete my data" bug (the profile was re-published after deletion) was found and fixed.
+- **5 Dec 2026, Phase 11.4:** Friends page redesigned for progressive disclosure at the student's request (+ button opens an "Add a friend" sheet with the code; requests fold into one row; quick Invite on online friends; empty state; Everyone "You are hidden · Show me" banner). No data or rules change. Details in `docs/report_notes.md` Phase 11.4.
 - **Freeze:** feature freeze moved to **8 Dec 2026**. UAT tasks 96-107 and tester sheet tasks 22-24 were added. The student must add tasks 22-24 to the live Google Form by hand.
 - **Still to do:**
   - UAT with real students.

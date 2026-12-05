@@ -121,14 +121,14 @@ Only **Account student** (confirmed email + nickname) can use these; a guest see
 
 | ID | Use case | Actor(s) | Screen / code | What it does | IR FR |
 |---|---|---|---|---|---|
-| UC34 | Share my friend code | Account student | Friends tab, code card (Copy / Share) | My 6-character code (created once by `publishProfile` → `_createCode`) | |
-| UC35 | Send a friend request | Account student, Database | Friends tab, "Friend's code" + Send, `lookupCode`, `sendRequest`; or "Add friend" on a profile | Code → owner; refused if it is my own code, already a friend, or already sent | |
-| UC36 | Answer a friend request | Account student, Database | Friends tab, Friend requests: Accept / Decline, `acceptRequest`, `declineRequest` | Accept writes both friend entries and deletes the request in one update | |
+| UC34 | Share my friend code | Account student | Friends tab, + button → "Add a friend" sheet (Copy / Share); also "Share my code" on the empty Friends page | My 6-character code (created once by `publishProfile` → `_createCode`) | |
+| UC35 | Send a friend request | Account student, Database | "Add a friend" sheet: "Friend's code" + Send, `lookupCode`, `sendRequest`; or "Add friend" on a profile | Code → owner; refused if it is my own code, already a friend, or already sent | |
+| UC36 | Answer a friend request | Account student, Database | Friends tab, top: one request shown with Accept / Decline; two or more folded into "N friend requests" that opens in place; `acceptRequest`, `declineRequest` | Accept writes both friend entries and deletes the request in one update | |
 | UC37 | View friends | Account student, Database | Friends segment, `watchFriendIds`, `watchProfiles` | Each friend: status (Studying now / Online / Offline), streak, "N days together" | |
-| UC38 | Show me in Everyone | Account student, Database | Everyone segment switch, `setPublic` | Off by default; adds/removes `directory/{uid}` and `profiles/{uid}/public` together | |
+| UC38 | Show me in Everyone | Account student, Database | Everyone segment: "Show me" on the "You are hidden" banner (confirm dialog) / "Hide me" under the list, `setPublic` | Off by default; adds/removes `directory/{uid}` and `profiles/{uid}/public` together | |
 | UC39 | Browse Everyone | Account student, Database | Everyone segment, `watchDirectory` | Students who switched it on, studying first, then by streak | |
 | UC40 | View a student's profile | Account student, Database | Student page, `watchProfile` | Streak, best, completed, total focus, finish %, badges, last 7 days chart, "days together" | |
-| UC41 | Invite a friend to study | Account student, Friend (secondary), Database | Student page → length sheet → "Waiting for ...", `sendInvite`, `cancelInvite` | Friends only; disabled while the friend is studying; expires after 2 minutes | |
+| UC41 | Invite a friend to study | Account student, Friend (secondary), Database | Student page, or the Invite button on an online friend's row in Friends → length sheet → "Waiting for ...", `sendInvite`, `cancelInvite` | Friends only; disabled while the friend is studying (the row button shows only while the friend is online); expires after 2 minutes | |
 | UC42 | Answer an invite | Account student, Database | Banner on any tab: "Study together" / "Not now", `acceptInvite`, `declineInvite` | Accept creates the session (same as pairing) and opens it on both phones | |
 | UC43 | Remove a friend | Account student, Database | Student page → "Remove friend" (confirm), `removeFriend` | Deletes both friend entries | |
 
