@@ -96,5 +96,54 @@ await expect('R49 A deletes profile, code, Everyone', 'A', 'PATCH', '', {
   'profiles/A': null, 'codes/AAAAAA': null, 'directory/A': null, 'online/A': null }, true);
 await expect('R50 existing rules still work: queue slot', 'G', 'PUT', 'queue/25-5/waiting', { uid: 'G', joinedAt: ts }, true);
 
+// ---- Phase 12 (5-6 Dec 2026): Study again, weekly pact, study hall ----------
+// Study again = the normal friend request between two students who sat in one
+// session (no new rules): B asks C, C accepts.
+await expect('R51 study again: B asks C', 'B', 'PUT', 'friendRequests/C/B', { name: 'Bob', at: ts }, true);
+await expect('R52 C accepts B', 'C', 'PATCH', '', {
+  'friends/C/B': true, 'friends/B/C': true, 'friendRequests/C/B': null, 'friendRequests/B/C': null }, true);
+
+// Weekly pact (pacts/{uidA_uidB}); B and C are friends now.
+const pact = (goal, by) => ({ goal, by, at: ts });
+await expect('R53 B sets a pact with friend C', 'B', 'PUT', 'pacts/B_C', pact(3, 'B'), true);
+await expect('R54 C reads it', 'C', 'GET', 'pacts/B_C', undefined, true);
+await expect('R55 A (outsider) cannot read it', 'A', 'GET', 'pacts/B_C', undefined, false);
+await expect('R56 A cannot write it', 'A', 'PUT', 'pacts/B_C', pact(1, 'A'), false);
+await expect('R57 goal 8 refused', 'B', 'PUT', 'pacts/B_C', pact(8, 'B'), false);
+await expect('R58 goal 0 refused', 'B', 'PUT', 'pacts/B_C', pact(0, 'B'), false);
+await expect('R59 goal 2.5 refused', 'B', 'PUT', 'pacts/B_C', pact(2.5, 'B'), false);
+await expect('R60 C cannot sign it as B', 'C', 'PUT', 'pacts/B_C', pact(4, 'B'), false);
+await expect('R61 extra field refused', 'B', 'PUT', 'pacts/B_C', { ...pact(3, 'B'), note: 'x' }, false);
+await expect('R62 C changes the goal', 'C', 'PUT', 'pacts/B_C', pact(5, 'C'), true);
+await expect('R63 not friends: no pact (A and B)', 'A', 'PUT', 'pacts/A_B', pact(2, 'A'), false);
+await expect('R64 a guest cannot make a pact', 'G', 'PUT', 'pacts/C_G', pact(2, 'G'), false);
+await expect('R65 C removes the pact', 'C', 'DELETE', 'pacts/B_C', undefined, true);
+await expect('R66 removing a friend also removes the pact (one update)', 'B', 'PATCH', '', {
+  'friends/B/C': null, 'friends/C/B': null, 'pacts/B_C': null }, true);
+
+// Study hall queue: hall/{presetId}/members/{uid} = joinedAt (at most 2 wait).
+const t0 = 1700000000000;
+await expect('R67 first student waits (a guest may too)', 'G', 'PUT', 'hall/25-5', { members: { G: t0 } }, true);
+await expect('R68 second joins, keeping the first', 'A', 'PUT', 'hall/25-5', { members: { G: t0, A: ts } }, true);
+await expect('R69 a node without "members" is refused', 'C', 'PUT', 'hall/25-5', { C: ts }, false);
+await expect('R70 cannot write a list without myself', 'C', 'PUT', 'hall/25-5', { members: { G: t0, X: 1 } }, false);
+await expect('R71 B cannot remove G\'s seat', 'B', 'DELETE', 'hall/25-5/members/G', undefined, false);
+await expect('R72 A removes own seat (G stays)', 'A', 'DELETE', 'hall/25-5/members/A', undefined, true);
+await expect('R73 the third student clears the queue', 'C', 'DELETE', 'hall/25-5', undefined, true);
+await expect('R74 seat value must be a number', 'B', 'PUT', 'hall/50-10', { members: { B: 'yes' } }, false);
+await expect('R75 unknown field refused', 'B', 'PUT', 'hall/50-10', { members: { B: t0 }, foo: 1 }, false);
+
+// A hall session has three members and the flag.
+const hallSession = (extra = {}) => ({ members: { A: true, B: true, C: true },
+  focusMin: 25, breakMin: 5, cycles: 4, startedAt: ts, status: 'active',
+  states: { A: 'studying', B: 'studying', C: 'studying' }, hall: true, ...extra });
+await expect('R76 B creates a hall session of three', 'B', 'PUT', 'sessions/h1', hallSession(), true);
+await expect('R77 hall flag must be true', 'B', 'PUT', 'sessions/h2', hallSession({ hall: 'yes' }), false);
+await expect('R78 member C reads it', 'C', 'GET', 'sessions/h1', undefined, true);
+await expect('R79 outsider G cannot read it', 'G', 'GET', 'sessions/h1', undefined, false);
+await expect('R80 C writes own lamp out (leaves)', 'C', 'PUT', 'sessions/h1/states/C', 'ended', true);
+await expect('R81 B cannot put C\'s lamp out', 'B', 'PUT', 'sessions/h1/states/C', 'ended', false);
+await expect('R82 match pointers for all three', 'B', 'PATCH', '', { 'matches/A': 'h1', 'matches/B': 'h1', 'matches/C': 'h1' }, true);
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

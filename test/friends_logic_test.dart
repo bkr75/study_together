@@ -15,6 +15,7 @@ HistoryEntry _h(DateTime at, {bool done = true, int focus = 25, int cycles = 4})
     );
 
 void main() {
+  studyAgainTests();
   group('friend codes', () {
     test('FD1: a new code has 6 characters from the safe alphabet', () {
       final r = Random(7);
@@ -152,5 +153,39 @@ void main() {
     expect(p.best, 0);
     expect(PublicProfile.fromMap('u2', {}).name, '');
     expect(PublicProfile.fromMap('u3', {'last7': [1, 2]}).last7, [1, 2, 0, 0, 0, 0, 0]);
+  });
+}
+
+// ---- Study again (Phase 12.1) ----------------------------------------------------
+
+void studyAgainTests() {
+  StudyAgain st({
+    bool completed = true,
+    String? partner = 'Sara',
+    String? me = 'Omar',
+    bool friends = false,
+    bool theyAsked = false,
+    bool sent = false,
+  }) =>
+      studyAgainState(
+        completed: completed,
+        partnerName: partner,
+        myName: me,
+        alreadyFriends: friends,
+        theyAsked: theyAsked,
+        sent: sent,
+      );
+
+  test('SA1: the card shows only after a full session between two nicknames', () {
+    expect(st(), StudyAgain.canAsk);
+    expect(st(completed: false), StudyAgain.hidden);
+    expect(st(partner: null), StudyAgain.hidden); // partner is a guest
+    expect(st(me: null), StudyAgain.hidden); // I am a guest
+  });
+
+  test('SA2: friends win, then "they asked", then "sent"', () {
+    expect(st(friends: true, theyAsked: true, sent: true), StudyAgain.friends);
+    expect(st(theyAsked: true, sent: true), StudyAgain.theyAsked);
+    expect(st(sent: true), StudyAgain.sent);
   });
 }

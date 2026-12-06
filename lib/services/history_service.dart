@@ -41,7 +41,9 @@ Future<void> saveHistory(String uid, String sessionId, SessionModel s,
       // by setMyOutcome with update(), after the check-in on Summary.
       if (s.intents[uid] != null) 'intent': s.intents[uid],
       // Twin star in the night sky: a full session where nobody left.
-      if (completed) 'steady': steadyFlame(s.members, s.awayCount),
-      // Buddy streak (Phase 11.1): who I studied with (anonymous uid).
-      if (s.partnerOf(uid) != null) 'partner': s.partnerOf(uid),
+      // (Not in a study hall: nobody's absences are tracked there.)
+      if (completed) 'steady': !s.hall && steadyFlame(s.members, s.awayCount),
+      // Buddy streak (Phase 11.1): who I studied with (anonymous uid). A hall
+      // has two others, so it counts for no one's buddy streak.
+      if (!s.hall && s.partnerOf(uid) != null) 'partner': s.partnerOf(uid),
     });

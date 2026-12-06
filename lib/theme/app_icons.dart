@@ -77,6 +77,7 @@ abstract final class AppIcons {
 
   // Friends page (Phase 11)
   static const friends = PhosphorIconsDuotone.usersThree;
+  static const hall = PhosphorIconsDuotone.usersThree; // study hall button
   static const addFriend = PhosphorIconsDuotone.userPlus;
   static const removeFriend = PhosphorIconsDuotone.userMinus;
   static const invite = PhosphorIconsDuotone.paperPlaneTilt;

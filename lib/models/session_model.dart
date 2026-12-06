@@ -22,8 +22,12 @@ class SessionModel {
   // DESIGN.md 17 (shared flame).
   final Map<String, int> awaySince; // uid -> server ms when they left the app
   final Map<String, int> awayCount; // uid -> absences that counted (> 10 s)
+  // Study hall (Phase 12.3): 3 students in one session. There is no single
+  // "partner", so the buddy streak and the twin star skip such sessions.
+  final bool hall;
 
   SessionModel({
+    this.hall = false,
     this.awaySince = const {},
     this.awayCount = const {},
     this.intents = const {},
@@ -46,6 +50,7 @@ class SessionModel {
   factory SessionModel.fromMap(Map data) {
     final started = data['startedAt'];
     return SessionModel(
+      hall: data['hall'] == true,
       intents: validPerUid(data['intents'], isIntent),
       outcomes: validPerUid(data['outcomes'], isOutcome),
       kudos: validPerUid(data['kudos'], isKudos),

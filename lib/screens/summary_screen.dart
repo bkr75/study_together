@@ -7,6 +7,8 @@ import '../models/preset.dart';
 import '../models/session_extras.dart';
 import '../models/session_model.dart';
 import '../services/flame_logic.dart';
+import '../services/friends_logic.dart';
+import '../services/friends_service.dart';
 import '../services/history_service.dart';
 import '../services/motion_settings.dart';
 import '../services/save_prompt.dart';
@@ -114,9 +116,29 @@ class _SummaryScreenState extends State<SummaryScreen>
   String? _outcome; // chosen here (shown at once, saved in the background)
   String? _kudos; // sent here
 
+  // "Study again?" (Phase 12.1): am I already friends with them, did they ask
+  // me, did I ask. Only watched when the card can show at all.
+  Set<String> _friendIds = {};
+  Set<String> _askedMe = {};
+  bool _sent = false;
+  bool _askBusy = false;
+  final _askSubs = <StreamSubscription>[];
+
   @override
   void initState() {
     super.initState();
+    final partnerUid = widget.session.partnerOf(_uid);
+    if (widget.completed &&
+        partnerUid != null &&
+        widget.session.names[partnerUid] != null &&
+        widget.session.names[_uid] != null) {
+      _askSubs.add(watchFriendIds(_uid).listen((f) {
+        if (mounted) setState(() => _friendIds = f);
+      }, onError: (Object _) {}));
+      _askSubs.add(watchRequests(_uid).listen((r) {
+        if (mounted) setState(() => _askedMe = {for (final x in r) x.fromUid});
+      }, onError: (Object _) {}));
+    }
     // Guests only, after a completed session, once per install (local flag).
     takeSaveBanner(
       guest: FirebaseAuth.instance.currentUser?.isAnonymous ?? false,
@@ -143,8 +165,34 @@ class _SummaryScreenState extends State<SummaryScreen>
     });
   }
 
+  /// One tap: ask them (or accept if they asked me first). The names are the
+  /// nicknames both of us already shared in the session.
+  Future<void> _studyAgain(String partnerUid, bool accept) async {
+    if (_askBusy) return;
+    final myName = widget.session.names[_uid]!;
+    setState(() => _askBusy = true);
+    try {
+      accept
+          ? await acceptRequest(_uid, partnerUid)
+          : await sendRequest(_uid, myName, partnerUid);
+      AppHaptics.sent();
+      if (mounted) setState(() => _sent = true);
+    } catch (e) {
+      debugPrint('study again failed: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('Could not send the request. Try again.')));
+      }
+    } finally {
+      if (mounted) setState(() => _askBusy = false);
+    }
+  }
+
   @override
   void dispose() {
+    for (final s in _askSubs) {
+      s.cancel();
+    }
     _sub?.cancel();
     _histSub?.cancel();
     _star.dispose();
@@ -201,6 +249,70 @@ class _SummaryScreenState extends State<SummaryScreen>
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
           content: Text('Your thank-you was not sent. Try again.')));
     });
+  }
+
+  /// The card under the thank-you. Empty list = nothing to show.
+  List<Widget> _studyAgainCard(
+      String? partnerUid, String? partner, String? myName) {
+    final state = studyAgainState(
+      completed: widget.completed,
+      partnerName: partner,
+      myName: myName,
+      alreadyFriends: partnerUid != null && _friendIds.contains(partnerUid),
+      theyAsked: partnerUid != null && _askedMe.contains(partnerUid),
+      sent: _sent,
+    );
+    if (state == StudyAgain.hidden || partnerUid == null) return const [];
+    final muted = AppText.caption.copyWith(color: mutedOf(context));
+    final (title, body) = switch (state) {
+      StudyAgain.friends => (
+          'You and $partner are friends',
+          'Find them on the Friends tab and invite them to study any time.'
+        ),
+      StudyAgain.sent => (
+          'Request sent to $partner',
+          'If they accept, you can invite each other to study.'
+        ),
+      StudyAgain.theyAsked => (
+          '$partner would like to study with you again',
+          'Accept to become friends and invite each other any time.'
+        ),
+      _ => (
+          'Study with $partner again?',
+          'Add them as a friend. They only see your nickname, and they can say no.'
+        ),
+    };
+    return [
+      const SizedBox(height: 20),
+      Container(
+        padding: const EdgeInsets.all(16),
+        decoration: cardDecoration(context),
+        child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(title, style: AppText.bodyLarge),
+              ),
+              const SizedBox(height: 4),
+              Text(body, style: muted),
+              if (state == StudyAgain.canAsk ||
+                  state == StudyAgain.theyAsked) ...[
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  icon: const PhosphorIcon(AppIcons.addFriend, size: 20),
+                  label: Text(state == StudyAgain.theyAsked
+                      ? 'Accept $partner'
+                      : 'Add $partner as a friend'),
+                  onPressed: _askBusy
+                      ? null
+                      : () => _studyAgain(
+                          partnerUid, state == StudyAgain.theyAsked),
+                ),
+              ],
+            ]),
+      ),
+    ];
   }
 
   @override
@@ -309,6 +421,8 @@ class _SummaryScreenState extends State<SummaryScreen>
                         text: kudosLabels[received]!),
                   ),
           ),
+          // Study again? (Phase 12.1): a stranger becomes a friend, by choice.
+          ..._studyAgainCard(partnerUid, partner, s.names[_uid]),
           // Numbers only for a full session: they come straight from the
           // session settings, nothing has to be estimated.
           if (done) ...[

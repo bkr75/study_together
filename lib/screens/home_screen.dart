@@ -15,6 +15,7 @@ import '../theme/app_haptics.dart';
 import '../widgets/custom_preset_dialog.dart';
 import '../widgets/desk_scene.dart';
 import '../widgets/ui.dart';
+import 'hall_wait_screen.dart';
 import 'history_screen.dart';
 import 'main_tabs.dart';
 import 'waiting_screen.dart';
@@ -305,13 +306,29 @@ class _HomeScreenState extends State<HomeScreen> {
                           24,
                           tabBottomInset(context),
                         ),
-                        child: SizedBox(
-                          width: double.infinity,
-                          child: FilledButton(
-                            onPressed: _light,
-                            child: const Text('Light your lamp'),
+                        // The main button, and a quiet second way to study:
+                        // a hall of three (Phase 12.3), same length chosen above.
+                        child: Row(children: [
+                          Expanded(
+                            child: FilledButton(
+                              onPressed: _light,
+                              child: const Text('Light your lamp'),
+                            ),
                           ),
-                        ),
+                          const SizedBox(width: 8),
+                          Semantics(
+                            button: true,
+                            label: 'Study hall: three students, one session',
+                            excludeSemantics: true,
+                            child: OutlinedButton.icon(
+                              icon: const PhosphorIcon(AppIcons.hall, size: 20),
+                              label: const Text('Hall'),
+                              onPressed: () => Navigator.push(
+                                  context,
+                                  inkRoute(HallWaitScreen(preset: _selected))),
+                            ),
+                          ),
+                        ]),
                       ),
                     ),
                   ],

@@ -11,6 +11,7 @@ import '../services/friends_service.dart';
 import '../services/history_logic.dart';
 import '../services/history_service.dart';
 import '../services/lit_service.dart';
+import '../services/pact_logic.dart';
 import '../theme/app_haptics.dart';
 import '../theme/app_icons.dart';
 import '../theme/app_theme.dart';
@@ -43,6 +44,7 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
   late final _friends = watchFriendIds(_me.uid);
   late final _lit = watchLit().handleError((Object _) {});
   late final _online = watchOnline().handleError((Object _) {});
+  late final _pact = watchPact(_me.uid, widget.uid).handleError((Object _) {});
   bool _busy = false;
   // Buddy streak (Phase 11.1): from MY history only.
   List<HistoryEntry> _myHistory = const [];
@@ -94,6 +96,25 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
       if (mounted) _snack('${p.name} was removed from your friends.');
     } catch (_) {
       if (mounted) _snack('Could not remove. Try again.');
+    }
+  }
+
+  Future<void> _setPact(PublicProfile p, int? current) async {
+    final goal = await showPactGoalSheet(context, p.name, current);
+    if (goal == null || !mounted) return;
+    try {
+      await setPact(_me.uid, p.uid, goal);
+      AppHaptics.select();
+    } catch (_) {
+      if (mounted) _snack('Could not save the pact. Try again.');
+    }
+  }
+
+  Future<void> _clearPact(PublicProfile p) async {
+    try {
+      await clearPact(_me.uid, p.uid);
+    } catch (_) {
+      if (mounted) _snack('Could not remove the pact. Try again.');
     }
   }
 
@@ -238,6 +259,17 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
         WeekChart(week, today: now),
         const SizedBox(height: 28),
         if (!me && friend) ...[
+          StreamBuilder<Pact?>(
+            stream: _pact,
+            builder: (context, snap) => _PactCard(
+              name: p.name,
+              pact: snap.data,
+              progress: pactProgress(_myHistory, p.uid, now),
+              onSet: () => _setPact(p, snap.data?.goal),
+              onClear: () => _clearPact(p),
+            ),
+          ),
+          const SizedBox(height: 16),
           FilledButton.icon(
             // Someone in a session cannot take an invite (it would wait for
             // two minutes and expire), so wait until they finish.
@@ -263,6 +295,133 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
     );
   }
 }
+
+/// Weekly pact (Phase 12.2): the goal both friends share and the sessions
+/// finished together since Monday, as lit lamps (a number is also spoken).
+class _PactCard extends StatelessWidget {
+  final String name;
+  final Pact? pact;
+  final int progress;
+  final VoidCallback onSet;
+  final VoidCallback onClear;
+  const _PactCard(
+      {required this.name,
+      required this.pact,
+      required this.progress,
+      required this.onSet,
+      required this.onClear});
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = AppText.caption.copyWith(color: mutedOf(context));
+    final goal = pact?.goal;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: cardDecoration(context),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Semantics(
+            header: true,
+            child: const Text('Weekly pact', style: AppText.bodyLarge)),
+        const SizedBox(height: 4),
+        if (goal == null) ...[
+          Text(
+              'Pick how many sessions you two finish together this week. '
+              'You both see the same count.',
+              style: muted),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            icon: const PhosphorIcon(AppIcons.cycles, size: 20),
+            label: const Text('Set a weekly goal'),
+            onPressed: onSet,
+          ),
+        ] else ...[
+          Text('You and $name · ${pactLine(progress, goal)}', style: muted),
+          const SizedBox(height: 12),
+          // One lamp per session of the goal; the finished ones are lit.
+          Semantics(
+            label: '${pactLine(progress, goal)} with $name',
+            excludeSemantics: true,
+            child: Wrap(spacing: 10, runSpacing: 8, children: [
+              for (var i = 0; i < goal; i++)
+                PhosphorIcon(AppIcons.lamp,
+                    size: 28,
+                    color: i < progress ? AppColors.lamp : mutedOf(context),
+                    duotoneSecondaryColor:
+                        i < progress ? AppColors.star : mutedOf(context),
+                    duotoneSecondaryOpacity: i < progress ? 1 : 0.4),
+            ]),
+          ),
+          const SizedBox(height: 8),
+          Text(pactToGo(progress, goal) ?? 'Well done, you kept it.',
+              style: AppText.body),
+          const SizedBox(height: 8),
+          Row(children: [
+            TextButton(onPressed: onSet, child: const Text('Change goal')),
+            TextButton(onPressed: onClear, child: const Text('Remove')),
+          ]),
+        ],
+      ]),
+    );
+  }
+}
+
+/// 1 to 7 sessions a week. Returns the chosen number, or null if closed.
+Future<int?> showPactGoalSheet(
+        BuildContext context, String name, int? current) =>
+    showModalBottomSheet<int>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheet) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text('Weekly pact', style: AppText.h2),
+              const SizedBox(height: 4),
+              Text(
+                  'How many sessions will you and $name finish together '
+                  'this week? Either of you can change it.',
+                  style: AppText.bodySmall.copyWith(color: mutedOf(sheet))),
+              const SizedBox(height: 16),
+              Wrap(spacing: 10, runSpacing: 10, children: [
+                for (var n = pactMinGoal; n <= pactMaxGoal; n++)
+                  Semantics(
+                    button: true,
+                    selected: n == current,
+                    label: '$n session${n == 1 ? '' : 's'} a week',
+                    excludeSemantics: true,
+                    child: InkWell(
+                      customBorder: const CircleBorder(),
+                      onTap: () => Navigator.pop(sheet, n),
+                      child: Container(
+                        width: 52,
+                        height: 52,
+                        alignment: Alignment.center,
+                        decoration: ShapeDecoration(
+                          color:
+                              n == current ? AppColors.lamp : Colors.transparent,
+                          shape: CircleBorder(
+                              side: BorderSide(
+                                  color: n == current
+                                      ? AppColors.lamp
+                                      : AppColors.mutedOnDark)),
+                        ),
+                        child: Text('$n',
+                            style: AppText.label.copyWith(
+                                color: n == current
+                                    ? AppColors.ink
+                                    : AppColors.star)),
+                      ),
+                    ),
+                  ),
+              ]),
+            ],
+          ),
+        ),
+      ),
+    );
 
 /// "2 days together · 5 sessions", or just "Studied together twice".
 String _togetherText(String label, int sessions) => label.endsWith('together')

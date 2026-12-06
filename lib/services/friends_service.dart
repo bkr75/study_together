@@ -6,6 +6,7 @@ import '../models/preset.dart';
 import '../models/public_profile.dart';
 import 'database_provider.dart';
 import 'friends_logic.dart';
+import 'pact_logic.dart';
 import 'pairing_service.dart';
 
 // Friends page (Phase 11). Data model in CLAUDE.md section 5, rules in
@@ -235,7 +236,26 @@ Future<void> declineRequest(String me, String from) =>
 Future<void> removeFriend(String me, String other) => database.ref().update({
       'friends/$me/$other': null,
       'friends/$other/$me': null,
+      'pacts/${pactId(me, other)}': null, // a pact needs a friendship
     });
+
+// ---- Weekly pact (Phase 12.2) ---------------------------------------------------
+
+/// The pact between me and a friend, live (null = none).
+Stream<Pact?> watchPact(String me, String friend) =>
+    database.ref('pacts/${pactId(me, friend)}').onValue.map((e) {
+      final v = e.snapshot.value;
+      if (v is! Map || !validPactGoal(v['goal'])) return null;
+      return Pact(v['goal'] as int, (v['by'] as String?) ?? '');
+    });
+
+/// Sets or changes the weekly goal (either friend may).
+Future<void> setPact(String me, String friend, int goal) =>
+    database.ref('pacts/${pactId(me, friend)}').set(
+        {'goal': goal, 'by': me, 'at': ServerValue.timestamp});
+
+Future<void> clearPact(String me, String friend) =>
+    database.ref('pacts/${pactId(me, friend)}').remove();
 
 // ---- Invites -------------------------------------------------------------------
 
@@ -349,6 +369,7 @@ Future<void> deleteSocialData(String uid) async {
     for (final f in friends) ...{
       'friends/$uid/${f.key}': null,
       'friends/${f.key}/$uid': null,
+      'pacts/${pactId(uid, f.key!)}': null,
     },
     for (final r in requests) 'friendRequests/$uid/${r.key}': null,
     for (final i in invites) 'invites/$uid/${i.key}': null,

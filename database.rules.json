@@ -20,6 +20,28 @@
       }
     },
 
+    // Study hall queue (Phase 12.3): hall/{presetId}/members/{uid} = joinedAt.
+    // The app keeps at most 2 waiting (hallSize - 1 in hall_logic.dart): the
+    // third student starts the session and clears the node in the same
+    // transaction. The rules cannot count children, so they only require that
+    // a write which leaves the node standing includes the writer's own seat;
+    // a write that removes a seat is granted by the member rule (a seat can
+    // only be removed by its own student); anyone may clear the whole node.
+    "hall": {
+      "$presetId": {
+        ".read": "auth != null",
+        ".write": "auth != null && (!newData.exists() || newData.child('members').child(auth.uid).exists())",
+        ".validate": "!newData.exists() || newData.hasChild('members')",
+        "members": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.isNumber()"
+          }
+        },
+        "$other": { ".validate": false }
+      }
+    },
+
     "matches": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
@@ -126,6 +148,22 @@
       }
     },
 
+    // Weekly pact (Phase 12.2): pacts/{uidA_uidB} = { goal 1..7, by, at }.
+    // The key is the two uids joined by "_" (uids have no underscore), so the
+    // rules can tell who the pair is: only those two read it, and only while
+    // they are friends (and have an account) can they set it. Either removes it.
+    "pacts": {
+      "$pair": {
+        ".read": "auth != null && ($pair.beginsWith(auth.uid + '_') || $pair.endsWith('_' + auth.uid))",
+        ".write": "auth != null && ($pair.beginsWith(auth.uid + '_') || $pair.endsWith('_' + auth.uid)) && (!newData.exists() || (auth.token.email != null && root.child('friends').child(auth.uid).child($pair.replace(auth.uid + '_', '').replace('_' + auth.uid, '')).exists()))",
+        ".validate": "newData.hasChildren(['goal', 'by', 'at']) && newData.child('by').val() === auth.uid",
+        "goal": { ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 7" },
+        "by": { ".validate": "newData.isString()" },
+        "at": { ".validate": "newData.isNumber() && newData.val() <= now" },
+        "$other": { ".validate": false }
+      }
+    },
+
     // invites/{to}/{from}: friends only. The receiver reads all of theirs;
     // the sender reads (and watches) only their own. Either removes it.
     "invites": {
@@ -160,6 +198,7 @@
         "breakMin": { ".validate": "newData.isNumber()" },
         "cycles": { ".validate": "newData.isNumber()" },
         "startedAt": { ".validate": "newData.isNumber()" },
+        "hall": { ".validate": "newData.val() === true" },
 
         "status": {
           ".write": "auth != null && data.parent().child('members').child(auth.uid).exists()",

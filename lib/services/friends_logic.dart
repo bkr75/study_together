@@ -195,6 +195,38 @@ String? togetherLabel(List<HistoryEntry> history, String partner, DateTime now) 
   return n == 1 ? 'Studied together once' : 'Studied together $n times';
 }
 
+// ---- Study again (Phase 12.1) ----------------------------------------------------
+
+/// What the "Study again?" card on Summary shows after a session with someone.
+enum StudyAgain {
+  hidden, // nothing to offer
+  canAsk, // "Add Sara as a friend"
+  sent, // my request is waiting
+  theyAsked, // they asked me first: one tap accepts
+  friends, // already friends
+}
+
+/// The card appears only after a FULL session with a partner who has a
+/// nickname (account users only; guests cannot use the Friends page) and only
+/// if I have one too. Reported sessions never reach Summary, so a reported
+/// student is never offered.
+StudyAgain studyAgainState({
+  required bool completed,
+  required String? partnerName,
+  required String? myName,
+  required bool alreadyFriends,
+  required bool theyAsked,
+  required bool sent,
+}) {
+  if (!completed || partnerName == null || myName == null) {
+    return StudyAgain.hidden;
+  }
+  if (alreadyFriends) return StudyAgain.friends;
+  if (theyAsked) return StudyAgain.theyAsked;
+  if (sent) return StudyAgain.sent;
+  return StudyAgain.canAsk;
+}
+
 // ---- Invites -----------------------------------------------------------------
 
 /// An invite to study lasts two minutes; after that it is ignored.
