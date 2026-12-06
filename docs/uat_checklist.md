@@ -216,3 +216,20 @@ Use a test email address you can open. The Email/Password sign-in method must be
 | 107 | Focus insights | With fewer than 3 finished sessions Journey says how many more are needed. After 3 or more it shows lines such as the best time of day and the finish rate per length, matching the tester's own history | | |
 
 Note (4 Dec 2026): a friend's invite appears only while the friend is on one of the four tabs (Home, Journey, Friends, Profile); during a session or on the summary it is not shown. In UAT task 101 the invited tester must be on a tab.
+
+## 14. Phase 12 (6 Dec 2026: study again, weekly pact, study hall)
+
+| # | Task | Expected result | Actual result | Status |
+|---|---|---|---|---|
+| 108 | Study again | Two testers with accounts and nicknames finish a session matched by chance (not friends). On Summary a card "Study with <name> again?" appears. Tester A taps "Add <name> as a friend": the card changes to "Request sent". Tester B (on the Summary or later on the Friends tab) sees the request and accepts | | |
+| 109 | Study again is offered only when it makes sense | After a session that ended early, or with a guest, the card does not appear. When B asked first, A's card says so and the button reads "Accept <name>" | | |
+| 110 | Set a weekly pact | Two friends: open the other's profile > "Set a weekly goal" > pick 3. Both phones show "Weekly pact" with 3 lamps and "0 of 3 this week" | | |
+| 111 | Pact progress | The two friends finish one session together (invite or matched): both phones show the same "1 of 3 this week" with one lamp lit. Finishing the goal shows "Pact kept" | | |
+| 112 | Change and remove a pact | Either friend taps "Change goal" (the other sees the new number) or "Remove" (the card goes back to "Set a weekly goal" on both). Removing the friend also removes the pact | | |
+| 113 | Study hall: waiting | Three testers pick the same length on Home and tap "Hall". Each waiting screen shows "N of 3 here" and a lamp lights as a student sits down | | |
+| 114 | Study hall: running | When the third taps, all three open the same session with three lamps, the 3-2-1 and the same timer. "2 others studying with you" is shown | | |
+| 115 | Study hall: one leaves | One tester taps "Leave the hall" (confirm): their lamp goes out on the other two phones and the session carries on. When the other two also leave, the last one is told the other lamps went out | | |
+| 116 | Study hall: finish | Three testers finish a full hall: all three see "You and 2 others kept your lamps lit for N min." and the session is in History | | |
+| 117 | Study hall: report | In a hall, "Report a problem" asks who and why; after sending, the reporter leaves the hall and "Thanks for letting us know" opens | | |
+
+Note: tasks 113-117 need three testers on three phones at the same time (the hall starts with three students on the same length).

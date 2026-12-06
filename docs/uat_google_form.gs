@@ -60,7 +60,10 @@ function createUatForm() {
     ['E. Account (one tester at a time)', 21, 'Settings > Privacy & data > Delete my data (enter the password)', 'Welcome opens; signing in with that email no longer works'],
     ['F. Friends (both testers, with accounts)', 22, "Tester B taps + on the Friends tab, types Tester A's friend code and sends a request; A accepts", 'Both see each other under "Friends" with status and streak'],
     ['F. Friends (both testers, with accounts)', 23, 'A opens Everyone and taps "Show me"; B opens Everyone and taps A', "A is listed; A's profile shows streak, totals and the last 7 days, but no email"],
-    ['F. Friends (both testers, with accounts)', 24, 'A invites B to study (15 / 3); B taps "Study together" on the banner', 'The same session opens on both phones with the timer in sync']
+    ['F. Friends (both testers, with accounts)', 24, 'A invites B to study (15 / 3); B taps "Study together" on the banner', 'The same session opens on both phones with the timer in sync'],
+    ['F. Friends (both testers, with accounts)', 25, 'After a session you were matched into (not friends), tap "Add <name> as a friend" on the summary; the other accepts', 'Both see each other under "Friends"'],
+    ['F. Friends (both testers, with accounts)', 26, "On a friend's profile tap \"Set a weekly goal\" and pick 3; finish one session together", 'Both phones show the same "1 of 3 this week"'],
+    ['F. Friends (both testers, with accounts)', 27, 'Three testers: same length on Home, all tap "Hall"; one leaves during the session', "All three sit in one session with three lamps; the leaver's lamp goes out for the others and they carry on"]
   ];
   var lastSection = '';
   tasks.forEach(function (t) {

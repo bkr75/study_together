@@ -36,6 +36,7 @@ This is a **Final Year Project (Part 2: implementation)** for a B.Sc. Computer S
 
 | P2 | Friends page (Phase 11) | Added on 4 Dec 2026 at the supervisor's request ("the app is too simple"); she approved the student's idea. 4th tab: Friends (friend code, requests, friends list) and Everyone (opt-in list); student profile with public numbers and last 7 days; invite a friend to study (in-app banner, no push). Accounts with a nickname only. Feature freeze moved to 8 Dec 2026. Changes IR 1.5.2 / 1.5.4: write it in the report as a supervisor-approved change |
 | P2 | Buddy streak, smart matching, focus insights (Phase 11.1-11.3) | Asked by the student on 4 Dec 2026 (supervisor: "more unique features, higher mark"). 11.1 days in a row with the same friend (history stores the partner uid). 11.2 same "Working on" matched first, everyone after 30 s (queue key `{presetId}_{intent}`). 11.3 Journey card of insights from my own history (best time, finish rate per length, best day, week trend, tip). Pure logic in friends_logic / pairing_logic / insights_logic |
+| P2 | Study again, weekly pact, study hall (Phase 12) | Asked by the student on 6 Dec 2026 ("do all three") after the supervisor wanted stronger features. 12.1 after a full session the Summary offers a friend request to a partner with a nickname (existing rules). 12.2 weekly goal of 1-7 sessions together with a friend, progress counted from each phone's own history (`pacts/{uidA_uidB}`). 12.3 study hall: three students in one session (`hall/{presetId}` queue, `sessions/{id}/hall: true`), own screens, the two-person session is unchanged. Pure logic in friends_logic / pact_logic / hall_logic |
 
 **Visual identity:** changed on 26 Nov 2026 (approved by the student) from the Figma Design System (Nunito, cream/coral) to the "Two Lamps" identity in `DESIGN.md` (ink/paper colours, Fraunces + DM Sans, Phosphor duotone icons). `DESIGN.md` overrides the Figma colours/fonts; read it before touching any screen.
 
@@ -119,6 +120,13 @@ friends/{a}/{b}                     -> true    // written on Accept for both sid
 invites/{toUid}/{fromUid}           -> { name, focusMin, breakMin, cycles, at }   // friends only; lasts 2 min;
                                     //   receiver reads all, sender reads own; accept/cancel race decided by a
                                     //   transaction on this node; accepter creates the session + matches/{sender}
+// ---- Phase 12 (6 Dec 2026) ----
+pacts/{uidA_uidB}                   -> { goal 1..7, by, at }   // weekly pact; key = the two uids sorted, joined by "_";
+                                    //   only the two read it, only while friends (account users) set it, either removes it.
+                                    //   Progress is NOT stored: each phone counts it from its own history (partner uid)
+hall/{presetId}/members/{uid}       -> joinedAt  // study hall queue: at most 2 waiting (hallSize - 1); the third student's
+                                    //   transaction clears it and writes the session + matches/{uid} for all three
+sessions/{id}/hall                  -> true      // a hall session has 3 members; leaving sets only states/{uid} = ended
 ```
 `presetId` example: `"25-5"`, `"50-10"` (built-in), `"c40-8-3"` (custom, FR4: focus 5-120 step 5, break 1-30, cycles 1-8; the id contains all three values, so only identical settings are matched).
 

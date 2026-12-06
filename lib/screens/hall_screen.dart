@@ -139,8 +139,8 @@ class _HallScreenState extends State<HallScreen> {
       icon: AppIcons.partnerLeft,
       background: AppColors.seaglassSoft,
       title: 'The other lamps went out. Yours is still lit.',
-      body: 'Everyone else left or lost their connection. You can finish '
-          'here, or sit down in another hall.',
+      body: 'Everyone else left or lost their connection. You can join '
+          'another hall or go back home.',
       actions: (ctx) => [
         FilledButton(
             onPressed: () => findNewHall(context, s),
@@ -300,7 +300,8 @@ class _HallScreenState extends State<HallScreen> {
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          for (final m in s.members)
+          // Me first, then the others: every phone shows "You" on the left.
+          for (final m in [_uid, ...s.members.where((x) => x != _uid)])
             LampWidget(
               state: m == _uid
                   ? myState

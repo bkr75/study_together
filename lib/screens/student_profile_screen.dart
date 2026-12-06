@@ -385,7 +385,12 @@ Future<int?> showPactGoalSheet(
                   'this week? Either of you can change it.',
                   style: AppText.bodySmall.copyWith(color: mutedOf(sheet))),
               const SizedBox(height: 16),
-              Wrap(spacing: 10, runSpacing: 10, children: [
+              // A grid of four columns (4 + 3), centred: seven round buttons
+              // of 52 dp never fit one row on a phone.
+              Center(
+                  child: SizedBox(
+                      width: 4 * 52 + 3 * 12,
+                      child: Wrap(spacing: 12, runSpacing: 12, children: [
                 for (var n = pactMinGoal; n <= pactMaxGoal; n++)
                   Semantics(
                     button: true,
@@ -416,7 +421,7 @@ Future<int?> showPactGoalSheet(
                       ),
                     ),
                   ),
-              ]),
+              ]))),
             ],
           ),
         ),

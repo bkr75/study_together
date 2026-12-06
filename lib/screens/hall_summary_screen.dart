@@ -46,7 +46,7 @@ class HallSummaryScreen extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              for (final m in s.members)
+              for (final m in [myUid, ...s.members.where((x) => x != myUid)])
                 LampWidget(
                   state: completed || m == myUid ? 'studying' : 'break',
                   isMine: m == myUid,

@@ -131,6 +131,10 @@ Only **Account student** (confirmed email + nickname) can use these; a guest see
 | UC41 | Invite a friend to study | Account student, Friend (secondary), Database | Student page, or the Invite button on an online friend's row in Friends → length sheet → "Waiting for ...", `sendInvite`, `cancelInvite` | Friends only; disabled while the friend is studying (the row button shows only while the friend is online); expires after 2 minutes | |
 | UC42 | Answer an invite | Account student, Database | Banner on any tab: "Study together" / "Not now", `acceptInvite`, `declineInvite` | Accept creates the session (same as pairing) and opens it on both phones | |
 | UC43 | Remove a friend | Account student, Database | Student page → "Remove friend" (confirm), `removeFriend` | Deletes both friend entries | |
+| UC45 | Study again | Account student, Partner (secondary), Database | Summary card after a full session, `studyAgainState`, `sendRequest` / `acceptRequest` | Offered only if both have a nickname; same friend request as UC35 | |
+| UC46 | Set a weekly pact | Account student, Friend (secondary), Database | Friend's profile, `showPactGoalSheet`, `setPact`, `clearPact`, `pactProgress` | Goal 1-7 stored in `pacts/{uidA_uidB}`; progress counted from each phone's own history | |
+| UC47 | Join a study hall | Student, Database | Home "Hall" button, `HallWaitScreen`, `joinHall`, `decideHall` | Transaction on `hall/{presetId}`; the third student creates a 3-member session (`hall: true`); includes UC9 (choose a length) | |
+| UC48 | Study in a hall | Student, Other students (secondary), Database | `HallScreen`: same timer as UC14, three lamps, `leaveHall`, report with "who" | Carries on when someone leaves; ends for me only when I leave or all others have left; extends UC14 | |
 
 Relationships:
 - UC35 **includes** "Look up code". "Add friend" on a profile **extends** UC35 (no code needed).

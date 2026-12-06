@@ -481,3 +481,28 @@ Each check writes or reads as a fake student (A, B, C with an email, G a guest) 
 | IN6 | `focusInsights` | Less focus; no trend without the week before | 200 min the week before, 100 this week; only this week | "50% less focus than the week before."; no trend line | same | Pass |
 
 Source: `flutter test` run on 4 Dec 2026, 308/308 passed in total (296 above + BS1-BS3, SM1-SM3, IN1-IN6).
+
+## Phase 12: Study again, weekly pact, study hall (6 Dec 2026)
+
+| ID | Function/Feature | Test description | Input | Expected result | Actual result | Status |
+|---|---|---|---|---|---|---|
+| SA1 | `studyAgainState` | The card shows only after a full session between two nicknames | completed or not; partner nickname or none; my nickname or none | canAsk; hidden after an early end; hidden when the partner or I am a guest | same | Pass |
+| SA2 | `studyAgainState` | Priority of the states | friends + they asked + sent; they asked + sent; sent only | friends; theyAsked; sent | same | Pass |
+| PA1 | `pactId` | Same id for both friends | ("bbb","aaa"), ("aaa","bbb") | "aaa_bbb" both times | same | Pass |
+| PA2 | `weekStart` | A week starts Monday 00:00 | Sat 5 Dec 2026; Sun 6 Dec 23:59; Mon 7 Dec 00:00 | Mon 30 Nov; Mon 30 Nov; Mon 7 Dec | same | Pass |
+| PA3 | `pactProgress` | Counts only completed sessions with that friend since Monday | 7 entries: 3 for Sara this week, one last Sunday, one ended early, one with Omar, one without partner | Sara 3, Omar 1, nobody 0 | same | Pass |
+| PA4 | `validPactGoal`, `pactLine`, `pactToGo` | Goal range 1-7 whole numbers; the words | 0, 1, 7, 8, "3", 2.5; (1,3), (3,3), (4,3) | false, true, true, false, false, false; "1 of 3 this week", "Pact kept: 3 of 3", "Pact kept: 4 of 3"; "2 more to go", null | same | Pass |
+| HL1 | `decideHall` | First and second student wait | empty queue; one waiting | wait; wait with the first one kept | same | Pass |
+| HL2 | `decideHall` | The third student starts the hall | two fresh seats + me | start, members a, b, me (last) | same | Pass |
+| HL3 | `decideHall` | A second tap changes nothing | my own uid already in the list | alreadyWaiting | same | Pass |
+| HL4 | `decideHall` | Stale seats (older than 2 min) are ignored | seats 121 s and 1 s old; seats 120 s and 1 s old | wait with one other; start (120 s is still fresh) | same | Pass |
+| HL5 | `decideHall` | My own stale seat does not block me | my seat 200 s old | wait | same | Pass |
+| HL6 | `decideHall` | A pending server timestamp counts as fresh; junk is skipped | {'.sv': 'timestamp'}, "junk"; members = 5 | wait with one other; wait | same | Pass |
+| HL7 | `hallWaitingCount` | The waiting count ignores stale seats | seats 1 s, 500 s, 0 s old | 2 | same | Pass |
+| HL8 | `hallEmptyForMe`, `hallOthersHere` | Empty only when every other lamp is out, never when alone | states of three students | true; false; false (alone); 1 other here | same | Pass |
+| HL9 | `hallLabel` | Nickname, else "Student N" the same on every phone | members in two different orders | Sara; Student 1/2/3 by alphabetical id; same number on both phones | same | Pass |
+| HL10 | `SessionModel.fromMap` | A hall session is read with its flag and all members | hall: true with 3 members; a normal session | hall true, 3 members; hall false | same | Pass |
+
+Rules (`tool/rules_check.mjs` on the local database emulator, run on 6 Dec 2026): R51-R52 study again, R53-R66 weekly pact, R67-R75 hall queue, R76-R82 hall session. Total **82/82 passed** (R01-R50 from Phase 11 unchanged).
+
+Source: `flutter test` run on 6 Dec 2026, 324/324 passed in total (308 above + SA1-SA2, PA1-PA4, HL1-HL10). `flutter analyze`: no issues.

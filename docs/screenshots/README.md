@@ -50,5 +50,11 @@ Taken on the same Android emulator (Pixel 7, status bar fixed at 9:30, timezone 
 | 28_invite_banner.png | Invite banner on Home | "Omar invites you to study" with Not now / Study together |
 | 29_friend_session.png | Session with a friend | The normal synchronized session, opened from an invite |
 | 30_smart_matching.png | Waiting with "Working on: Code" | Smart matching (Phase 11.2): "Looking for someone who is also coding..." and the countdown to the wider search |
+| 31_study_again.png | Summary with "Study with Sara again?" | Phase 12.1: after a full session, one button sends a friend request to the partner (both have a nickname) |
+| 32_weekly_pact.png | A friend's profile with a weekly pact | Phase 12.2: "You and Omar · 2 of 3 this week", two of three lamps lit, "1 more to go", Change goal / Remove |
+| 32b_pact_goal.png | Weekly goal sheet | Choosing 1 to 7 sessions a week (3 is the current goal) |
+| 33_hall_waiting.png | Waiting for a study hall | Phase 12.3: "Waiting for 1 more...", "2 of 3 here", one seated lamp, one empty seat |
+| 34_hall_running.png | A running study hall | Three lamps (nicknames, mine in amber), the shared timer, "2 others studying with you", Leave the hall / Report a problem |
+| 35_hall_summary.png | Study hall summary | "You and 2 others kept your lamps lit for 100 min." (this one: 25/5 x 4) |
 
 Note: screenshots 05-10 and 14-21 were taken on 3 Dec and are unchanged (those screens have no tab bar or did not change). 13_profile shows the test email `sara@test.local`.
