@@ -30,6 +30,7 @@ class _WaitingScreenState extends State<WaitingScreen> {
   StreamSubscription<String?>? _sub;
   StreamSubscription<bool>? _connSub;
   bool _wasOffline = false;
+  int _ticks = 0;
   String? _error;
   bool _opened = false; // guard against navigating twice
   // UI only: how long I have been waiting (never written to Firebase).
@@ -66,6 +67,11 @@ class _WaitingScreenState extends State<WaitingScreen> {
     });
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
+      // Every 30 s: keep my slot from going stale while I wait (2 minutes).
+      if (!_found && !_widening && ++_ticks % 30 == 0) {
+        refreshWaiting(widget.preset, queueId: _queueId)
+            .catchError((Object e) => debugPrint('slot not refreshed: $e'));
+      }
       if (!_found &&
           !_widening &&
           shouldWiden(

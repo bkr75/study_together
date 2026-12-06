@@ -1,38 +1,41 @@
-# UAT invitation (DRAFT)
+# UAT invitation (DRAFT, updated 6 Dec 2026)
 
-A draft for the student to adapt and send himself (email or WhatsApp). Fill the `[...]` fields. The lecturer wants **formal contact evidence**: keep a screenshot of this message and of every reply, with date and time visible, for Appendix G.
+Drafts for the student to adapt and send himself (email or WhatsApp). Fill the `[...]` fields. The supervisor's rule for the evidence (relayed by the student on 6 Dec 2026): **keep a screenshot of the message you send and of every reply, with date and time visible. No recording and no photo of the meeting or of the testers is needed.**
 
-Fields to fill: [Your name], [Date], [Time], [Meeting link], [Reply by date].
+Fields to fill: [Name], [Your name], [University], [Date], [Time], [Meeting link], [APK link], [Form link], [Reply by date].
+Before sending: the APK link and the form link both open in a private window (see `docs/uat_plan.md`, section 3).
 
 ---
 
-**Subject:** Invitation to test a study app (about 45 minutes) - Final Year Project
+## 1. Email
+
+**Subject:** Invitation to test a study app (about 60 minutes) - Final Year Project
 
 Dear [Name],
 
-I am a final year Computer Science student at [University], and my project is a mobile app called **Study Together**. It pairs two students anonymously for a shared study session with a synchronised Pomodoro timer. There is no chat and no camera; you only see your partner's status (studying, on a break, or left).
+I am a final year Computer Science student at [University], and my project is a mobile app called **Study Together**. It pairs students anonymously for a shared study session with a synchronised Pomodoro timer (you study beside someone and see only their status: studying, on a break, or left; there is no chat and no camera). It also lets students who have studied together become friends, set a weekly goal together, and study in a hall of three.
 
 I would be grateful if you could take part in a User Acceptance Test (UAT) as a university student who might use this kind of app.
 
 **What you will do**
-- Install the app on your Android phone (I will send the file) and complete a short list of tasks with a partner: find a partner, study for a short session, end a session, and (optionally) create an account.
-- Fill in a short feedback form (ratings and a few comments): https://docs.google.com/forms/d/e/1FAIpQLSd9igYShqyk_stdmxYgmbYi2JdxFSuRqzDCDs-FXZN-ftJKjA/viewform
+- Install the app on your Android phone from this link: [APK link] (your phone may ask you to allow "Install unknown apps").
+- Follow a list of 18 short tasks while you are in a call with one or two other students: choose a length, create an account, study a 6-minute session beside a partner, add them as a friend, set a weekly goal, report a test problem, and study in a hall of three.
+- Fill in the tester form with what you see (Pass or Fail and a few words) and rate the app: [Form link]
 
 **When and how long**
-- Date and time: [Date], [Time] (about 45 minutes).
-- Where: online, on [Teams / Zoom / Google Meet]: [Meeting link]. Two testers join at the same time and are paired with each other.
+- Date and time: [Date], [Time] (about 60 minutes).
+- Where: online, on [Teams / Zoom / Google Meet]: [Meeting link]. The call is not recorded. We are together only so that you and your partner can start at the same moment.
 
 **What you need**
-- An Android phone with internet access.
-- An email address you can open (only for the optional account task).
+- An Android phone with internet access (not an iPhone, sorry).
+- An email address you can open on that phone (the app sends a confirmation link).
 
-**Recording and privacy**
-- With your permission, I will record the meeting (screen sharing and voice) only as evidence for my project. If you prefer not to be recorded, a photo or no recording is possible: just tell me.
-- In the body of the report you will be referred to by a pseudonym (for example "Tester 1"). My supervisor and second marker may check that participants are genuine, so the evidence (this message, your reply and the recording) and your contact details may be seen by them for verification only. They are not published.
-- The app is anonymous by default and stores only your session history. You can ask me to delete your data at any time.
+**Privacy**
+- In my report you will be named only by a pseudonym (for example "Tester 1"). My supervisor and second marker may check that participants are real, so this message, your reply and your contact details may be seen by them for verification only. They are not published.
+- The app is anonymous by default. During the test it stores your study history under a random id; at the end of the test you will delete your data yourself (task 18).
 - Taking part is voluntary and you can stop at any moment.
 
-Please reply by [Reply by date] to confirm that you can join, and to tell me that you agree to take part, to the recording (or a photo), and to the verification described above. A short "I agree" is enough.
+Please reply by [Reply by date] to tell me that you can join, and that you agree to take part and to the verification described above. A short "I agree" is enough.
 
 Thank you very much for your help.
 
@@ -44,14 +47,28 @@ Supervisor: Miss Sarimah
 
 ---
 
-## Reply template for the tester (you can paste this in the message)
+## 2. WhatsApp (short version)
 
-> Hello [Your name], I confirm that I will join the test on [Date] at [Time]. I agree to take part, to the meeting being recorded (or photographed) for your project, and to my details being checked by your examiners.
+> Hi [Name], I am doing my final year project at [University]: a study app called Study Together (you study a short session beside another student and see only their status, no chat). Could you help me test it as a student? It is about 60 minutes on [Date] at [Time], on a call ([Meeting link]) with one or two other students. You need an Android phone and an email you can open. The call is not recorded, and in my report you are only "Tester 1". Install link: [APK link]. Please reply by [Reply by date] with "I agree" if you can join and you are ok with your details being checked by my examiners (not published). Thank you!
 
-## Checklist for the evidence (put it in the report's appendix; ask the supervisor which appendix letter, because the lecturer only said "in the appendix section". Appendix G is the demographic profile carried over from the IR)
+## 3. Reply template for the tester (they can paste it)
 
-- [ ] Screenshot of the invitation sent (date and time visible).
-- [ ] Screenshot of each tester's reply.
-- [ ] Recording link of each meeting (openly accessible; check it in a private window).
-- [ ] Filled tester sheets (`docs/uat_tester_sheet.md`), one per tester.
-- [ ] Table of participants: pseudonym, university student (yes/no), device, date. No real names in the report.
+> Hello [Your name], I confirm that I will join the test on [Date] at [Time]. I agree to take part and to my details being checked by your examiners for verification only.
+
+## 4. Reminder (the day before)
+
+> Hi [Name], a reminder about the Study Together test tomorrow, [Date] at [Time] ([Meeting link]). Please install the app before the call: [APK link]. You also need an email you can open on your phone. See you there!
+
+## 5. Thank-you (after the session)
+
+> Thank you [Name] for testing Study Together. Your answers are saved and you are only "Tester [n]" in my report. If you did not delete your data in the last task, you can do it in the app: Profile > Settings > Privacy & data > Delete my data.
+
+---
+
+## Evidence checklist (for the appendix; ask the supervisor which appendix letter, because Appendix G is the demographic profile carried over from the IR)
+
+- [ ] Screenshot of the invitation sent to each tester (date and time visible).
+- [ ] Screenshot of each tester's reply (date and time visible).
+- [ ] Participant table: pseudonym, university student (yes/no), course, age range, device, date. No real names in the report.
+- [ ] The filled tester sheets or the exported form responses (`docs/uat_results_template.md`).
+- [ ] Not needed (supervisor): a recording, or photos of the meeting or of the testers.

@@ -1,13 +1,16 @@
-# User Acceptance Testing (UAT) checklist
+# User Acceptance Testing (UAT) checklist (the developer's full list, 124 checks)
 
-One copy of this sheet per tester. Fill it in during or right after the session. Leave a field empty if it does not apply.
+This is the **full list** of everything worth checking, written phase by phase. The testers do **not** do all of it: the short sheet `docs/uat_tester_sheet.md` (18 tasks, about 60 minutes) samples it, and its "Full list" column says which checks each task covers. Use this list for your own tests, the dry run, and anything a tester could not try. The plan, dates and evidence are in `docs/uat_plan.md`.
+
+Fill it in during or right after a test. Leave a field empty if it does not apply, and never fill Actual result or Status before the check is really done.
 
 ## Notes for testers
 
-- Open the app at https://study-together-fyp.web.app
-- Keep the screen on and stay on the app tab for the whole session. Mobile browsers can put a background tab to sleep, which your partner would see as "Your partner left".
-- Choose the 15/3 preset or a longer one. The 1/1 test preset is hidden in the online version.
-- Use an up-to-date browser (Chrome or Safari).
+- The main platform is **Android**: install `app-release.apk` (link in the invitation; allow "Install unknown apps"). The phone needs internet.
+- The web version (https://study-together-fyp.web.app) is only for quick two-window tests by the developer; it may be older than the APK. Do not use it for the UAT.
+- Keep the screen on and stay in the app. If the app is hidden for more than about 10 seconds during focus, your partner sees your lamp flicker (that is a feature, task 76).
+- Pair tasks: both testers choose exactly the same length (Custom 5 / 1 x 1, or 15/3). The 1/1 preset exists only in debug builds.
+- Account tasks need an email you can open on the phone.
 
 ## 1. Session details
 
@@ -19,7 +22,7 @@ One copy of this sheet per tester. Fill it in during or right after the session.
 | End time | |
 | Device and OS | |
 | Who was the partner (pseudonym) | |
-| Session recording link | |
+| Evidence filed (invitation and reply screenshots)? | |
 
 ## 2. Tasks
 
@@ -233,3 +236,16 @@ Note (4 Dec 2026): a friend's invite appears only while the friend is on one of 
 | 117 | Study hall: report | In a hall, "Report a problem" asks who and why; after sending, the reporter leaves the hall and "Thanks for letting us know" opens | | |
 
 Note: tasks 113-117 need three testers on three phones at the same time (the hall starts with three students on the same length).
+
+## 15. Found by the full test of 6 Dec 2026 (developer checks; use two phones, or one phone and the emulator)
+
+| # | Task | Expected result | Actual result | Status |
+|---|---|---|---|---|
+| 118 | Network loss while waiting | Tap "Light your lamp" (and, on another run, "Hall"). Switch on airplane mode for about 15 seconds, then off. The waiting screen sits down again by itself within about 15 seconds: another phone that now starts the same session is matched with you (or sees your seat in the hall) | | |
+| 119 | Closing the app while waiting in a hall | Tap "Hall" on phone A (the other phones see "1 of 3 here"). Close the app on A (swipe it away). Within a few seconds the others see the count drop back; A's seat is gone | | |
+| 120 | Back during "Deleting..." | Settings > Privacy & data > Delete my data, confirm and enter the password. While the button says "Deleting...", press the phone's Back: nothing happens. After a moment Welcome opens | | |
+| 121 | Hall leaves no ghost seat | Two phones wait in the hall, a third taps "Hall" and the session opens. Start another hall at once with the same three: it again waits for three (no phone is counted twice, nobody is pulled in without tapping) | | |
+| 122 | Long wait is not stale | Phone A taps "Hall" (or "Light your lamp") and waits 3 minutes. Then phones B and C (or B alone, for the normal queue) tap the same length: A is matched and the session opens on all phones. (A seat or slot older than 2 minutes is ignored, so the waiting screen refreshes it every 30 seconds.) | | |
+| 123 | Large text | Settings > Display > Font size larger (and Display size larger). The study hall waiting screen, the hall, the hall summary and the weekly goal sheet show every text without cut-off or overlap (the three lamp names may wrap onto two lines) | | |
+| 124 | Privacy page | Settings > Privacy & data lists the study hall (the other two students see your nickname or "Student 1, 2, 3" and whether your lamp is lit) and the weekly goal (only the two friends see it) | | |
+

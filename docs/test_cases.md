@@ -513,7 +513,7 @@ Source: `flutter test` run on 6 Dec 2026, 324/324 passed in total (308 above + S
 | HL11 | `HallSummaryScreen` | No overflow and the right texts at phone widths and text sizes | widths 320, 360, 412 px; text x1.0, x1.3 (finished) and x1.0, x1.3, x2.0 (left early); a nickname and a "Student 3" | no exception; "You", "Sara", "Student 3", the buttons; "left the hall early" only when left early | same (15 tests; the lamp row was made flexible after this test found an overflow at 320 px) | Pass |
 | PA5 | `showPactGoalSheet` | The weekly goal sheet fits and returns the tapped number | widths 320, 360, 412 px; text x1.0, x1.3, x2.0 | buttons 1 to 7 all shown, no exception, tapping 5 closes the sheet | same (9 tests) | Pass |
 
-Source: `flutter test` run on 6 Dec 2026 after the full test, **348/348 passed** in total (324 above + 15 HL11 + 9 PA5). `flutter analyze`: no issues. `tool/rules_check.mjs`: 82/82.
+Source: `flutter test` run on 6 Dec 2026 after the full test, **348/348 passed** in total (324 above + 15 HL11 + 9 PA5). `flutter analyze`: no issues. `tool/rules_check.mjs`: 88/88 (R83-R88 added for the refresh).
 
 ## Full end-to-end test (6 Dec 2026)
 Run by hand on an Android emulator (Pixel 7) against the LOCAL Firebase emulators, with the final profile build, except E36-E38 (release APK, real project). The other students were simulated by a script that writes into the local database (admin writes): the app under test was real, the "other phones" were not. The screen was read as text through the accessibility tree and checked against the database. Every row below was observed; nothing is assumed.
@@ -550,6 +550,7 @@ Run by hand on an Android emulator (Pixel 7) against the LOCAL Firebase emulator
 | E28 | Real project | Release APK, guest, Home | "No lamps lit yet" read from the real database: Pass |
 | E29 | Real project | Hall: join and cancel | Seat visible in the real database, then removed: Pass |
 | E30 | Real project | Normal queue: join and cancel; guest "Delete my data" | Slot written and removed; Welcome opens; `hall` and `queue` empty afterwards: Pass |
+| E31 | Long wait | Wait 4 minutes in the normal queue and 3 minutes in a hall; then a hall starts while the app waits | The slot's and the seat's time were refreshed about every 30 s (always under 30 s old); after the hall started no seat was left, also not 45 s later: Pass (after the fix, problem 7) |
 
 ### Problems the full test found, and what was done
 | # | Problem | Cause | Fix | Checked again |
@@ -560,6 +561,7 @@ Run by hand on an Android emulator (Pixel 7) against the LOCAL Firebase emulator
 | 4 | The hall summary could overflow at 320 px | Three lamps in a plain row | Equal flexible slots (also in the hall and waiting screens) | HL11 (15 tests) |
 | 5 | A student who cancels in the very moment the hall starts would stay a lit lamp for the others | Cancel only removed the seat | Cancel also puts my lamp out if a match pointer exists | code only, not reproduced |
 | 6 | Privacy page did not mention the hall and the pact | Written before Phase 12 | Two lines added | seen on the release build |
+| 7 | A student who waited more than 2 minutes was treated as stale: the next student to arrive overwrote the slot (or ignored the seat in the hall), so the first one waited for ever while the other waited too | A slot or seat older than 2 minutes counts as stale (`decide`, `decideHall`) and nothing refreshed it | Both waiting screens refresh their slot or seat every 30 s (`refreshWaiting`, `refreshSeat`); the rules already allow it (rules check R83-R88); a seat is also removed once the hall has started | E31 |
 
 Not bugs, seen while testing: the 30 s wait in the same-work queue is the design; after installing a new build over an old one the old guest login stays and the fresh emulator does not know it (clear the app data); a friend code that is missing from `codes` while the profile has it appeared only because the test wiped the database under the running app.
 

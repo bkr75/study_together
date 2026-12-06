@@ -30,6 +30,7 @@ class _HallWaitScreenState extends State<HallWaitScreen> {
   StreamSubscription<bool>? _connSub;
   bool _wasOffline = false;
   Timer? _ticker;
+  int _ticks = 0;
   final _since = DateTime.now();
   int _here = 1; // students waiting, me included (UI only)
   bool _opened = false;
@@ -55,7 +56,13 @@ class _HallWaitScreenState extends State<HallWaitScreen> {
       _join(freshStart: false);
     });
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) setState(() {});
+      if (!mounted) return;
+      // Every 30 s: keep my seat from going stale while I wait.
+      if (!_opened && ++_ticks % 30 == 0) {
+        refreshSeat(widget.preset, _uid)
+            .catchError((Object e) => debugPrint('seat not refreshed: $e'));
+      }
+      setState(() {});
     });
   }
 

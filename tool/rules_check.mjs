@@ -145,5 +145,13 @@ await expect('R80 C writes own lamp out (leaves)', 'C', 'PUT', 'sessions/h1/stat
 await expect('R81 B cannot put C\'s lamp out', 'B', 'PUT', 'sessions/h1/states/C', 'ended', false);
 await expect('R82 match pointers for all three', 'B', 'PATCH', '', { 'matches/A': 'h1', 'matches/B': 'h1', 'matches/C': 'h1' }, true);
 
+// Keeping a waiting slot or seat fresh (a long wait must not look stale).
+await expect('R83 G refreshes joinedAt of its own queue slot', 'G', 'PUT', 'queue/25-5/waiting/joinedAt', ts, true);
+await expect('R84 B cannot touch G\'s queue slot', 'B', 'PUT', 'queue/25-5/waiting/joinedAt', ts, false);
+await expect('R85 no slot: a refresh cannot create one', 'B', 'PUT', 'queue/50-10/waiting/joinedAt', ts, false);
+await expect('R86 G sits in a hall', 'G', 'PUT', 'hall/25-5', { members: { G: t0 } }, true);
+await expect('R87 G refreshes its own seat', 'G', 'PUT', 'hall/25-5/members/G', ts, true);
+await expect('R88 A cannot refresh G\'s seat', 'A', 'PUT', 'hall/25-5/members/G', ts, false);
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

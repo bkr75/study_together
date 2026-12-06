@@ -84,10 +84,23 @@ Future<void> cancelHall(Preset preset, String myUid) async {
 }
 
 /// A match was handled: no pending disconnect-removal may survive, or it
-/// could later empty a seat I no longer hold.
+/// could later empty a seat I no longer hold. The seat itself is removed too:
+/// once a hall has started nobody holds a seat, and this clears one that a
+/// refresh (below) wrote in the very moment the hall started.
 Future<void> clearHallMatch(Preset preset, String myUid) async {
   await _node(preset).child('members/$myUid').onDisconnect().cancel();
+  await _node(preset).child('members/$myUid').remove();
   await database.ref('matches/$myUid').remove();
+}
+
+/// Keeps my seat fresh while I wait (a seat older than 2 minutes counts as
+/// stale, see hall_logic.dart), so a student who waits longer for the other
+/// two is not ignored when the third one arrives. Only while the seat exists:
+/// a write would otherwise bring back a seat of a hall that has started.
+Future<void> refreshSeat(Preset preset, String myUid) async {
+  final seat = _node(preset).child('members/$myUid');
+  if (!(await seat.get()).exists) return;
+  await seat.set(ServerValue.timestamp);
 }
 
 /// The waiting list of this length, live (for "2 of 3 are here").

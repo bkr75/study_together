@@ -68,6 +68,14 @@ Future<void> findPartner(Preset preset, String myUid, {String? queueId}) async {
   }
 }
 
+/// Keeps my waiting slot fresh. A slot older than 2 minutes counts as stale
+/// (pairing_logic.decide), so a student who waits longer would be overwritten
+/// by the next student and never matched. Called every 30 s while waiting. The
+/// rules refuse the write when the slot is not mine or is gone, so a late call
+/// is harmless (the error is ignored by the caller).
+Future<void> refreshWaiting(Preset preset, {String? queueId}) =>
+    _slot(preset, queueId).child('joinedAt').set(ServerValue.timestamp);
+
 /// True while this phone is connected to the database. When the connection
 /// drops, the server runs my onDisconnect handlers: a waiting seat is removed.
 /// The waiting screens use this to sit down again after the connection is back
