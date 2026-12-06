@@ -28,6 +28,8 @@ class WaitingScreen extends StatefulWidget {
 class _WaitingScreenState extends State<WaitingScreen> {
   final _uid = FirebaseAuth.instance.currentUser!.uid;
   StreamSubscription<String?>? _sub;
+  StreamSubscription<bool>? _connSub;
+  bool _wasOffline = false;
   String? _error;
   bool _opened = false; // guard against navigating twice
   // UI only: how long I have been waiting (never written to Firebase).
@@ -48,6 +50,20 @@ class _WaitingScreenState extends State<WaitingScreen> {
         onError: (Object e) => setState(() => _error = e.toString()));
     findPartner(widget.preset, _uid, queueId: _queueId)
         .catchError((Object e) => setState(() => _error = e.toString()));
+    // The server removes my waiting slot when the connection drops
+    // (onDisconnect); when it is back, queue again so the screen never waits
+    // for a slot that no longer exists (findPartner is safe to repeat: it
+    // stops if my slot is still there, or matches whoever is waiting).
+    _connSub = watchConnected().listen((on) {
+      if (!on) {
+        _wasOffline = true;
+        return;
+      }
+      if (!_wasOffline || _opened || _widening || !mounted) return;
+      _wasOffline = false;
+      findPartner(widget.preset, _uid, queueId: _queueId)
+          .catchError((Object e) => debugPrint('queue again failed: $e'));
+    });
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
       if (!_found &&
@@ -111,6 +127,7 @@ class _WaitingScreenState extends State<WaitingScreen> {
   void dispose() {
     _ticker?.cancel();
     _sub?.cancel();
+    _connSub?.cancel();
     super.dispose();
   }
 

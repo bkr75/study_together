@@ -25,9 +25,12 @@ Map<String, Object?> newHallSessionData(Preset preset, List<String> uids) => {
     };
 
 /// Joins the hall queue, or fills the hall and starts the session.
-Future<void> joinHall(Preset preset, String myUid) async {
-  // An old pointer must never open an old session.
-  await database.ref('matches/$myUid').remove();
+/// [freshStart]: clear an old match pointer first (so it can never open an old
+/// session). False when sitting down again after a lost connection, because a
+/// match that arrived meanwhile must not be thrown away.
+Future<void> joinHall(Preset preset, String myUid,
+    {bool freshStart = true}) async {
+  if (freshStart) await database.ref('matches/$myUid').remove();
   var decision = decideHall(slot: null, myUid: myUid, nowMs: 0);
 
   final result = await _node(preset).runTransaction((Object? value) {
@@ -60,15 +63,23 @@ Future<void> joinHall(Preset preset, String myUid) async {
       'sessions/$sessionId': newHallSessionData(preset, decision.members),
       for (final m in decision.members) 'matches/$m': sessionId,
     });
+    // I started the hall, so I hold no seat. Removing it is harmless when
+    // there is none, and it clears a stray seat of mine if one was written.
+    await _node(preset).child('members/$myUid').remove();
   } else {
     // Closing the app while waiting frees my seat.
     await _node(preset).child('members/$myUid').onDisconnect().remove();
   }
 }
 
-/// Leaves the queue (only my seat) and clears my match pointer.
+/// Leaves the queue (only my seat) and clears my match pointer. If the hall
+/// started in the very moment I cancelled, my phone never opens it, so my
+/// lamp is put out in that session: the others must not wait for a student
+/// who is not there.
 Future<void> cancelHall(Preset preset, String myUid) async {
   await _node(preset).child('members/$myUid').remove();
+  final matched = (await database.ref('matches/$myUid').get()).value;
+  if (matched is String) await leaveHall(matched, myUid);
   await clearHallMatch(preset, myUid);
 }
 

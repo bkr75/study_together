@@ -666,3 +666,12 @@ Asked by the student on 6 Dec 2026 ("do all three") after the supervisor's reque
 - **Found while testing, not an app bug:** after installing a new build over an old one, the old guest login stayed in the app while the fresh emulator had no such user, so the app waited forever (no seats, no data). Clearing the app data fixed it. When testing on a real phone against the real database this does not happen.
 - **Fixed while testing:** the weekly goal sheet put the seventh round button alone on a second line; it is now a 4-column grid (4 + 3). The hall lamps now always show "You" first, so every phone looks the same.
 - **Not checked:** three real phones at once; two students tapping "Hall" at the same millisecond (the transaction is the same idea as the pairing queue, which was tested in Phase 1-3 with two clients, but the hall list itself was not stress-tested); the hall on iOS; TalkBack on the new screens.
+
+### Full test and what it changed (6 Dec 2026)
+After the three features were pushed, a full test was run (details and the table of results in `docs/test_cases.md`, "Full end-to-end test"). It found four real problems, all fixed:
+- **Ghost seat in the hall queue** (a listener on the queue node while the join transaction ran): the listener now starts after the join.
+- **Waiting screens that hang after a network drop** (the server removes the seat by `onDisconnect` and nothing put it back, also in the two-person queue that already existed): both waiting screens now watch `.info/connected` (`watchConnected`) and queue again when it comes back.
+- **Back during "Deleting..."** left a deleted account on screen: Back is blocked while it runs.
+- **Hall summary overflow at 320 px**: found by a new widget test (HL11), the lamp row is now made of equal flexible slots.
+Also added: a cancel that lands in the same moment as the start puts the student's lamp out; the privacy page now says what the hall and the pact show.
+Result: `flutter analyze` no issues, `flutter test` 348/348, rules check 82/82, release APK builds, and a smoke test of the release APK against the real project (guest, hall and queue join and cancel, delete my data) left no data behind in `hall` and `queue`.

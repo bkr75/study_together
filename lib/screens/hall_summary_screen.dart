@@ -47,12 +47,17 @@ class HallSummaryScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               for (final m in [myUid, ...s.members.where((x) => x != myUid)])
-                LampWidget(
-                  state: completed || m == myUid ? 'studying' : 'break',
-                  isMine: m == myUid,
-                  label: m == myUid ? 'You' : hallLabel(s.members, s.names, m),
-                  size: 72,
-                  twoLineLabel: true,
+                // Expanded: three equal slots, so a long nickname or a large
+                // text size wraps inside its slot instead of overflowing.
+                Expanded(
+                  child: LampWidget(
+                    state: completed || m == myUid ? 'studying' : 'break',
+                    isMine: m == myUid,
+                    label:
+                        m == myUid ? 'You' : hallLabel(s.members, s.names, m),
+                    size: 72,
+                    twoLineLabel: true,
+                  ),
                 ),
             ],
           ),

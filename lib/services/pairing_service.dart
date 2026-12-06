@@ -68,6 +68,15 @@ Future<void> findPartner(Preset preset, String myUid, {String? queueId}) async {
   }
 }
 
+/// True while this phone is connected to the database. When the connection
+/// drops, the server runs my onDisconnect handlers: a waiting seat is removed.
+/// The waiting screens use this to sit down again after the connection is back
+/// (otherwise they would say "waiting" for a seat that no longer exists).
+Stream<bool> watchConnected() => database
+    .ref('.info/connected')
+    .onValue
+    .map((event) => event.snapshot.value == true);
+
 /// Emits the session id when a match is written for me (null = no match yet).
 Stream<String?> watchMatch(String myUid) => database
     .ref('matches/$myUid')

@@ -506,3 +506,61 @@ Source: `flutter test` run on 4 Dec 2026, 308/308 passed in total (296 above + B
 Rules (`tool/rules_check.mjs` on the local database emulator, run on 6 Dec 2026): R51-R52 study again, R53-R66 weekly pact, R67-R75 hall queue, R76-R82 hall session. Total **82/82 passed** (R01-R50 from Phase 11 unchanged).
 
 Source: `flutter test` run on 6 Dec 2026, 324/324 passed in total (308 above + SA1-SA2, PA1-PA4, HL1-HL10). `flutter analyze`: no issues.
+
+### Layout tests added in the full test (6 Dec 2026)
+| ID | Function/Feature | Test description | Input | Expected result | Actual result | Status |
+|---|---|---|---|---|---|---|
+| HL11 | `HallSummaryScreen` | No overflow and the right texts at phone widths and text sizes | widths 320, 360, 412 px; text x1.0, x1.3 (finished) and x1.0, x1.3, x2.0 (left early); a nickname and a "Student 3" | no exception; "You", "Sara", "Student 3", the buttons; "left the hall early" only when left early | same (15 tests; the lamp row was made flexible after this test found an overflow at 320 px) | Pass |
+| PA5 | `showPactGoalSheet` | The weekly goal sheet fits and returns the tapped number | widths 320, 360, 412 px; text x1.0, x1.3, x2.0 | buttons 1 to 7 all shown, no exception, tapping 5 closes the sheet | same (9 tests) | Pass |
+
+Source: `flutter test` run on 6 Dec 2026 after the full test, **348/348 passed** in total (324 above + 15 HL11 + 9 PA5). `flutter analyze`: no issues. `tool/rules_check.mjs`: 82/82.
+
+## Full end-to-end test (6 Dec 2026)
+Run by hand on an Android emulator (Pixel 7) against the LOCAL Firebase emulators, with the final profile build, except E36-E38 (release APK, real project). The other students were simulated by a script that writes into the local database (admin writes): the app under test was real, the "other phones" were not. The screen was read as text through the accessibility tree and checked against the database. Every row below was observed; nothing is assumed.
+
+| ID | Area | What was done | Result |
+|---|---|---|---|
+| E1 | Start | Cold start, Welcome, "Continue as guest" | Home with "Light your lamp" and the Hall button: Pass |
+| E2 | Pairing | Wait in the queue, then Cancel | Slot written, then removed; `matches` empty: Pass |
+| E3 | Smart matching | "Working on: Revise", wait 33 s | Same-work queue first, then moved to the plain queue after 30 s; "Still looking..." at 45 s; "Change session" frees the slot: Pass |
+| E4 | Pairing | A student waits in the plain queue; I match after the widening | Session with both members, my intent, queue empty: Pass |
+| E5 | Quick messages | Turn on, send "Good luck!", receive "Nice work!" | Message in the database; "Partner: Nice work!" shown: Pass |
+| E6 | Partner left | Partner's state set to ended | Dialog "lamp went out"; history saved as ended early with the partner id: Pass |
+| E7 | Finish | Finished session, check-in, thank-you, partner's thank-you | Outcome, both kudos, status completed; history with outcome, steady and partner: Pass |
+| E8 | End early | End session, confirm dialog | status ended, endedBy me, history incomplete: Pass |
+| E9 | Report | Report a problem, reason, send | One report with the right ids; session ended; "Thanks for letting us know": Pass |
+| E10 | Network loss | Airplane mode while waiting in a hall and in the queue | The server removed the seat/slot; after the network came back the screen sat down again (6-12 s): Pass (after the fix, see below) |
+| E11 | Sign in | Sign in with email and password; sign out; sign in again | History, friends, streak intact: Pass |
+| E12 | Friends | Add a friend: short code, own code, an existing friend, a real code in lower case with a dash | "A code has 6 letters and numbers", "That is your own code", "already your friend", request sent: Pass |
+| E13 | Friends | A friend accepts; another student asks me; I accept | Lists update live; both friend entries written; request removed: Pass |
+| E14 | Invite | Invite an online friend, cancel; invite again, friend accepts | Invite written and removed on cancel; accepted invite opened the session: Pass |
+| E15 | Invite | A friend invites me; banner; "Study together" | Session created by my phone, the friend's match pointer written, invite removed: Pass |
+| E16 | Everyone | Show me (confirm), Hide me, open a student's profile | `directory` and `public` change together; profile shows numbers and pact card: Pass |
+| E17 | Tabs | Journey, Profile, Settings | Content loads; quick-message default writes to the database; lamp colour and reduce motion toggle without errors: Pass |
+| E18 | Study again | Four states after a full session | "are friends", "Study with Sara again?", "would like to study with you again" with Accept (writes both friend entries): Pass |
+| E19 | Weekly pact | Set 3, see "2 of 3 this week", change to 2, remove | Lamps and words right; `pacts` written and removed: Pass |
+| E20 | Hall | I am the third student (two seats waiting), repeated 4 times | Hall opens, three members, my seat never left behind (after the fix), `lit` set: Pass |
+| E21 | Hall | I am waiting; a seat appears; a student starts the hall | "1 of 3 here" then "2 of 3 here"; the hall opens: Pass |
+| E22 | Hall | Stale seats (3 minutes old) in the queue | Ignored; only my seat written: Pass |
+| E23 | Hall | Cancel while waiting; kill the app while waiting | Seat removed (cancel at once; app kill after about 3 s): Pass |
+| E24 | Hall | Leave the hall (confirm); report (who and why) | My state ended, session stays active, others studying; report with the chosen student: Pass |
+| E25 | Hall | Others leave one by one | Lamp goes out, "1 other studying"; last one: dialog "The other lamps went out": Pass |
+| E26 | Hall | Break phase, then finish | Break screen with breathe together; summary "You and 2 others kept your lamps lit for 100 min"; history completed, no partner, steady false; `lit` removed: Pass |
+| E27 | Delete my data | Account with friends and a pact | Profile, code, directory entry, friends on both sides, pact, history, presence and the auth account all removed: Pass |
+| E28 | Real project | Release APK, guest, Home | "No lamps lit yet" read from the real database: Pass |
+| E29 | Real project | Hall: join and cancel | Seat visible in the real database, then removed: Pass |
+| E30 | Real project | Normal queue: join and cancel; guest "Delete my data" | Slot written and removed; Welcome opens; `hall` and `queue` empty afterwards: Pass |
+
+### Problems the full test found, and what was done
+| # | Problem | Cause | Fix | Checked again |
+|---|---|---|---|---|
+| 1 | After the app started a hall, a seat of mine stayed in the queue (a "ghost" that could pull me into the next hall) | The "N of 3 here" listener on the same node while the join transaction ran | The listener starts after the join; a stray own seat is also removed after starting | E20, 4 of 4 clean |
+| 2 | A waiting screen said "waiting" for ever after a network drop | The server removes the seat/slot when the connection drops (onDisconnect) and nothing put it back | Both waiting screens queue again when the connection returns (`watchConnected`) | E10 |
+| 3 | Pressing Back during "Deleting..." left a deleted account on screen | The screen closed before it could open Welcome | Back is blocked while deleting (`PopScope`) | by analysis and E30 (not pressed in the test) |
+| 4 | The hall summary could overflow at 320 px | Three lamps in a plain row | Equal flexible slots (also in the hall and waiting screens) | HL11 (15 tests) |
+| 5 | A student who cancels in the very moment the hall starts would stay a lit lamp for the others | Cancel only removed the seat | Cancel also puts my lamp out if a match pointer exists | code only, not reproduced |
+| 6 | Privacy page did not mention the hall and the pact | Written before Phase 12 | Two lines added | seen on the release build |
+
+Not bugs, seen while testing: the 30 s wait in the same-work queue is the design; after installing a new build over an old one the old guest login stays and the fresh emulator does not know it (clear the app data); a friend code that is missing from `codes` while the profile has it appeared only because the test wiped the database under the running app.
+
+Not tested: three real phones at once, iOS, TalkBack on the Phase 12 screens, two students tapping "Hall" at the same millisecond, the race in problem 5, a phone call or a locked screen during a hall.

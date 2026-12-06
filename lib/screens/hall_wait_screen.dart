@@ -6,7 +6,7 @@ import '../models/preset.dart';
 import '../services/hall_logic.dart';
 import '../services/hall_service.dart';
 import '../services/motion_settings.dart';
-import '../services/pairing_service.dart' show watchMatch;
+import '../services/pairing_service.dart' show watchConnected, watchMatch;
 import '../theme/app_haptics.dart';
 import '../theme/app_theme.dart';
 import '../widgets/lamp.dart';
@@ -27,6 +27,8 @@ class _HallWaitScreenState extends State<HallWaitScreen> {
   final _uid = FirebaseAuth.instance.currentUser!.uid;
   StreamSubscription<String?>? _matchSub;
   StreamSubscription<Map?>? _hallSub;
+  StreamSubscription<bool>? _connSub;
+  bool _wasOffline = false;
   Timer? _ticker;
   final _since = DateTime.now();
   int _here = 1; // students waiting, me included (UI only)
@@ -40,16 +42,44 @@ class _HallWaitScreenState extends State<HallWaitScreen> {
     // Listen first, so a very fast match is never missed.
     _matchSub = watchMatch(_uid).listen(_onMatch,
         onError: (Object e) => setState(() => _error = e.toString()));
+    _join(freshStart: true);
+    // The server removes my seat when the connection drops (onDisconnect);
+    // when it is back, sit down again so the screen never waits for nothing.
+    _connSub = watchConnected().listen((on) {
+      if (!on) {
+        _wasOffline = true;
+        return;
+      }
+      if (!_wasOffline || _opened || !mounted) return;
+      _wasOffline = false;
+      _join(freshStart: false);
+    });
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  /// Sits down in the queue. The "N of 3 here" listener is switched on only
+  /// AFTER the join transaction: a listener on the same node while the
+  /// transaction runs made it write my seat a second time right after I had
+  /// started the hall (found in the emulator test of 6 Dec 2026), and the
+  /// pairing queue, which has no listener, never did.
+  Future<void> _join({required bool freshStart}) async {
+    await _hallSub?.cancel();
+    _hallSub = null;
+    try {
+      await joinHall(widget.preset, _uid, freshStart: freshStart);
+    } catch (e) {
+      if (mounted) {
+        setState(() => _error = e.toString());
+      }
+    }
+    if (!mounted || _opened) return;
     _hallSub = watchHall(widget.preset).listen((slot) {
       if (!mounted) return;
       setState(() => _here = max(
           1, hallWaitingCount(slot, DateTime.now().millisecondsSinceEpoch)));
     }, onError: (Object _) {});
-    joinHall(widget.preset, _uid)
-        .catchError((Object e) => setState(() => _error = e.toString()));
-    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) setState(() {});
-    });
   }
 
   Future<void> _onMatch(String? sessionId) async {
@@ -79,6 +109,7 @@ class _HallWaitScreenState extends State<HallWaitScreen> {
     _ticker?.cancel();
     _matchSub?.cancel();
     _hallSub?.cancel();
+    _connSub?.cancel();
     super.dispose();
   }
 
@@ -89,17 +120,19 @@ class _HallWaitScreenState extends State<HallWaitScreen> {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             for (var i = 0; i < hallSize; i++)
-              LampWidget(
-                state: i == 0
-                    ? 'studying'
-                    : (_found || i < _here ? 'break' : null),
-                isMine: i == 0,
-                label: i == 0
-                    ? 'You'
-                    : (_found || i < _here ? 'Seated' : 'Empty seat'),
-                size: 80,
-                twoLineLabel: true,
-                breath: breath,
+              Expanded(
+                child: LampWidget(
+                  state: i == 0
+                      ? 'studying'
+                      : (_found || i < _here ? 'break' : null),
+                  isMine: i == 0,
+                  label: i == 0
+                      ? 'You'
+                      : (_found || i < _here ? 'Seated' : 'Empty seat'),
+                  size: 80,
+                  twoLineLabel: true,
+                  breath: breath,
+                ),
               ),
           ],
         ),

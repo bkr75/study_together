@@ -97,7 +97,11 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    // While "Deleting..." runs, Back does nothing: leaving the screen now
+    // would skip the move to Welcome and leave a deleted account on screen.
+    return PopScope(
+        canPop: !_busy,
+        child: Scaffold(
       appBar: topBar(context, 'Privacy & data'),
       body: FillScroll(children: [
         _group('In short', const [
@@ -118,6 +122,9 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
           'If you leave the app for more than 10 seconds during focus, your '
               'lamp flickers for your partner. They never see which app you '
               'opened.',
+          'In a study hall, the other two students see your nickname (or '
+              '"Student 1, 2, 3" if you are a guest) and whether your lamp is '
+              'lit. Nothing else.',
         ]),
         const SizedBox(height: 24),
         _group('What friends and Everyone see (accounts only)', const [
@@ -127,6 +134,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
           'Everyone: the same, but only if you turn on "Show me in '
               'Everyone" on the Friends page. It is off until you do.',
           'Only friends can invite you to study. There is no chat.',
+          'A weekly goal you set with a friend: only the two of you see it.',
         ]),
         const SizedBox(height: 16),
         Text(
@@ -144,6 +152,6 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
           child: Text(_busy ? 'Deleting...' : 'Delete my data'),
         ),
       ]),
-    );
+    ));
   }
 }

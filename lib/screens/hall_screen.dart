@@ -302,17 +302,19 @@ class _HallScreenState extends State<HallScreen> {
         children: [
           // Me first, then the others: every phone shows "You" on the left.
           for (final m in [_uid, ...s.members.where((x) => x != _uid)])
-            LampWidget(
-              state: m == _uid
-                  ? myState
-                  : (ignition != null && s.states[m] != 'ended'
-                      ? 'off' // dark until every lamp lights on the same frame
-                      : s.states[m]),
-              isMine: m == _uid,
-              label: m == _uid ? 'You' : hallLabel(s.members, s.names, m),
-              size: size,
-              twoLineLabel: true,
-              breath: breath,
+            Expanded(
+              child: LampWidget(
+                state: m == _uid
+                    ? myState
+                    : (ignition != null && s.states[m] != 'ended'
+                        ? 'off' // dark until every lamp lights on the same frame
+                        : s.states[m]),
+                isMine: m == _uid,
+                label: m == _uid ? 'You' : hallLabel(s.members, s.names, m),
+                size: size,
+                twoLineLabel: true,
+                breath: breath,
+              ),
             ),
         ],
       ),
