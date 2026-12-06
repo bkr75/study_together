@@ -31,7 +31,7 @@ Whatever happens, report the real numbers and what you did about every Fail.
 
 ## 3. Materials (ready one day before)
 
-1. **The APK**: `build/app/outputs/flutter-apk/app-release.apk` (53 MB, built from commit `0b98d4a` on 6 Dec 2026, SHA-256 `463335eee645f905aa8ce71c61c6e0d9396cb7cee6f3187573bde4536afbdab2`). Upload it to Google Drive (share: "Anyone with the link"), or to a GitHub release of the public repository. Open the link in a private window to check that it downloads. **If you change any code after this, rebuild the APK, replace the link and write the new commit here.**
+1. **The APK**: `build/app/outputs/flutter-apk/app-release.apk` (53 MB = 55,560,226 bytes, built on 6 Dec 2026 from the code of commit `e79d74a`, SHA-256 `779361281daca1c471def8588295aa710509fc95cce09837c20e4c8777a5d0ff`; checked on the real Firebase project: guest, hall wait with the seat refreshed every 30 s, cancel, delete my data). Upload it to Google Drive (share: "Anyone with the link"), or to a GitHub release of the public repository. Open the link in a private window to check that it downloads. **If you change any code after this, rebuild the APK, replace the link and write the new commit here.**
 2. **The Google Form**: run `docs/uat_google_form.gs` once (steps are in the file), open the "Share with testers" link in a private window, and fill in a dry run. Paste the link into the invitation and into `docs/uat_tester_sheet.md`. (The old form with 24 tasks can be deleted.)
 3. **The invitation** (`docs/uat_invitation_draft.md`) with the `[...]` fields filled in.
 4. **Your test accounts**: one signed-in phone for the third tester's partner (account with a nickname), plus this plan open in front of you.
