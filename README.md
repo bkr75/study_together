@@ -111,7 +111,7 @@ firebase deploy --only hosting --project study-together-fyp
 ## Documentation
 - `docs/report_notes.md`: how each feature works, files and APIs used (for the report).
 - `docs/test_cases.md`: unit test table with real results.
-- `docs/uat_checklist.md`: the developer's list of 129 checks.
+- `docs/uat_checklist.md`: the developer's list of 130 checks.
 - `docs/uat_plan.md`: the User Acceptance Testing plan (with `uat_tester_sheet.md`, `uat_google_form.gs`, `uat_invitation_draft.md`, `uat_results_template.md`).
 - `docs/report_support.md`: where the evidence for each report chapter is (index only). Also `docs/uml_facts.md`, `docs/use_case_specifications.md`, `docs/code_excerpts.md`.
 - `DESIGN.md`: the visual identity and every screen's design decisions.

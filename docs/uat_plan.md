@@ -9,7 +9,7 @@ Everything about the UAT in one place. Updated on 6 Dec 2026 after Phase 11 and 
 | `docs/uat_google_form.gs` | Script that builds the online form of the tester sheet (one response per tester) |
 | `docs/uat_invitation_draft.md` | The invitation (email and WhatsApp), the reply template, a reminder and a thank-you |
 | `docs/uat_results_template.md` | Empty tables to fill with the REAL results afterwards (Chapter 5.3 and 6) |
-| `docs/uat_checklist.md` | The developer's full list of 129 checks (the tester sheet samples it; use it for your own tests) |
+| `docs/uat_checklist.md` | The developer's full list of 130 checks (the tester sheet samples it; use it for your own tests) |
 
 ## 1. Purpose and what counts as accepted
 
@@ -31,7 +31,7 @@ Whatever happens, report the real numbers and what you did about every Fail.
 
 ## 3. Materials (ready one day before)
 
-1. **The APK**: `build/app/outputs/flutter-apk/app-release.apk` (53 MB = 55,652,543 bytes, built on 8 Dec 2026 after the three fixes of section 16 of `docs/uat_checklist.md`: screen stays on in a session and a hall, an old match pointer is cleared before a search, the privacy notice is a link; SHA-256 `d73dde5a943861a2d652036dffb4962c96fdd7bf6b922df07eb899ef4246bbcb`; 351 tests pass and `flutter analyze` is clean; **not yet tried on a real phone**: do tasks 125-129 of the checklist on it before the first tester). The earlier build of 6 Dec (55,560,226 bytes, SHA-256 `779361281daca1c471def8588295aa710509fc95cce09837c20e4c8777a5d0ff`) was checked on the real Firebase project and is replaced by this one. Upload it to Google Drive (share: "Anyone with the link"), or to a GitHub release of the public repository. Open the link in a private window to check that it downloads. **If you change any code after this, rebuild the APK, replace the link and write the new commit here.**
+1. **The APK**: `build/app/outputs/flutter-apk/app-release.apk` (53 MB = 55,652,543 bytes, built on 8 Dec 2026 after the four fixes of section 16 of `docs/uat_checklist.md`: screen stays on in a session and a hall, an old match pointer is cleared before a search, the privacy notice is a link, "partner left" closes the session; SHA-256 `a96e61c880ef6ba093fe5d04a04bd3c79c14795d0a738568696f1ae21bf75d7e`; 351 tests pass and `flutter analyze` is clean; **not yet tried on a real phone**: do tasks 125-130 of the checklist on it before the first tester). The first build of 8 Dec (SHA-256 `d73dde5a943861a2d652036dffb4962c96fdd7bf6b922df07eb899ef4246bbcb`, without the fourth fix) and the earlier build of 6 Dec (55,560,226 bytes, SHA-256 `779361281daca1c471def8588295aa710509fc95cce09837c20e4c8777a5d0ff`) was checked on the real Firebase project and is replaced by this one. Upload it to Google Drive (share: "Anyone with the link"), or to a GitHub release of the public repository. Open the link in a private window to check that it downloads. **If you change any code after this, rebuild the APK, replace the link and write the new commit here.**
 2. **The Google Form**: run `docs/uat_google_form.gs` once (steps are in the file), open the "Share with testers" link in a private window, and fill in a dry run. Paste the link into the invitation and into `docs/uat_tester_sheet.md`. (The old form with 24 tasks can be deleted.)
 3. **The invitation** (`docs/uat_invitation_draft.md`) with the `[...]` fields filled in.
 4. **Your partner devices** (build them from the same code as the APK, against the real Firebase project; do **not** pass `--dart-define=EMULATORS=true`):

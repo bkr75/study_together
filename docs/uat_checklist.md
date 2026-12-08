@@ -1,4 +1,4 @@
-# User Acceptance Testing (UAT) checklist (the developer's full list, 129 checks)
+# User Acceptance Testing (UAT) checklist (the developer's full list, 130 checks)
 
 This is the **full list** of everything worth checking, written phase by phase. The testers do **not** do all of it: the short sheet `docs/uat_tester_sheet.md` (18 tasks, about 60 minutes) samples it, and its "Full list" column says which checks each task covers. Use this list for your own tests, the dry run, and anything a tester could not try. The plan, dates and evidence are in `docs/uat_plan.md`.
 
@@ -252,7 +252,7 @@ Note: tasks 113-117 need three testers on three phones at the same time (the hal
 
 ## 16. Fixes of 8 Dec 2026 (before the UAT; developer checks on a real Android phone)
 
-Found by a review of the code before the UAT. Changes: the screen stays on during a session and a study hall (`wakelock_plus`), an old match pointer is cleared before a new search, and "privacy notice" on Create account is a link.
+Found by a review of the code before the UAT. Changes: the screen stays on during a session and a study hall (`wakelock_plus`), an old match pointer is cleared before a new search, "privacy notice" on Create account is a link, and after "partner left" the session is closed for good.
 
 | # | Task | Expected result | Actual result | Status |
 |---|---|---|---|---|
@@ -261,3 +261,4 @@ Found by a review of the code before the UAT. Changes: the screen stays on durin
 | 127 | Screen can lock again afterwards | Finish or leave the session, go Home and wait: the screen turns off after the 30 seconds as usual (the lock is only held while the session or the hall is open) | | |
 | 128 | Old match pointer is cleared | In the Firebase console write a fake session id into `matches/{my uid}` (an old, ended session). Tap "Light your lamp": the waiting screen keeps waiting (the old session does not open) and the pointer is gone from the console | | |
 | 129 | Privacy notice link | Create account: tap the words "privacy notice": Privacy & data opens. Back returns to the form with the typed fields unchanged and the box still not ticked. Tapping the rest of the sentence ticks the box | | |
+| 130 | Session closed after "partner left" | Phone and a second device in a session. Leave the app on the phone for about 1 minute until the other device shows "partner left", then tap "Back to home" there. Return to the phone | The phone shows "partner left" too (the session does not carry on as if the partner were still there) | | |

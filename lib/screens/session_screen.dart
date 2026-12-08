@@ -335,13 +335,26 @@ class _SessionScreenState extends State<SessionScreen> {
           'here or study beside someone new.',
       actions: (ctx) => [
         FilledButton(
-            onPressed: () => findNewPartner(context, s),
+            onPressed: () {
+              _closeSession();
+              findNewPartner(context, s);
+            },
             child: const Text('Light your lamp again')),
         OutlinedButton(
-            onPressed: () => goHome(context), child: const Text('Back to home')),
+            onPressed: () {
+              _closeSession();
+              goHome(context);
+            },
+            child: const Text('Back to home')),
       ],
     );
   }
+
+  /// I am leaving after my partner's lamp went out: close the session for
+  /// good. Without this my state stayed "studying", so a partner whose phone
+  /// had only lost its connection came back to a session that looked alive.
+  void _closeSession() => endSession(widget.sessionId, _uid)
+      .catchError((Object e) => debugPrint('session not closed: $e'));
 
   /// Partner is shown only by nickname, never email or uid.
   String _partnerName(SessionModel? s) =>
