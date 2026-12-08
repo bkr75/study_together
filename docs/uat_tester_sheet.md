@@ -1,6 +1,6 @@
 # UAT tester sheet (18 tasks, about 60 minutes)
 
-One copy per tester. The tester performs each task; the observer (or the tester) writes what really happened in **Actual result** and marks **Status** (Pass if it matches the expected result, Fail if not, Not done if it could not be tried). **Leave Actual result and Status empty until the task is really done.** This is the UAT template for Chapter 5.2 of the report. The "Full list" column points to the detailed checks in `docs/uat_checklist.md` (the developer's list of 124 checks, which this sheet samples).
+One copy per tester. The tester performs each task; the observer (or the tester) writes what really happened in **Actual result** and marks **Status** (Pass if it matches the expected result, Fail if not, Not done if it could not be tried). **Leave Actual result and Status empty until the task is really done.** This is the UAT template for Chapter 5.2 of the report. The "Full list" column points to the detailed checks in `docs/uat_checklist.md` (the developer's list of 129 checks, which this sheet samples).
 
 The whole plan (people, dates, steps, evidence) is in `docs/uat_plan.md`. Online version of this sheet (Google Form, one response per tester): https://docs.google.com/forms/d/e/1FAIpQLSc6iBr6nyilISO6mA1WvWXM6Ut8HTpKIssSST2EAAorQrGLtg/viewform.
 

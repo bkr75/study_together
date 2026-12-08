@@ -566,3 +566,17 @@ Run by hand on an Android emulator (Pixel 7) against the LOCAL Firebase emulator
 Not bugs, seen while testing: the 30 s wait in the same-work queue is the design; after installing a new build over an old one the old guest login stays and the fresh emulator does not know it (clear the app data); a friend code that is missing from `codes` while the profile has it appeared only because the test wiped the database under the running app.
 
 Not tested: three real phones at once, iOS, TalkBack on the Phase 12 screens, two students tapping "Hall" at the same millisecond, the race in problem 5, a phone call or a locked screen during a hall.
+
+## Fixes of 8 Dec 2026, before the UAT (`test/small_fixes_test.dart`)
+
+Found by a review of the code: a locked phone counts as "away", an old match pointer could open an old session, and "privacy notice" was not a link.
+
+| ID | Function/Feature | Test description | Input | Expected result | Actual result | Status |
+|---|---|---|---|---|---|---|
+| K1 | `keepScreenOn` | The wake-lock call ends and never throws without a phone behind the plugin | `keepScreenOn(true)` then `(false)` in a unit test | Both return; the plugin error is only logged | Both returned; the log shows the plugin's `channel-error` | Pass |
+| L1 | Create account, privacy link | Tapping the words "privacy notice" opens Privacy & data and does not tick the box | tap on the text range "privacy notice" | `PrivacyScreen` opens; back on the form the box is still off | As expected | Pass |
+| L2 | Create account, checkbox | Tapping the rest of the sentence still ticks the box | tap on the text range "be kind" | The tick appears | As expected | Pass |
+| M1 | `clearOldMatch` before a search | An old `matches/{uid}` is removed before the waiting screen listens | One Firebase call (`remove`), same rule as `cancelWaiting` | Not unit-tested (needs the database): device and console check, task 128 of `docs/uat_checklist.md` | Not run yet | Not run |
+| W1 | Screen stays on in a session and a hall | A phone with a 30 s screen timeout stays on for 2 minutes in a session and in a hall | Tasks 125-127 of `docs/uat_checklist.md` | Screen on, the partner never sees "away"; the screen can lock again afterwards | Not run yet (needs a real phone) | Not run |
+
+Source: `flutter test` on 8 Dec 2026, **351/351 passed** (348 + K1, L1, L2); `flutter analyze`: no issues; release APK builds (`flutter build apk --release`, 55,652,543 bytes). M1 and W1 are device checks and are still open.

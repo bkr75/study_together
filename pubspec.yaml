@@ -30,6 +30,7 @@ dependencies:
   # above; same author). Pinned to the version the package resolves.
   motor: 1.1.0
   share_plus: 13.3.1
+  wakelock_plus: ^1.7.0
 
 dev_dependencies:
   flutter_test:

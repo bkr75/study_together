@@ -85,6 +85,15 @@ Stream<bool> watchConnected() => database
     .onValue
     .map((event) => event.snapshot.value == true);
 
+/// Clears a match pointer left over from an earlier search, BEFORE a new
+/// search starts. Without it, the waiting screen would open that old session
+/// at once. (It can be left over when the app was closed after a partner
+/// matched me but before I opened the session.) Invites and the study hall do
+/// the same first step. Nobody can have matched me yet, because my slot does
+/// not exist until findPartner runs.
+Future<void> clearOldMatch(String myUid) =>
+    database.ref('matches/$myUid').remove();
+
 /// Emits the session id when a match is written for me (null = no match yet).
 Stream<String?> watchMatch(String myUid) => database
     .ref('matches/$myUid')

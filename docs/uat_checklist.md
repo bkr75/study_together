@@ -1,4 +1,4 @@
-# User Acceptance Testing (UAT) checklist (the developer's full list, 124 checks)
+# User Acceptance Testing (UAT) checklist (the developer's full list, 129 checks)
 
 This is the **full list** of everything worth checking, written phase by phase. The testers do **not** do all of it: the short sheet `docs/uat_tester_sheet.md` (18 tasks, about 60 minutes) samples it, and its "Full list" column says which checks each task covers. Use this list for your own tests, the dry run, and anything a tester could not try. The plan, dates and evidence are in `docs/uat_plan.md`.
 
@@ -249,3 +249,15 @@ Note: tasks 113-117 need three testers on three phones at the same time (the hal
 | 123 | Large text | Settings > Display > Font size larger (and Display size larger). The study hall waiting screen, the hall, the hall summary and the weekly goal sheet show every text without cut-off or overlap (the three lamp names may wrap onto two lines) | | |
 | 124 | Privacy page | Settings > Privacy & data lists the study hall (the other two students see your nickname or "Student 1, 2, 3" and whether your lamp is lit) and the weekly goal (only the two friends see it) | | |
 
+
+## 16. Fixes of 8 Dec 2026 (before the UAT; developer checks on a real Android phone)
+
+Found by a review of the code before the UAT. Changes: the screen stays on during a session and a study hall (`wakelock_plus`), an old match pointer is cleared before a new search, and "privacy notice" on Create account is a link.
+
+| # | Task | Expected result | Actual result | Status |
+|---|---|---|---|---|
+| 125 | Screen stays on in a session | Set the phone's screen timeout to 30 seconds (Settings > Display). Start a session with a partner and do not touch the phone for 2 minutes. The screen stays on and the partner never sees "Away from the app" on your lamp | | |
+| 126 | Screen stays on in a study hall | Same as 125 in a study hall: the screen stays on for 2 minutes without touching it, and the other two never see your lamp flicker | | |
+| 127 | Screen can lock again afterwards | Finish or leave the session, go Home and wait: the screen turns off after the 30 seconds as usual (the lock is only held while the session or the hall is open) | | |
+| 128 | Old match pointer is cleared | In the Firebase console write a fake session id into `matches/{my uid}` (an old, ended session). Tap "Light your lamp": the waiting screen keeps waiting (the old session does not open) and the pointer is gone from the console | | |
+| 129 | Privacy notice link | Create account: tap the words "privacy notice": Privacy & data opens. Back returns to the form with the typed fields unchanged and the box still not ticked. Tapping the rest of the sentence ticks the box | | |

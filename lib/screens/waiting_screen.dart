@@ -46,11 +46,7 @@ class _WaitingScreenState extends State<WaitingScreen> {
   @override
   void initState() {
     super.initState();
-    // Listen first, so a very fast match is never missed.
-    _sub = watchMatch(_uid).listen(_onMatch,
-        onError: (Object e) => setState(() => _error = e.toString()));
-    findPartner(widget.preset, _uid, queueId: _queueId)
-        .catchError((Object e) => setState(() => _error = e.toString()));
+    _start();
     // The server removes my waiting slot when the connection drops
     // (onDisconnect); when it is back, queue again so the screen never waits
     // for a slot that no longer exists (findPartner is safe to repeat: it
@@ -82,6 +78,22 @@ class _WaitingScreenState extends State<WaitingScreen> {
       }
       setState(() {});
     });
+  }
+
+  /// First clear an old match pointer, THEN listen (so a leftover pointer can
+  /// never open an old session), then look for a partner. Listening still
+  /// starts before findPartner, so a very fast match is never missed.
+  Future<void> _start() async {
+    try {
+      await clearOldMatch(_uid);
+    } catch (e) {
+      debugPrint('old match not cleared: $e'); // searching still works
+    }
+    if (!mounted) return;
+    _sub = watchMatch(_uid).listen(_onMatch,
+        onError: (Object e) => setState(() => _error = e.toString()));
+    findPartner(widget.preset, _uid, queueId: _queueId)
+        .catchError((Object e) => setState(() => _error = e.toString()));
   }
 
   /// Nobody doing the same work came: move to the queue for everyone.

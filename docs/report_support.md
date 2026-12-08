@@ -1,5 +1,7 @@
 # Report support: where to find the evidence for each chapter
 
+**Start with `docs/report_outline.md`:** the full structure of the final report (front matter, Chapters 1-6, references, appendices A-H), the points each section must cover, the sources of the facts, cross-reference tables, viva questions and the plan until 16 Dec. It is an outline, not report text.
+
 This is an index only. It holds no report text: the chapters and the diagrams are written and drawn by the student. Updated 8 Dec 2026 (after Phase 12).
 
 ## Chapter 4: Design and implementation
@@ -20,7 +22,7 @@ This is an index only. It holds no report text: the chapters and the diagrams ar
 
 | Report part | Where the material is | Notes |
 |---|---|---|
-| 5.1 / 5.2 Unit test plan (table) | `docs/test_cases.md`: 348 tests, all passing on 8 Dec 2026 (`flutter test`), `flutter analyze` clean | Every row has a real result |
+| 5.1 / 5.2 Unit test plan (table) | `docs/test_cases.md`: 351 tests, all passing on 8 Dec 2026 (`flutter test`), `flutter analyze` clean | Every row has a real result |
 | Rules tests | `tool/rules_check.mjs`, 88/88 on the local Database emulator (see `test_cases.md`, R01-R88) | Run with `firebase emulators:exec --only database --project demo-study "node tool/rules_check.mjs"` |
 | End-to-end test | `docs/test_cases.md` "Full end-to-end test (6 Dec 2026)": 30 checks, plus "Problems the full test found, and what was done" | Developer test on an emulator, not the UAT |
 | 5.2 UAT template (Actual result and Status empty) | `docs/uat_tester_sheet.md` (18 tasks) and the Google Form built from `docs/uat_google_form.gs` | Template stays empty in the report |

@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import '../theme/app_icons.dart';
 import '../services/auth_service.dart';
@@ -6,6 +7,7 @@ import '../services/validators.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ui.dart';
 import 'home_screen.dart';
+import 'privacy_screen.dart';
 import 'sign_in_screen.dart';
 import 'verify_email_screen.dart';
 
@@ -28,9 +30,14 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
   bool _agreed = false;
   bool _busy = false;
   String? _error; // Firebase error shown above the button
+  // Tapping the words "privacy notice" opens the notice (not the checkbox).
+  late final _privacyTap = TapGestureRecognizer()
+    ..onTap = () => Navigator.push(
+        context, MaterialPageRoute(builder: (_) => const PrivacyScreen()));
 
   @override
   void dispose() {
+    _privacyTap.dispose();
     _name.dispose();
     _email.dispose();
     _password.dispose();
@@ -142,9 +149,22 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: Text(
-                        'I agree to the privacy notice and to be kind during '
-                        'sessions.',
+                    // "privacy notice" opens Privacy & data, so the student
+                    // can read what they agree to before ticking the box.
+                    child: Text.rich(
+                        TextSpan(
+                            text: 'I agree to the ',
+                            children: [
+                              TextSpan(
+                                  text: 'privacy notice',
+                                  style: TextStyle(
+                                      color: AppColors.lamp,
+                                      decoration: TextDecoration.underline,
+                                      decorationColor: AppColors.lamp),
+                                  recognizer: _privacyTap),
+                              const TextSpan(
+                                  text: ' and to be kind during sessions.'),
+                            ]),
                         style:
                             AppText.bodySmall.copyWith(color: mutedOf(context))),
                   ),

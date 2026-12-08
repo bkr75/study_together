@@ -11,6 +11,7 @@ import '../services/flame_logic.dart';
 import '../services/glow_logic.dart';
 import '../services/history_logic.dart';
 import '../services/history_service.dart';
+import '../services/keep_awake.dart';
 import '../services/lit_service.dart';
 import '../services/motion_settings.dart';
 import '../services/quick_logic.dart';
@@ -105,6 +106,7 @@ class _SessionScreenState extends State<SessionScreen> {
     _subs.add(serverOffset().listen((o) => setState(() => _offset = o)));
     // Leaving the app (another app, home screen, locked phone, hidden tab).
     _life = AppLifecycleListener(onHide: _left, onShow: _back);
+    keepScreenOn(true); // a locked phone would count as "away"
     _wake(); // controls start visible, then calm down after 5 s
     // The ticker only refreshes the UI and re-checks; it never writes by itself.
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
@@ -154,6 +156,7 @@ class _SessionScreenState extends State<SessionScreen> {
   @override
   void dispose() {
     _life.dispose();
+    keepScreenOn(false);
     clearLit(_uid).catchError((Object e) => debugPrint('lit not cleared: $e'));
     _calmTimer?.cancel();
     _ticker?.cancel();

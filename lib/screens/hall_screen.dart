@@ -8,6 +8,7 @@ import '../services/glow_logic.dart';
 import '../services/hall_logic.dart';
 import '../services/hall_service.dart';
 import '../services/history_service.dart';
+import '../services/keep_awake.dart';
 import '../services/lit_service.dart';
 import '../services/motion_settings.dart';
 import '../services/report_service.dart';
@@ -54,6 +55,7 @@ class _HallScreenState extends State<HallScreen> {
     super.initState();
     markPresence(widget.sessionId, _uid); // a crashed app shows as "ended"
     markLit(_uid).catchError((Object e) => debugPrint('lit not saved: $e'));
+    keepScreenOn(true); // the screen must not lock while the hall runs
     // Account users share only their nickname; guests are "Student N".
     final user = FirebaseAuth.instance.currentUser;
     if (user != null &&
@@ -76,6 +78,7 @@ class _HallScreenState extends State<HallScreen> {
 
   @override
   void dispose() {
+    keepScreenOn(false);
     clearLit(_uid).catchError((Object e) => debugPrint('lit not cleared: $e'));
     _ticker?.cancel();
     _ignitionTick?.cancel();
