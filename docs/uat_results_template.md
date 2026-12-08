@@ -4,7 +4,7 @@ Fill this after the sessions, from the real answers (the exported form responses
 
 ## 1. Participants
 
-| Pseudonym | University student (yes/no) | Course and year | Age range | Phone and Android version | Date | Group (A+B, C+moderator) | Invitation and reply screenshots filed (yes/no) |
+| Pseudonym | University student (yes/no) | Course and year | Age range | Phone and Android version | Date | Partner (moderator devices) | Invitation and reply screenshots filed (yes/no) |
 |---|---|---|---|---|---|---|---|
 | Tester 1 | | | | | | | |
 | Tester 2 | | | | | | | |

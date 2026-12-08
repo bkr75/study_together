@@ -19,6 +19,9 @@ A Flutter + Firebase mobile app that anonymously pairs two university students i
 - **Buddy streak:** "3 days together" with a friend, counted from your own history.
 - **Smart matching:** choose what you are working on (e.g. Code) and you are first matched with someone doing the same; after 30 s the search widens to everyone on that session length.
 - **Focus insights:** Journey tells you your best time of day, which session lengths you finish, your strongest day, this week against the last, and a tip.
+- **Study again:** after a full session, the Summary offers a friend request to your partner (both need a nickname). It uses the normal friend request, so there is no extra rule.
+- **Weekly pact:** on a friend's profile set a goal of 1-7 sessions together this week; each phone counts the progress from its own history.
+- **Study hall:** three students study in one session (a "Hall" button next to "Light your lamp"); it starts when three students wait on the same length. Leaving does not end it for the others.
 - **Share your night:** after a completed session, share a picture card (your numbers only, never the partner).
 - **Accessibility:** Reduce motion switch (and the phone's own setting), screen-reader labels, contrast-tested colours.
 
@@ -38,14 +41,14 @@ lib/
   firebase_options.dart   generated Firebase config (committed)
   models/                 plain classes: presets, session, history entry, report, quick messages
   services/               Firebase access (auth, pairing, session, history, report, lit,
-                          friends)
+                          friends, hall)
                           and pure logic (*_logic.dart: timer, pairing decision, streak,
                           badges, breath, weather, friends, insights, ...) that the
                           tests cover
   screens/                intro, welcome, sign in / create account / check your email,
                           tabs (home, journey, friends, profile), student profile,
                           invite wait, waiting, session, summary,
-                          settings, privacy
+                          settings, privacy, study hall (wait, session, summary)
   widgets/                lamp, desk scene, glass tab bar, share card and small parts
   theme/                  colours, text styles, icons
 test/                     unit and widget tests
@@ -69,11 +72,11 @@ On both, continue as a guest, choose the same length and tap "Light your lamp". 
 ```
 flutter test
 ```
-Currently **308 tests, all passing**. The test table for the report is in `docs/test_cases.md`.
+Currently **348 tests, all passing** (`flutter analyze`: no issues). The test table for the report is in `docs/test_cases.md`.
 
 ### Security rules and two-account tests on the local emulators
 The Friends features need confirmed email accounts, so they were tested on the Firebase emulators on this computer (Java and the Firebase CLI are needed); the real database is never touched.
-- Rules check (50 allowed / refused cases): `firebase emulators:exec --only database --project demo-study "node tool/rules_check.mjs"`
+- Rules check (88 allowed / refused cases): `firebase emulators:exec --only database --project demo-study "node tool/rules_check.mjs"`
 - App on the emulators: start `firebase emulators:start --only auth,database --project study-together-fyp`, then run the app with `--dart-define=EMULATORS=true` (for example `flutter run -d chrome --dart-define=EMULATORS=true`). Accounts made in the Auth emulator can be confirmed from its REST API, so no real email is needed.
 
 ## Build the Android APK
@@ -108,5 +111,7 @@ firebase deploy --only hosting --project study-together-fyp
 ## Documentation
 - `docs/report_notes.md`: how each feature works, files and APIs used (for the report).
 - `docs/test_cases.md`: unit test table with real results.
-- `docs/uat_checklist.md`: tasks for the User Acceptance Testing sessions.
+- `docs/uat_checklist.md`: the developer's list of 124 checks.
+- `docs/uat_plan.md`: the User Acceptance Testing plan (with `uat_tester_sheet.md`, `uat_google_form.gs`, `uat_invitation_draft.md`, `uat_results_template.md`).
+- `docs/report_support.md`: where the evidence for each report chapter is (index only). Also `docs/uml_facts.md`, `docs/use_case_specifications.md`, `docs/code_excerpts.md`.
 - `DESIGN.md`: the visual identity and every screen's design decisions.

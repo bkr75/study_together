@@ -2,46 +2,35 @@
 
 Drafts for the student to adapt and send himself (email or WhatsApp). Fill the `[...]` fields. The supervisor's rule for the evidence (relayed by the student on 6 Dec 2026): **keep a screenshot of the message you send and of every reply, with date and time visible. No recording and no photo of the meeting or of the testers is needed.**
 
-Fields to fill: [Name], [Your name], [University], [Date], [Time], [Meeting link], [APK link], [Form link], [Reply by date].
+Fields to fill: [Name], [Your name], [Student ID], [Course], [Meeting link], and the time agreed with each tester. The university (APU), the APK folder link and the form link are already filled in.
 Before sending: the APK link and the form link both open in a private window (see `docs/uat_plan.md`, section 3).
 
 ---
 
 ## 1. Email
 
-**Subject:** Invitation to test a study app (about 60 minutes) - Final Year Project
+**Subject:** Can you test my study app? (about 60 minutes) - Final Year Project
 
 Dear [Name],
 
-I am a final year Computer Science student at [University], and my project is a mobile app called **Study Together**. It pairs students anonymously for a shared study session with a synchronised Pomodoro timer (you study beside someone and see only their status: studying, on a break, or left; there is no chat and no camera). It also lets students who have studied together become friends, set a weekly goal together, and study in a hall of three.
+I am a final year Computer Science student at APU, and my project is **Study Together**, a mobile app that pairs students anonymously for a shared study session with a synchronised Pomodoro timer (you only see your partner's status; no chat, no camera). I would be grateful if you could test it as a university student.
 
-I would be grateful if you could take part in a User Acceptance Test (UAT) as a university student who might use this kind of app.
+**What you will do:** a one-to-one online session with me (about 60 minutes, not recorded). I play your study partner from my own devices. You follow 18 short tasks on your Android phone (create an account, study a 6-minute session, add a friend, and so on) and then fill in a short form.
 
-**What you will do**
-- Install the app on your Android phone from this link: [APK link] (your phone may ask you to allow "Install unknown apps").
-- Follow a list of 18 short tasks while you are in a call with one or two other students: choose a length, create an account, study a 6-minute session beside a partner, add them as a friend, set a weekly goal, report a test problem, and study in a hall of three.
-- Fill in the tester form with what you see (Pass or Fail and a few words) and rate the app: [Form link]
+**When:** Wednesday 9 or Thursday 10 December, in the evening. Please tell me which time suits you. Meeting link: [Meeting link].
 
-**When and how long**
-- Date and time: [Date], [Time] (about 60 minutes).
-- Where: online, on [Teams / Zoom / Google Meet]: [Meeting link]. The call is not recorded. We are together only so that you and your partner can start at the same moment.
+**You need:** an Android phone (not an iPhone) and an email address you can open on it.
 
-**What you need**
-- An Android phone with internet access (not an iPhone, sorry).
-- An email address you can open on that phone (the app sends a confirmation link).
+**Before the session:** open this folder, download `app-release.apk` and install it: https://drive.google.com/drive/folders/1i6ZmLi7YUQZD_mgXfSdG0d6duw7UzB1n?usp=sharing
+Drive may say it cannot scan the file (tap "Download anyway"), and your phone may ask you to allow "Install unknown apps" and show a Play Protect warning (tap "Install anyway"). This is normal for an app that is not from the Play Store. The form I will ask you to fill in during the session: https://docs.google.com/forms/d/e/1FAIpQLSc6iBr6nyilISO6mA1WvWXM6Ut8HTpKIssSST2EAAorQrGLtg/viewform
 
-**Privacy**
-- In my report you will be named only by a pseudonym (for example "Tester 1"). My supervisor and second marker may check that participants are real, so this message, your reply and your contact details may be seen by them for verification only. They are not published.
-- The app is anonymous by default. During the test it stores your study history under a random id; at the end of the test you will delete your data yourself (task 18).
-- Taking part is voluntary and you can stop at any moment.
+**Privacy:** in my report you are only "Tester 1" (a pseudonym). My supervisor and second marker may check that participants are real, so this message and your reply may be seen by them for verification only; it is not published. You delete your own data at the end of the test, and you can stop at any time.
 
-Please reply by [Reply by date] to tell me that you can join, and that you agree to take part and to the verification described above. A short "I agree" is enough.
+Please reply as soon as you can with the time that suits you and a short "I agree" (to take part and to the verification above).
 
-Thank you very much for your help.
-
-Kind regards,
+Thank you very much,
 [Your name]
-[Student ID] | [Course] | [University]
+[Student ID] | [Course] | APU
 [Your contact email / phone]
 Supervisor: Miss Sarimah
 
@@ -49,15 +38,15 @@ Supervisor: Miss Sarimah
 
 ## 2. WhatsApp (short version)
 
-> Hi [Name], I am doing my final year project at [University]: a study app called Study Together (you study a short session beside another student and see only their status, no chat). Could you help me test it as a student? It is about 60 minutes on [Date] at [Time], on a call ([Meeting link]) with one or two other students. You need an Android phone and an email you can open. The call is not recorded, and in my report you are only "Tester 1". Install link: [APK link]. Please reply by [Reply by date] with "I agree" if you can join and you are ok with your details being checked by my examiners (not published). Thank you!
+> Hi [Name], I am doing my final year project at APU: a study app called Study Together (you study a short session beside a partner and see only their status, no chat). Could you test it as a student? One-to-one call with me, about 60 minutes, not recorded, on Wed 9 or Thu 10 Dec in the evening ([Meeting link]). You need an Android phone and an email you can open. In my report you are only "Tester 1". Install (open app-release.apk): https://drive.google.com/drive/folders/1i6ZmLi7YUQZD_mgXfSdG0d6duw7UzB1n?usp=sharing . Please reply with the time that suits you and "I agree" (to take part and to my examiners being able to check this message for verification only, not published). Thank you!
 
 ## 3. Reply template for the tester (they can paste it)
 
-> Hello [Your name], I confirm that I will join the test on [Date] at [Time]. I agree to take part and to my details being checked by your examiners for verification only.
+> Hello [Your name], I can join on [day] at [time]. I agree to take part and to my details being checked by your examiners for verification only.
 
 ## 4. Reminder (the day before)
 
-> Hi [Name], a reminder about the Study Together test tomorrow, [Date] at [Time] ([Meeting link]). Please install the app before the call: [APK link]. You also need an email you can open on your phone. See you there!
+> Hi [Name], a reminder about the Study Together test tomorrow at [time] ([Meeting link]). Please install the app before the call: https://drive.google.com/drive/folders/1i6ZmLi7YUQZD_mgXfSdG0d6duw7UzB1n?usp=sharing . You also need an email you can open on your phone. See you there!
 
 ## 5. Thank-you (after the session)
 

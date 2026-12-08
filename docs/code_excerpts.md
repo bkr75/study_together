@@ -326,6 +326,60 @@ int buddyStreak(List<HistoryEntry> history, String partner, DateTime now) {
 
 Points to explain: a Set of calendar days (no duplicates), counting back day by day; "today without a session yet" is not a break; days are built with `DateTime(y, m, d - 1)`, not by subtracting 24 hours, so daylight-saving changes cannot skip a day; computed only from MY history, so no private data of the friend is read.
 
+## 11. Study hall: who starts the session (Phase 12.3)
+
+`lib/services/hall_logic.dart` lines 33-65 (pure, tested by HL1-HL4).
+
+```dart
+HallDecision decideHall({
+  required Map? slot,
+  required String myUid,
+  required int nowMs,
+  int size = hallSize,
+  int staleAfterMs = hallStaleMs,
+}) {
+  final raw = slot?['members'];
+  final others = <String, Object>{};
+  var already = false;
+  if (raw is Map) {
+    for (final e in raw.entries) {
+      final uid = e.key;
+      final at = e.value;
+      if (uid is! String || (at is! num && at is! Map)) continue;
+      if (at is num && nowMs - at > staleAfterMs) continue;
+      if (uid == myUid) {
+        already = true;
+      } else {
+        others[uid] = at;
+      }
+    }
+  }
+  if (already) return HallDecision(HallAction.alreadyWaiting, others, const []);
+  if (others.length + 1 >= size) {
+    return HallDecision(HallAction.start, others, [...others.keys, myUid]);
+  }
+  return HallDecision(HallAction.wait, others, const []);
+}
+```
+
+Points to explain: it is the pairing idea of excerpts 1-2 with a list instead of one slot; the function only decides, the Firebase transaction in `hall_service.dart` (`joinHall`) applies it, so two students tapping at the same moment cannot both become the third; a seat older than 2 minutes is ignored (closed app); the student who fills the last seat writes the session and the `matches` pointer for all three.
+
+## 12. Weekly pact: progress from my own history (Phase 12.2)
+
+`lib/services/pact_logic.dart` lines 33-39 (pure, tested by PA3).
+
+```dart
+int pactProgress(List<HistoryEntry> history, String friend, DateTime now) {
+  final start = weekStart(now);
+  return history
+      .where((h) =>
+          h.completed && h.partner == friend && !h.startedAt.isBefore(start))
+      .length;
+}
+```
+
+Points to explain: the database stores only the goal (1-7), never the progress; each phone counts the completed sessions with that friend since Monday 00:00 from its own private history, so nothing about the friend is read and the two phones show the same number because both histories hold the same sessions.
+
 ## Optional (if you have room)
 
 - Focus insights: `lib/services/insights_logic.dart` (`focusInsights`), tested by IN1-IN6.

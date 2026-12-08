@@ -23,65 +23,70 @@ Whatever happens, report the real numbers and what you did about every Fail.
 
 ## 2. Participants
 
-- **At least 3 testers who are university students** (target users). Four is better (two pairs). Task 16 (study hall) needs exactly three testers at the same moment; a fourth tester just watches or tries the hall afterwards.
+- **3 testers who are university students** (target users), each in **their own one-to-one session** with you (call or in person). Nobody else needs to be online at the same time.
 - Each tester needs an **Android phone** (the APK is Android only), internet, and an email address they can open on that phone.
 - Do not use close family if you can avoid it; friends from the course are fine if they really are students.
-- Pair them: A with B. With three testers, the third (C) is paired with **your own phone** (a second phone or the emulator, signed in as a test account such as "Moderator"). With four testers: A-B and C-D, and you only watch.
-- Write down for the report (Appendix, as the supervisor says): pseudonym, student yes/no, university and course, age range, phone, date. No real names in the body of the report.
+- **The partner is you.** Every task that needs a second or third student uses your own devices: a **partner device** (Android emulator or a second phone, signed in as the account "Moderator" with a nickname) and, for the study hall, a **second partner device** (Chrome with `flutter run -d chrome`, or a second emulator, as a guest). The tester never needs to know the other seats are yours; say it at the start so nobody is surprised.
+- Write down for the report (Appendix, as the supervisor says): pseudonym, student yes/no, university and course, age range, phone, date. No real names in the body of the report. Say in the report that the partner was the researcher's own device (a limit, see section 10).
 
 ## 3. Materials (ready one day before)
 
 1. **The APK**: `build/app/outputs/flutter-apk/app-release.apk` (53 MB = 55,560,226 bytes, built on 6 Dec 2026 from the code of commit `e79d74a`, SHA-256 `779361281daca1c471def8588295aa710509fc95cce09837c20e4c8777a5d0ff`; checked on the real Firebase project: guest, hall wait with the seat refreshed every 30 s, cancel, delete my data). Upload it to Google Drive (share: "Anyone with the link"), or to a GitHub release of the public repository. Open the link in a private window to check that it downloads. **If you change any code after this, rebuild the APK, replace the link and write the new commit here.**
 2. **The Google Form**: run `docs/uat_google_form.gs` once (steps are in the file), open the "Share with testers" link in a private window, and fill in a dry run. Paste the link into the invitation and into `docs/uat_tester_sheet.md`. (The old form with 24 tasks can be deleted.)
 3. **The invitation** (`docs/uat_invitation_draft.md`) with the `[...]` fields filled in.
-4. **Your test accounts**: one signed-in phone for the third tester's partner (account with a nickname), plus this plan open in front of you.
+4. **Your partner devices** (build them from the same code as the APK, against the real Firebase project; do **not** pass `--dart-define=EMULATORS=true`):
+   - Partner device 1: emulator or second phone, signed in with a verified email account **"Moderator"** (nickname set). It must be an account because tasks 10 and 12-14 are friends features.
+   - Partner device 2 (hall only): Chrome or a second emulator, a guest.
+   - Before each session: both devices on the Home screen, and no friends and no weekly goal left over from the previous tester (the tester's task 18 removes the tester's side; check Friends on Moderator and remove leftovers).
+   - Plus this plan open in front of you.
 5. The app talks to the **real Firebase project** (`study-together-fyp`): the rules for the friends, the pact and the study hall were deployed on 6 Dec 2026. Nothing to deploy before the UAT. In the Firebase console check that the database is online and shows no quota warning.
 6. Optional: print the tester sheet for each tester, so the observer can write on paper.
 
 ## 4. Roles
 
-- **You (moderator and observer)**: you lead the call, read each task aloud, watch what happens, and write the **actual result** in the sheet or form, or ask the tester to. You do not help with a task unless it is stuck for more than a minute; if you help, write it down.
+- **You (moderator, observer and partner)**: you lead the call, read each task aloud, watch what happens, and write the **actual result** in the sheet or form, or ask the tester to. You also do the partner's side on your devices (tap "Light your lamp" a few seconds after the tester, accept the friend request, and so on) and tell the tester what you see on the partner's screen ("your lamp is flickering on my side"). You do not help with a task unless it is stuck for more than a minute; if you help, write it down.
 - **Tester**: does the task on their own phone and says what they see ("think aloud").
-- A call (Teams, Zoom or Meet) is useful so the testers act at the same moment; it does **not** need to be recorded (see section 8).
+- A call (Teams, Zoom or Meet) is useful; it does **not** need to be recorded (see section 8).
 
-## 5. Dates (proposal; today is Sunday 6 Dec 2026)
+## 5. Dates (proposal; today is Monday 7 Dec 2026)
 
 | Day | What |
 |---|---|
-| Mon 7 Dec | Send the invitations (WhatsApp or email). Ask for a reply by Tue 8 Dec evening. Screenshot the sent message and every reply |
-| Tue 8 Dec | Feature freeze. Final APK and link, form ready. **Dry run** of the whole sheet with one friend or with two phones of your own (this gives you the real timing and finds a broken link before the testers do) |
-| Wed 9 and Thu 10 Dec | The UAT sessions (one group of 3 or 4 per evening, about 60 minutes each) |
+| Mon 7 Dec | Send the invitations (WhatsApp or email). Each tester gets **their own time slot** (60-70 minutes). Ask for a reply by Tue 8 Dec evening. Screenshot the sent message and every reply |
+| Tue 8 Dec | Feature freeze. Final APK and link, form ready, partner devices ready. **Dry run** of the whole sheet with one friend (or alone, with the tester phone and the two partner devices): this gives you the real timing and finds a broken link before the testers do |
+| Wed 9 Dec | Sessions with testers 1 and 2 (two slots, **one after the other, never at the same time**) |
+| Thu 10 Dec | Session with tester 3 (and a spare slot if someone cancels) |
 | Fri 11 Dec | Look at every Fail. Fix only what is critical and safe; write down what you left for "future work" |
 | Sat 12 - Sun 13 Dec | Fill `docs/uat_results_template.md` with the real answers; write Chapter 5.3 and 6 yourself |
 | Mon 14 - Tue 15 Dec | Appendix (invitation and replies), final check, demo video |
 | Wed 16 Dec | Submit (deadline 11:59 pm) |
 
-If the testers are late, the sessions can move to Fri 11 Dec, but not later: the report needs the results.
+**Why one after the other:** the app pairs any two students who wait on the same length. If two sessions run at the same time, a tester could be matched with another tester instead of your partner device. Leave 10 minutes between slots. If testers are late, the sessions can move to Fri 11 Dec, but not later: the report needs the results.
 
-## 6. How the session runs (about 60 minutes)
+## 6. How one session runs (about 60 minutes, one tester at a time)
 
 | Minutes | What | Tasks |
 |---|---|---|
-| 0-5 | Welcome. Explain: the app, not the tester, is being tested; they may stop at any time; no chat, no camera; they are named only by a pseudonym. Install the APK. Open the form | - |
+| 0-5 | Welcome. Explain: the app, not the tester, is being tested; they may stop at any time; no chat, no camera; they are named only by a pseudonym; **you will play the partner from your own devices**. Install the APK. Open the form | - |
 | 5-10 | Alone, as a guest. Choose Custom 5 / 1 / 1 | 1, 2 |
 | 10-18 | Create the account with a nickname; confirm the email (it can take a minute; look in spam; the resend button waits 60 s) | 3, 4 |
-| 18-35 | **First session together** (6 minutes in the app). The pair taps "Light your lamp" at about the same time. During focus: flicker test and quick messages. After the break the session ends. Summary: check-in, thank-you, share, "Add as a friend", then Journey and Profile | 5-11 |
-| 35-45 | Friends: Everyone, weekly goal, invite and end early | 12-14 |
-| 45-49 | Report (a new pair session; the reporter ends it at once) | 15 |
-| 49-57 | **Study hall** with all three testers | 16 |
-| 57-60 | Sign out and in, then delete my data | 17, 18 |
+| 18-35 | **First session with your partner device** (6 minutes in the app). The tester taps "Light your lamp"; a few seconds later you tap it on the Moderator device with the same length. During focus: flicker test and quick messages. After the break the session ends. Summary: check-in, thank-you, share, "Add as a friend" (you accept on Moderator), then Journey and Profile | 5-11 |
+| 35-45 | Friends: Everyone, weekly goal, invite and end early (you are the other side) | 12-14 |
+| 45-49 | Report (a new session with Moderator; the tester reports at once) | 15 |
+| 49-57 | **Study hall**: the tester taps Hall; you tap Hall on Moderator and on partner device 2 | 16 |
+| 57-60 | Sign out and in, then delete my data. Remove any leftover friend or weekly goal on Moderator | 17, 18 |
 | 60-65 | Feedback ratings and open questions in the form | - |
 
-Tips: let the pair choose who is A and who is B before starting. Read the expected result only after the tester has finished the task, so you do not lead them. Keep a stopwatch for the report (time per part).
+Tips: read the expected result only after the tester has finished the task, so you do not lead them. Keep a stopwatch for the report (time per part). Because you control the partner, you can repeat a step if the tester missed it, but write it down.
 
 ## 7. Things that can go wrong (and what to do)
 
 | Problem | What to do |
 |---|---|
 | "App not installed" or blocked | Allow "Install unknown apps" for the browser or Drive app; or send the APK again |
-| The two testers are not matched | They must have exactly the same length (Custom 5 / 1 x 1) and both be on the waiting screen at the same time (the app keeps a waiting place fresh, so a longer wait is fine); cancel and try again |
+| The tester and your partner device are not matched | Both must use exactly the same length (Custom 5 / 1 x 1) and be on the waiting screen (the app keeps a waiting place fresh, so a longer wait is fine); cancel on both and try again. Make sure no other session is running at the same time |
 | The email does not arrive | Wait a minute, look in spam, tap "Resend" (60 s between sends). Use a different email if needed |
-| "Waiting for 2 more..." for ever in the hall | The hall starts only when three students tap on the same length; check that all three chose 5 / 1 x 1 |
+| "Waiting for 2 more..." for ever in the hall | The hall starts only when three students tap on the same length; check that the tester and both partner devices chose 5 / 1 x 1 |
 | The waiting screen seems stuck | Check the internet; the app sits down again by itself when the connection returns (up to about 15 s) |
 | A friend's invite does not appear | It shows only on the Home, Journey, Friends and Profile tabs, not inside a session or on the summary |
 | A tester's phone is iPhone | Not possible (Android APK only). Ask another student; note it in the report as a limit |
@@ -109,5 +114,6 @@ Put them in the appendix (ask the supervisor which appendix letter; Appendix G i
 - Android only; no iOS build for testers.
 - No push notifications: a friend's invite shows only when the friend has the app open on a tab.
 - The study hall is for exactly three students and starts only when three are waiting on the same length.
+- In the UAT the partner (and the other two hall seats) were the researcher's own devices, so the matching between two unknown students was tested by the developer, not by the testers.
 - The "Everyone" list has no paging.
-- Tested by the developer on an Android emulator and on the real Firebase; the UAT is the first test on several real phones at the same time.
+- Tested by the developer on an Android emulator and on the real Firebase; the UAT is the first test on real testers' phones.
