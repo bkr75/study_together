@@ -11,8 +11,8 @@ This is an index only. It holds no report text: the chapters and the diagrams ar
 | 4.2 Sequence diagrams | `docs/uml_facts.md` section 5 | Drawn by the student: S1, S3, S5, and S7 Invite a friend to study (new, checked against `friends_service.dart`) |
 | 4.2 Class diagram (= database design for Firebase) | `docs/uml_facts.md` section 6 and the notation checklist in section 9 | Drawn by the student in two pages: page 1 core (session, history, queue, report), page 2 social (friends, invites, pact, study hall); checked against `database.rules.json` on 8 Dec 2026 |
 | 4.3 Database | `CLAUDE.md` section 5 (every node, current), `database.rules.json`, `docs/report_notes.md` "Realtime Database security rules" | Add `hall`, `pacts`, `profiles`, `friends` etc. |
-| 4.4 Wireframes | The student's Figma and `DESIGN.md` | Wireframes of Phase 11-12 screens need to be made by the student |
-| 4.5 Implementation screenshots | `docs/screenshots/` (43 images) and its `README.md` table (file, screen, feature) | Place each one next to its wireframe |
+| 4.4 Wireframes | `docs/figma/` (63 phone screens, 9 flow overviews, design-system sheets; index and the real screenshot to place beside each in `docs/figma/README.md`), the Figma file "Study Together – FYP App Design" (pages "Two Lamps — Design System" and "Two Lamps — Screens"), and `DESIGN.md` for the reasoning | All screens, including Friends, invites, Study again, Weekly pact and Study hall, are in the new "Two Lamps" identity (8 Dec 2026). The old Nunito / terracotta design was deleted from the file: write the change of identity (26 Nov 2026) as a documented design change. Built with Claude's help from the code and screenshots: the student must be able to explain every screen |
+| 4.5 Implementation screenshots | `docs/screenshots/` (43 images) and its `README.md` table (file, screen, feature) | Place each one next to its wireframe; the pairing of Figma screen and real screenshot is the table in `docs/figma/README.md` |
 | 4.6 Sample code of main features | `docs/code_excerpts.md` excerpts 1-12 (pairing, transaction, timer, status, report, rules, friend accept, invite race, smart matching, buddy streak, study hall decision, weekly pact) | Each has "points to explain" |
 | Explaining each feature | `docs/report_notes.md` (one section per phase: how it works, files, APIs) | Plain-English notes for the student to rewrite in their own words |
 
@@ -46,7 +46,7 @@ This is an index only. It holds no report text: the chapters and the diagrams ar
 
 ## Gaps I know about
 
-- Wireframes for the Friends page, Study again, Weekly pact and Study hall (Chapter 4.4) are not in the repository.
+- The Figma screens are simplified drawings (lamps, icons) and merge two app dialogs on the privacy screen; see "Known differences" in `docs/figma/README.md`.
 - The study hall was never run on three real phones; the UAT task 16 is the first time (the moderator's devices fill two seats).
 - iOS and TalkBack were not tested on the Phase 12 screens.
 - Use case specifications are written for 6 use cases only.
