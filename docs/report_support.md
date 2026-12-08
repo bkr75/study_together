@@ -6,10 +6,10 @@ This is an index only. It holds no report text: the chapters and the diagrams ar
 
 | Report part | Where the material is | Notes |
 |---|---|---|
-| 4.2 Use case diagram, specifications | `docs/uml_facts.md` sections 1-2 (actors, UC list, relationships), `docs/use_case_specifications.md` | Specifications exist for UC2+3, 12, 14, 20+22, 21, 23. Choose the main ones and write the others from `uml_facts.md` section 3. UC45-48 are the Phase 12 additions |
-| 4.2 Activity diagrams | `docs/uml_facts.md` section 4 | Draw by hand (draw.io or Visio) |
-| 4.2 Sequence diagrams | `docs/uml_facts.md` section 5 | Draw by hand |
-| 4.2 Class diagram (= database design for Firebase) | `docs/uml_facts.md` section 6 and the notation checklist in section 9 | Draw by hand |
+| 4.2 Use case diagram, specifications | `docs/uml_facts.md` sections 1-2 (actors, UC list, relationships), `docs/use_case_specifications.md` | Specifications exist for UC2+3, 12, 14, 20+22, 21, 23. Choose the main ones and write the others from `uml_facts.md` section 3. UC45-48 are the Phase 12 additions. UC0 was redrawn on 8 Dec 2026 with the 8 social use cases (checked against the code) |
+| 4.2 Activity diagrams | `docs/uml_facts.md` section 4 | Drawn by the student: A1, A3, and A5 Join a study hall (new, checked against `hall_service.dart` / `hall_logic.dart`) |
+| 4.2 Sequence diagrams | `docs/uml_facts.md` section 5 | Drawn by the student: S1, S3, S5, and S7 Invite a friend to study (new, checked against `friends_service.dart`) |
+| 4.2 Class diagram (= database design for Firebase) | `docs/uml_facts.md` section 6 and the notation checklist in section 9 | Drawn by the student in two pages: page 1 core (session, history, queue, report), page 2 social (friends, invites, pact, study hall); checked against `database.rules.json` on 8 Dec 2026 |
 | 4.3 Database | `CLAUDE.md` section 5 (every node, current), `database.rules.json`, `docs/report_notes.md` "Realtime Database security rules" | Add `hall`, `pacts`, `profiles`, `friends` etc. |
 | 4.4 Wireframes | The student's Figma and `DESIGN.md` | Wireframes of Phase 11-12 screens need to be made by the student |
 | 4.5 Implementation screenshots | `docs/screenshots/` (43 images) and its `README.md` table (file, screen, feature) | Place each one next to its wireframe |
