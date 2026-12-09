@@ -27,3 +27,14 @@ The student draws every diagram by hand; this file only records what was checked
 
 - Every sequence diagram names real functions (`findPartner`, `joinHall`, `acceptInvite`, ...). Names are in `docs/uml_facts.md` and `docs/code_excerpts.md`.
 - Draw by hand and explain every diagram in the text (AI-generated diagrams get 0 marks).
+
+## Corrections found after the 8 Dec code fixes and a second review (9 Dec 2026)
+
+Checked against the code and the drawings (PNG exports in the FYP folder). The student redraws; nothing here is a diagram.
+
+| Diagram | What is out of date or misplaced | Source |
+|---|---|---|
+| A1, S1 | Missing the step that removes the old `matches/{me}` **before** the screen listens to `matches/{me}` (`clearOldMatch`, added on 8 Dec) | `lib/screens/waiting_screen.dart` `_start`, `lib/services/pairing_service.dart` `clearOldMatch` |
+| S3 | Add that, on B's phone, both buttons of the "partner left" dialog call `endSession()` (added on 8 Dec) | `lib/screens/session_screen.dart` `_closeSession` |
+| A5 | "decideHall ignores seats older than 120 s" is drawn in the Firebase lane; `decideHall` runs on the phone inside the transaction. Keep only the transaction call in the Firebase lane (the same applies to `decide` in A1, which is already drawn in the app lane) | `lib/services/hall_logic.dart`, `lib/services/hall_service.dart` |
+| A3, S5, S7 | No error found | |
