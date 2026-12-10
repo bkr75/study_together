@@ -516,7 +516,7 @@ Source: `flutter test` run on 6 Dec 2026, 324/324 passed in total (308 above + S
 Source: `flutter test` run on 6 Dec 2026 after the full test, **348/348 passed** in total (324 above + 15 HL11 + 9 PA5). `flutter analyze`: no issues. `tool/rules_check.mjs`: 88/88 (R83-R88 added for the refresh).
 
 ## Full end-to-end test (6 Dec 2026)
-Run by hand on an Android emulator (Pixel 7) against the LOCAL Firebase emulators, with the final profile build, except E36-E38 (release APK, real project). The other students were simulated by a script that writes into the local database (admin writes): the app under test was real, the "other phones" were not. The screen was read as text through the accessibility tree and checked against the database. Every row below was observed; nothing is assumed.
+Run by hand on an Android emulator (Pixel 7) against the LOCAL Firebase emulators, with the final profile build, except E28-E30 (release APK, real project). The other students were simulated by a script that writes into the local database (admin writes): the app under test was real, the "other phones" were not. The screen was read as text through the accessibility tree and checked against the database. Every row below was observed; nothing is assumed.
 
 | ID | Area | What was done | Result |
 |---|---|---|---|
