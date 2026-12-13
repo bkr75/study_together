@@ -22,7 +22,7 @@ import 'invite_wait_screen.dart';
 import 'profile_screen.dart' show showEditNameSheet;
 import 'student_profile_screen.dart';
 
-/// Friends tab (Phase 11, approved by the supervisor on 4 Dec 2026). Two
+/// Friends tab. Two
 /// segments: Friends (requests, my friends; the + button adds a friend) and
 /// Everyone (students who chose to be listed). Accounts with a nickname only.
 class FriendsScreen extends StatelessWidget {
@@ -108,7 +108,7 @@ class _FriendsBody extends StatefulWidget {
   State<_FriendsBody> createState() => _FriendsBodyState();
 }
 
-/// Progressive disclosure (5 Dec 2026, student's UX request): the page shows
+/// Progressive disclosure: the page shows
 /// people first. Things done once (my code, typing a friend's code) live in
 /// the "Add a friend" sheet behind the + button; several requests fold into
 /// one row; the Everyone switch is a small line, or a banner while hidden.
@@ -127,7 +127,7 @@ class _FriendsBodyState extends State<_FriendsBody> {
   Set<String> _directoryIds = const {};
   Map<Object?, Object?>? _lit;
   Map<Object?, Object?>? _online;
-  // Buddy streaks (Phase 11.1) come from MY history only.
+  // Buddy streaks come from MY history only.
   List<HistoryEntry> _myHistory = const [];
 
   // Profiles of my friends / of Everyone, re-listened only when the set of

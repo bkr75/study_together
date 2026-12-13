@@ -45,7 +45,7 @@ The old coral #E8704F / cream #FFF6EC are retired (2.9:1 contrast, and a generic
 - At most ONE filled primary button per screen. Secondary = outlined/text.
 - Home uses one full-bleed lamp hero, NOT a stack of identical cards.
 - Touch targets >= 48x48 dp, 8 dp gap. Text >= 4.5:1.
-- Icons: Phosphor duotone replaces Material icons. This is the ONLY allowed new dependency (MIT); say why in report_notes.md. Package: `phosphoricons_flutter` since Phase 9.1 (was `phosphor_flutter` 2.1.0, which does not compile on Flutter >= 3.44). Use icons only through `lib/theme/app_icons.dart`.
+- Icons: Phosphor duotone replaces Material icons. This is the ONLY allowed new dependency (MIT). Package: `phosphoricons_flutter` since Phase 9.1 (was `phosphor_flutter` 2.1.0, which does not compile on Flutter >= 3.44). Use icons only through `lib/theme/app_icons.dart`.
   Exception approved by the student (26 Nov 2026): `shared_preferences` (Flutter team, BSD) to store the local "Reduce motion" switch, because nothing already installed can persist local data.
 - No progress ring. Time remaining = shrinking "pool of light" between the lamps, plus a thin linear progress line for accessibility.
 
@@ -75,7 +75,7 @@ No BackdropFilter blur. No confetti. No sounds.
 | Report partner | Report a problem |
 Partner shown as nickname or "Anonymous student". Intent/outcome/kudos are fixed IDs rendered from a local string table, never free text.
 
-## 9. Data-model delta (approved 26 Nov 2026; update CLAUDE.md section 5 and database.rules.json)
+## 9. Data-model delta (approved 26 Nov 2026; see database.rules.json)
 Under `sessions/{id}`, same per-uid pattern as `states`, `quickEnabled`, `quick`:
 ```
 intents/{uid}:  revise | practice | write | read | code | other     // owner writes once
@@ -141,7 +141,7 @@ Section 3 ("Light vs dark") is replaced: every screen uses the ink theme. `main.
 4. Contrast tests C17-C20 cover the new pairs.
 
 ## 16. Intent, check-in, thank-you and star birth (approved by the student, 26 Nov 2026)
-Builds the loop already approved in sections 6, 7.3 and 9 (CLAUDE.md section 5 data model). No free text anywhere: only fixed ids, drawn from `lib/models/session_extras.dart`.
+Builds the loop already approved in sections 6, 7.3 and 9. No free text anywhere: only fixed ids, drawn from `lib/models/session_extras.dart`.
 1. **Home, "Working on"** (in the 48 px row reserved since step 9.0): Revise / Practice / Write / Read / Code / Other, optional, single choice, tap again to clear. 36 px chips with a 48 px touch target. Kept on the phone until the session opens, then written once to `sessions/{id}/intents/{uid}` and saved in my history entry.
 2. **Session:** each lamp's label shows the intent on a caption line under the name (the line is always reserved, so both status chips stay level).
 3. **Summary, "How did it go?"** (Finished it / Made progress / Not today): choosing is the commit of the session's end. One `success` haptic, the pool of light on the desk shrinks while a star rises from it on a curve into the window (`starPath`, 1.2 s ease-in-out), and stays there; ended early = a small dim star. Saved once to `sessions/{id}/outcomes/{uid}` and `users/{uid}/history/{id}/outcome` in one multi-path `update()`. With motion off the star is simply in the window. If saving fails, the choice is undone and a snackbar says so.
@@ -175,7 +175,7 @@ Overrides the "No BackdropFilter blur" line of section 7 for the nav pill only.
 ## 20. Glass nav in the iPhone style, Journey progress (approved by the student, 28 Nov 2026)
 1. **Glass nav pill:** the same frosted pill (section 19), now with: a blur that is also 1.5x more saturated, a light rim that is brightest at the top-left and bottom-right, a soft shadow outside the glass, and a light "lens" (the lamp tint) that glides to the chosen tab (320 ms). While pressed the lens swells to 112%. A finger dragged across the pill scrubs the tabs: the lens follows at once and the tab changes as it enters the next cell, with one selection tick per change (`AppHaptics.select`). Tapping a tab, dragging and screen-reader activation all end in `onSelect`. Motion off: no glide, no swell.
 2. **Tab fade:** changing tab fades the page in from 40% to 100% in 180 ms (`MainTabs._fade`); the pages stay alive, only opacity moves. Off with reduced motion.
-3. **Journey progress card:** above the Day / Week / Month switch: the live streak (with rest nights left) and the next locked badge with a progress bar (`nextMilestone`). Personal only: no friends, no ranking (IR 1.5.4, CLAUDE.md out-of-scope list). The big numbers also show "N% finished" (`finishedPercent`) once the range has sessions.
+3. **Journey progress card:** above the Day / Week / Month switch: the live streak (with rest nights left) and the next locked badge with a progress bar (`nextMilestone`). Personal only: no friends, no ranking (IR 1.5.4). The big numbers also show "N% finished" (`finishedPercent`) once the range has sessions.
 
 ## 21. Liquid glass tab bar (approved by the student, 28 Nov 2026)
 Replaces the frosted pill of sections 19.3 and 20.1. The student asked for the real iPhone (iOS 26) glass, which a blur alone cannot give.

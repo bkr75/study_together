@@ -1,5 +1,5 @@
-// PURE Dart: no Firebase. The Friends page (Phase 11, approved by the
-// supervisor on 4 Dec 2026): friend codes, the public summary of a student
+// PURE Dart: no Firebase. The Friends page: friend
+// codes, the public summary of a student
 // (never the history itself), status, the Everyone order, invite expiry.
 import 'dart:math';
 import '../models/history_entry.dart';
@@ -160,7 +160,7 @@ int compareStudents(
   return a.name.toLowerCase().compareTo(b.name.toLowerCase());
 }
 
-// ---- Buddy streak (Phase 11.1) ---------------------------------------------------
+// ---- Buddy streak ---------------------------------------------------
 
 /// Days in a row on which I COMPLETED a session together with [partner],
 /// counted back from today (or from yesterday, because today without a
@@ -195,7 +195,7 @@ String? togetherLabel(List<HistoryEntry> history, String partner, DateTime now) 
   return n == 1 ? 'Studied together once' : 'Studied together $n times';
 }
 
-// ---- Study again (Phase 12.1) ----------------------------------------------------
+// ---- Study again ----------------------------------------------------
 
 /// What the "Study again?" card on Summary shows after a session with someone.
 enum StudyAgain {

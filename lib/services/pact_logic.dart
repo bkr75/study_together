@@ -1,4 +1,4 @@
-// PURE Dart: no Firebase. Weekly pact (Phase 12.2): two friends agree on how
+// PURE Dart: no Firebase. Weekly pact: two friends agree on how
 // many sessions to finish TOGETHER this week. The goal is shared
 // (pacts/{pactId}); the progress is not stored anywhere: each phone counts it
 // from its own history (every session stores who the partner was), and both

@@ -75,7 +75,7 @@ abstract final class AppIcons {
   static const about = PhosphorIconsDuotone.info;
   static const sdg = PhosphorIconsDuotone.handHeart;
 
-  // Friends page (Phase 11)
+  // Friends page
   static const friends = PhosphorIconsDuotone.usersThree;
   static const hall = PhosphorIconsDuotone.usersThree; // study hall button
   static const addFriend = PhosphorIconsDuotone.userPlus;

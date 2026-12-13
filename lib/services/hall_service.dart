@@ -3,7 +3,7 @@ import '../models/preset.dart';
 import 'database_provider.dart';
 import 'hall_logic.dart';
 
-// Study hall (Phase 12.3). hall/{presetId}/members/{uid} = joinedAt: the
+// Study hall. hall/{presetId}/members/{uid} = joinedAt: the
 // students waiting for a hall of this length. Joining is ONE transaction on
 // hall/{presetId}, like the pairing queue, so two students tapping at the
 // same moment can never both become "the third".

@@ -134,7 +134,7 @@ The banner itself, the toggle and the database rules are tested manually (see `d
 | V16 | `validatePasswordAgain` | One character or the case is different | "studyhard2" / "StudyHard1" vs "studyhard1" | "Passwords do not match" | same | Pass |
 | V17 | `validatePasswordAgain` | Confirm box left empty | "" and null | "Type your password again" | same | Pass |
 
-The Firebase calls themselves (link, sign in, reset, delete) and the `names/{uid}` rule are tested manually (see `docs/uat_checklist.md` and the Rules Playground list in `docs/report_notes.md`).
+The Firebase calls themselves (link, sign in, reset, delete) and the `names/{uid}` rule are tested manually (see `docs/uat_checklist.md`).
 
 ## Reduce motion (`test/motion_settings_test.dart`)
 

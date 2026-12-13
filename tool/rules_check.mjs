@@ -1,4 +1,4 @@
-// Checks database.rules.json (Friends page, Phase 11) on the LOCAL Realtime
+// Checks database.rules.json (Friends page) on the LOCAL Realtime
 // Database emulator, never on the real database. Each user is a fake,
 // unsigned ID token (the emulator accepts them). Run from the project folder:
 //   firebase emulators:exec --only database --project demo-study "node tool/rules_check.mjs"
@@ -96,7 +96,7 @@ await expect('R49 A deletes profile, code, Everyone', 'A', 'PATCH', '', {
   'profiles/A': null, 'codes/AAAAAA': null, 'directory/A': null, 'online/A': null }, true);
 await expect('R50 existing rules still work: queue slot', 'G', 'PUT', 'queue/25-5/waiting', { uid: 'G', joinedAt: ts }, true);
 
-// ---- Phase 12 (5-6 Dec 2026): Study again, weekly pact, study hall ----------
+// ---- Study again, weekly pact, study hall ----------
 // Study again = the normal friend request between two students who sat in one
 // session (no new rules): B asks C, C accepts.
 await expect('R51 study again: B asks C', 'B', 'PUT', 'friendRequests/C/B', { name: 'Bob', at: ts }, true);

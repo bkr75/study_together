@@ -8,7 +8,7 @@ import '../theme/app_icons.dart';
 import '../theme/app_theme.dart';
 import 'ui.dart';
 
-/// "Sara invites you to study" (Phase 11), shown at the top of every tab
+/// "Sara invites you to study", shown at the top of every tab
 /// while an invite is live. Accept creates the session on this phone and
 /// opens it; the friend's phone follows through its match pointer. There is
 /// no push notification: the app must be open (future work, needs Cloud

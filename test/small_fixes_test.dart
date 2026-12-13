@@ -6,7 +6,7 @@ import 'package:study_together/services/keep_awake.dart';
 import 'package:study_together/theme/app_icons.dart';
 import 'package:study_together/theme/app_theme.dart';
 
-// Fixes of 8 Dec 2026 (before the UAT): keep the screen on during a session,
+// Small fixes: keep the screen on during a session,
 // and a link to the privacy notice on Create account. (The third fix, clearing
 // an old match before a search, is one Firebase call and is checked on the
 // device and the emulator: docs/test_cases.md, M1.)

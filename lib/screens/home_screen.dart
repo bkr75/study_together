@@ -307,7 +307,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           tabBottomInset(context),
                         ),
                         // The main button, and a quiet second way to study:
-                        // a hall of three (Phase 12.3), same length chosen above.
+                        // a hall of three, same length chosen above.
                         child: Row(children: [
                           Expanded(
                             child: FilledButton(

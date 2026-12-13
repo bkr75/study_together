@@ -23,7 +23,7 @@ HistoryEntry _h(DateTime at,
     );
 
 void main() {
-  // ---- Buddy streak (Phase 11.1) ------------------------------------------
+  // ---- Buddy streak ------------------------------------------
   group('buddy streak', () {
     final now = DateTime(2026, 12, 5, 21);
 
@@ -69,7 +69,7 @@ void main() {
     });
   });
 
-  // ---- Smart matching (Phase 11.2) ----------------------------------------
+  // ---- Smart matching ----------------------------------------
   group('smart matching', () {
     test('SM1: queue key per kind of work; none or "other" = everyone', () {
       expect(queueIdFor('25-5', 'code'), '25-5_code');
@@ -98,7 +98,7 @@ void main() {
     });
   });
 
-  // ---- Focus insights (Phase 11.3) ----------------------------------------
+  // ---- Focus insights ----------------------------------------
   group('focus insights', () {
     final now = DateTime(2026, 12, 5, 22); // a Saturday
 

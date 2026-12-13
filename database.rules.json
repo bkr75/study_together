@@ -20,7 +20,7 @@
       }
     },
 
-    // Study hall queue (Phase 12.3): hall/{presetId}/members/{uid} = joinedAt.
+    // Study hall queue: hall/{presetId}/members/{uid} = joinedAt.
     // The app keeps at most 2 waiting (hallSize - 1 in hall_logic.dart): the
     // third student starts the session and clears the node in the same
     // transaction. The rules cannot count children, so they only require that
@@ -58,7 +58,7 @@
       }
     },
 
-    // ---- Friends page (Phase 11). Every social write needs an ACCOUNT:
+    // ---- Friends page. Every social write needs an ACCOUNT:
     // an anonymous token has no email claim. Deletes skip .validate.
 
     // Public summary of a student (never the history). Owner writes. Read by
@@ -148,7 +148,7 @@
       }
     },
 
-    // Weekly pact (Phase 12.2): pacts/{uidA_uidB} = { goal 1..7, by, at }.
+    // Weekly pact: pacts/{uidA_uidB} = { goal 1..7, by, at }.
     // The key is the two uids joined by "_" (uids have no underscore), so the
     // rules can tell who the pair is: only those two read it, and only while
     // they are friends (and have an account) can they set it. Either removes it.

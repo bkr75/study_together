@@ -1,6 +1,6 @@
 import '../services/friends_logic.dart';
 
-/// profiles/{uid}: what other students may see (Phase 11). Plain Dart.
+/// profiles/{uid}: what other students may see. Plain Dart.
 /// Bad or missing values become 0 / '' instead of a crash, because another
 /// student's data is read here.
 class PublicProfile {

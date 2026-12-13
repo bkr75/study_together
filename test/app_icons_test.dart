@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:study_together/theme/app_icons.dart';
 
-// Phase 9.1: the icon package was swapped (phosphor_flutter 2.1.0 ->
+// The icon package was swapped (phosphor_flutter 2.1.0 ->
 // phosphoricons_flutter). The expected codepoints below were generated from
 // the OLD package's source, so this proves every AppIcons entry still draws
 // the same glyphs from the same Phosphor font (fill layer, outline layer).

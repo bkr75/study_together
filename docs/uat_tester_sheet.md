@@ -2,7 +2,7 @@
 
 One copy per tester. The tester performs each task; the observer (or the tester) writes what really happened in **Actual result** and marks **Status** (Pass if it matches the expected result, Fail if not, Not done if it could not be tried). **Leave Actual result and Status empty until the task is really done.** This is the UAT template for Chapter 5.2 of the report. The "Full list" column points to the detailed checks in `docs/uat_checklist.md` (the developer's list of 130 checks, which this sheet samples).
 
-The whole plan (people, dates, steps, evidence) is in `docs/uat_plan.md`. Online version of this sheet (Google Form, one response per tester): https://docs.google.com/forms/d/e/1FAIpQLSc6iBr6nyilISO6mA1WvWXM6Ut8HTpKIssSST2EAAorQrGLtg/viewform.
+The whole plan (people, dates, steps, evidence) is in `docs/uat_plan.md`. An online version of this sheet (Google Form, one response per tester) was used for the answers.
 
 ## Before you start
 
@@ -109,7 +109,7 @@ Open questions (write a few words):
 
 ## 4. After the test (for the developer, not the tester)
 
-For the report (Chapter 5.3 and Chapter 6), sort every comment into one of three groups, using `docs/uat_results_template.md`:
+For the report (Chapter 5.3 and Chapter 6), sort every comment into one of three groups:
 
 | Comment | Group (similar positive feedback / improvement I fixed / improvement kept for future work) | What I did |
 |---|---|---|

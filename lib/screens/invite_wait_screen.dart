@@ -13,7 +13,7 @@ import '../widgets/lamp.dart';
 import '../widgets/ui.dart';
 import 'session_screen.dart';
 
-/// I invited a friend (Phase 11): my lamp is lit, their seat waits. The
+/// I invited a friend: my lamp is lit, their seat waits. The
 /// friend's phone creates the session when they accept and writes my
 /// match pointer, exactly like the pairing queue, so the same SessionScreen
 /// opens on both phones.

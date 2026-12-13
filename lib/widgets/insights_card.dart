@@ -5,7 +5,7 @@ import '../theme/app_icons.dart';
 import '../theme/app_theme.dart';
 import 'ui.dart';
 
-/// Focus insights on Journey (Phase 11.3): a few plain sentences about the
+/// Focus insights on Journey: a few plain sentences about the
 /// student's OWN history (best time, lengths they finish, strongest day,
 /// this week vs the last, a tip). Before 3 completed sessions it says how
 /// many are still needed.

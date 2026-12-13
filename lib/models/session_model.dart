@@ -22,7 +22,7 @@ class SessionModel {
   // DESIGN.md 17 (shared flame).
   final Map<String, int> awaySince; // uid -> server ms when they left the app
   final Map<String, int> awayCount; // uid -> absences that counted (> 10 s)
-  // Study hall (Phase 12.3): 3 students in one session. There is no single
+  // Study hall: 3 students in one session. There is no single
   // "partner", so the buddy streak and the twin star skip such sessions.
   final bool hall;
 

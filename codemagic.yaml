@@ -1,5 +1,5 @@
 workflows:
-  # Proves the project compiles on the LATEST stable Flutter (Phase 9.1):
+  # Proves the project compiles on the LATEST stable Flutter:
   # prints the versions, then analyze, unit tests and a release APK.
   compat-stable:
     name: Compatibility check (latest stable Flutter)

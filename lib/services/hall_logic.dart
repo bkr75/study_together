@@ -1,4 +1,4 @@
-// PURE Dart: no Firebase. Study hall (Phase 12.3): [hallSize] students study
+// PURE Dart: no Firebase. Study hall: [hallSize] students study
 // in ONE session, each with their own lamp. The queue works like the pairing
 // queue (one Firebase transaction on one node), but the node holds a small
 // list of waiting students instead of one slot; the student who makes the

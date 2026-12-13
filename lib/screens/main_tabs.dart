@@ -39,7 +39,7 @@ class _MainTabsState extends State<MainTabs>
   late final _fade = AnimationController(
       vsync: this, duration: const Duration(milliseconds: 180), value: 1);
 
-  // Friends page (Phase 11): while the tabs are open, an ACCOUNT user with a
+  // Friends page: while the tabs are open, an ACCOUNT user with a
   // nickname is "online" and their public summary follows their history.
   StreamSubscription<User?>? _userSub;
   StreamSubscription<List<HistoryEntry>>? _historySub;

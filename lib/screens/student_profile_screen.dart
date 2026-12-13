@@ -26,7 +26,7 @@ const _months = [
   'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
 ];
 
-/// Another student's profile (Phase 11): their public numbers and the last
+/// Another student's profile: their public numbers and the last
 /// 7 days. A friend can be invited to study or removed; anyone else can be
 /// sent a friend request. Never shows email or history rows.
 class StudentProfileScreen extends StatefulWidget {
@@ -46,7 +46,7 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
   late final _online = watchOnline().handleError((Object _) {});
   late final _pact = watchPact(_me.uid, widget.uid).handleError((Object _) {});
   bool _busy = false;
-  // Buddy streak (Phase 11.1): from MY history only.
+  // Buddy streak: from MY history only.
   List<HistoryEntry> _myHistory = const [];
   StreamSubscription<List<HistoryEntry>>? _historySub;
 
@@ -296,7 +296,7 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
   }
 }
 
-/// Weekly pact (Phase 12.2): the goal both friends share and the sessions
+/// Weekly pact: the goal both friends share and the sessions
 /// finished together since Monday, as lit lamps (a number is also spoken).
 class _PactCard extends StatelessWidget {
   final String name;

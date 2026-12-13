@@ -52,7 +52,7 @@ lib/
   widgets/                lamp, desk scene, glass tab bar, share card and small parts
   theme/                  colours, text styles, icons
 test/                     unit and widget tests
-docs/                     report notes, test cases, UAT checklist, handoff
+docs/                     test cases, UAT plan and checklist, screenshots
 database.rules.json       Realtime Database security rules
 ```
 
@@ -100,7 +100,7 @@ firebase deploy --only hosting --project study-together-fyp
 - **There is no `.env` file and no secret API key in this project.** The values in `firebase_options.dart` are public client identifiers; access is controlled by the security rules, not by hiding them.
 
 ## Known limitations
-- The security rules cannot fully stop a malicious client: any signed-in user can overwrite or delete another user's waiting slot, or write another user's `matches` pointer; the creator of a session chooses its members and durations; the timer start (`startedAt`) is only checked to be a number; the reported uid is not checked against a real session; and there is no rate limiting. A production version would do the matching in a trusted backend (Cloud Functions). Details are in `docs/report_notes.md`.
+- The security rules cannot fully stop a malicious client: any signed-in user can overwrite or delete another user's waiting slot, or write another user's `matches` pointer; the creator of a session chooses its members and durations; the timer start (`startedAt`) is only checked to be a number; the reported uid is not checked against a real session; and there is no rate limiting. A production version would do the matching in a trusted backend (Cloud Functions).
 - Email confirmation is checked in the app, not in the database rules. Firebase creates the account before it can email the link, so an unconfirmed address exists until it is confirmed or deleted ("Wrong email? Start again" deletes it).
 - Custom durations only match a partner who chose exactly the same settings, so they can take longer to match.
 - Quick messages: the rules cannot check that the partner has the feature on, and the 10-second limit is only in the app.
@@ -109,9 +109,7 @@ firebase deploy --only hosting --project study-together-fyp
 - iOS builds on Codemagic but has not been tested on an iPhone.
 
 ## Documentation
-- `docs/report_notes.md`: how each feature works, files and APIs used (for the report).
 - `docs/test_cases.md`: unit test table with real results.
 - `docs/uat_checklist.md`: the developer's list of 130 checks.
-- `docs/uat_plan.md`: the User Acceptance Testing plan (with `uat_tester_sheet.md`, `uat_google_form.gs`, `uat_invitation_draft.md`, `uat_results_template.md`).
-- `docs/report_support.md`: where the evidence for each report chapter is (index only). Also `docs/uml_facts.md`, `docs/use_case_specifications.md`, `docs/code_excerpts.md`.
+- `docs/uat_plan.md`: the User Acceptance Testing plan (with the tester sheet `uat_tester_sheet.md`).
 - `DESIGN.md`: the visual identity and every screen's design decisions.

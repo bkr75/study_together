@@ -1,4 +1,4 @@
-// PURE Dart: no Firebase. Focus insights (Phase 11.3): Journey reads the
+// PURE Dart: no Firebase. Focus insights: Journey reads the
 // student's OWN history and turns it into a few plain sentences. Nothing is
 // stored; everything is computed on the phone each time.
 import '../models/history_entry.dart';

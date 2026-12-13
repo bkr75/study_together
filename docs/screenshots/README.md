@@ -19,7 +19,7 @@ Taken on 3 Dec 2026 from the release APK on an Android emulator (Pixel 7, 1080x2
 | 10_summary_checkin_thanks.png | Summary (scrolled) | Check-in, thank-you, streak |
 | 11_home_after_session.png | Home with an account (retaken 9 Dec) | Streak (5 days), things in the room, last session, Hall button |
 | 12_journey.png | Journey (retaken 4 Dec) | Streak card, **focus insights** (Phase 11.3), weekly statistics |
-| 13_profile.png | Profile (retaken 10 Dec: emulator build, local Firebase emulators, 18 sample sessions from `tool/seed_profile_screenshot.py`) | Account, totals, best streak, night sky |
+| 13_profile.png | Profile (retaken 10 Dec: emulator build, local Firebase emulators, 18 sample sessions) | Account, totals, best streak, night sky |
 | 13b_profile_badges.png | Profile, scrolled (retaken 4 Dec) | Badges, display name, Settings link |
 | 14_create_account.png | Create account (retaken 9 Dec: "privacy notice" is now an amber link) | Optional email account |
 | 15_end_session_dialog.png | End session dialog | End session early |

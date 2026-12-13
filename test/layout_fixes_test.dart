@@ -7,7 +7,7 @@ import 'package:study_together/theme/app_theme.dart';
 import 'package:study_together/widgets/desk_scene.dart';
 import 'package:study_together/widgets/ui.dart';
 
-// Phase 8.5 layout fixes, checked at the phone widths and text scales from
+// Layout fixes, checked at the phone widths and text scales from
 // the device screenshots. The test font is wider than Fraunces/DM Sans, so a
 // layout that fits here has room to spare on the phone.
 const widths = [320.0, 360.0, 412.0];

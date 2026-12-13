@@ -5,7 +5,7 @@ import 'package:study_together/screens/hall_summary_screen.dart';
 import 'package:study_together/screens/student_profile_screen.dart';
 import 'package:study_together/theme/app_theme.dart';
 
-// Phase 12 screens that need no Firebase, at phone widths and text sizes
+// Study hall screens that need no Firebase, at phone widths and text sizes
 // (the test font is wider than the real one, so what fits here has room to
 // spare on a phone).
 const widths = [320.0, 360.0, 412.0];

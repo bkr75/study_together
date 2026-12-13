@@ -69,7 +69,7 @@ class _HallWaitScreenState extends State<HallWaitScreen> {
   /// Sits down in the queue. The "N of 3 here" listener is switched on only
   /// AFTER the join transaction: a listener on the same node while the
   /// transaction runs made it write my seat a second time right after I had
-  /// started the hall (found in the emulator test of 6 Dec 2026), and the
+  /// started the hall, and the
   /// pairing queue, which has no listener, never did.
   Future<void> _join({required bool freshStart}) async {
     await _hallSub?.cancel();

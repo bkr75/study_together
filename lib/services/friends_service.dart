@@ -9,7 +9,7 @@ import 'friends_logic.dart';
 import 'pact_logic.dart';
 import 'pairing_service.dart';
 
-// Friends page (Phase 11). Data model in CLAUDE.md section 5, rules in
+// Friends page. Access rules are in
 // database.rules.json. Only account users (email) use it: the rules check
 // auth.token.email for every social write.
 
@@ -239,7 +239,7 @@ Future<void> removeFriend(String me, String other) => database.ref().update({
       'pacts/${pactId(me, other)}': null, // a pact needs a friendship
     });
 
-// ---- Weekly pact (Phase 12.2) ---------------------------------------------------
+// ---- Weekly pact ---------------------------------------------------
 
 /// The pact between me and a friend, live (null = none).
 Stream<Pact?> watchPact(String me, String friend) =>

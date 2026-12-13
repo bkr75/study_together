@@ -22,7 +22,7 @@ PairingAction decide({
   return PairingAction.match;
 }
 
-// ---- Smart matching by "Working on" (Phase 11.2) ---------------------------
+// ---- Smart matching by "Working on" ---------------------------
 // A student who says what they are working on first waits in a queue of the
 // same session length AND the same kind of work; after [subjectWait] the
 // search widens to the normal queue of that length. Same transaction and

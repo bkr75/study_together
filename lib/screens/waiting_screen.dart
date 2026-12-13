@@ -38,7 +38,7 @@ class _WaitingScreenState extends State<WaitingScreen> {
   Timer? _ticker;
   bool _keepWaiting = false; // "Keep waiting" hides the still-looking hint
   bool _found = false; // UI only: a partner was matched, session opening
-  // Smart matching (Phase 11.2): first the queue of students doing the same
+  // Smart matching: first the queue of students doing the same
   // kind of work, then (after 30 s) the queue for everyone on this length.
   late String _queueId = queueIdFor(widget.preset.id, widget.intent);
   bool _widening = false;

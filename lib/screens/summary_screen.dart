@@ -116,7 +116,7 @@ class _SummaryScreenState extends State<SummaryScreen>
   String? _outcome; // chosen here (shown at once, saved in the background)
   String? _kudos; // sent here
 
-  // "Study again?" (Phase 12.1): am I already friends with them, did they ask
+  // "Study again?": am I already friends with them, did they ask
   // me, did I ask. Only watched when the card can show at all.
   Set<String> _friendIds = {};
   Set<String> _askedMe = {};
@@ -421,7 +421,7 @@ class _SummaryScreenState extends State<SummaryScreen>
                         text: kudosLabels[received]!),
                   ),
           ),
-          // Study again? (Phase 12.1): a stranger becomes a friend, by choice.
+          // Study again: a stranger becomes a friend, by choice.
           ..._studyAgainCard(partnerUid, partner, s.names[_uid]),
           // Numbers only for a full session: they come straight from the
           // session settings, nothing has to be estimated.

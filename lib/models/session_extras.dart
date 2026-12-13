@@ -1,5 +1,5 @@
 // PURE Dart. Fixed lists for the intent / check-in / kudos loop (DESIGN.md
-// 6 and 9; CLAUDE.md section 5). Only these ids are ever stored; the text is
+// 6 and 9). Only these ids are ever stored; the text is
 // drawn from these tables on each phone, so nobody can type free text.
 
 /// "What are you working on?" (Home, optional). Shown under the lamps.
@@ -26,7 +26,7 @@ const kudosLabels = {
   'great': 'Great focus',
 };
 
-/// Smart matching (Phase 11.2): "Looking for someone who is also coding".
+/// Smart matching: "Looking for someone who is also coding".
 /// 'other' has no entry: it is matched with everyone at once.
 const intentDoing = {
   'revise': 'revising',

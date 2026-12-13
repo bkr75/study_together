@@ -16,7 +16,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   // Testing only: `flutter run --dart-define=EMULATORS=true` talks to the
-  // local Firebase emulators (docs/report_notes.md, Phase 11), never to the
+  // local Firebase emulators, never to the
   // real database. Off in every normal build.
   if (const bool.fromEnvironment('EMULATORS')) {
     await FirebaseAuth.instance.useAuthEmulator('localhost', 9099);
