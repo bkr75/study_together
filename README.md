@@ -52,7 +52,7 @@ lib/
   widgets/                lamp, desk scene, glass tab bar, share card and small parts
   theme/                  colours, text styles, icons
 test/                     unit and widget tests
-docs/                     test cases, UAT plan and checklist, screenshots
+docs/                     test cases, UAT plan and tester sheet, screenshots
 database.rules.json       Realtime Database security rules
 ```
 
@@ -110,6 +110,5 @@ firebase deploy --only hosting --project study-together-fyp
 
 ## Documentation
 - `docs/test_cases.md`: unit test table with real results.
-- `docs/uat_checklist.md`: the developer's list of 130 checks.
 - `docs/uat_plan.md`: the User Acceptance Testing plan (with the tester sheet `uat_tester_sheet.md`).
 - `DESIGN.md`: the visual identity and every screen's design decisions.

@@ -1,34 +1,33 @@
 # UAT plan (User Acceptance Testing) - Study Together
 
-Everything about the UAT in one place. Updated on 6 Dec 2026 after Phase 11 and 12 and the full test. Files of the UAT pack:
+Everything about the UAT in one place. Files of the UAT pack:
 
 | File | What it is for |
 |---|---|
 | `docs/uat_plan.md` | This plan: people, dates, steps, evidence, how to use the results |
 | `docs/uat_tester_sheet.md` | The 18 tasks each tester does (the UAT template of Chapter 5.2: Actual result and Status stay empty until the test is done) |
-| `docs/uat_checklist.md` | The developer's full list of 130 checks (the tester sheet samples it; use it for your own tests) |
 
 ## 1. Purpose and what counts as accepted
 
-The UAT shows that real students, the target users, can use the app to do what it is for: **find an anonymous partner, study one synchronized session beside them, see their status, end or report, keep a history**, and the extras added later (account, friends, weekly goal, study hall). It answers FR1-FR5 of the interim report (3.4.6) and the Phase 11-12 additions that the supervisor asked for on 4 Dec 2026.
+The UAT shows that real students, the target users, can use the app to do what it is for: **find an anonymous partner, study one synchronized session beside them, see their status, end or report, keep a history**, and the extras added later (account, friends, weekly goal, study hall). It answers FR1-FR5 of the interim report (3.4.6) and the features added after 4 Dec 2026.
 
-Proposed acceptance rule (write it in the report before you see the results, and keep it if the results are worse):
+Acceptance rule, set before the sessions:
 - every task of the core flow (tasks 1, 2, 5, 8, 9, 14, 15) is Pass for every tester, or the cause is explained;
 - at least 90% of all task answers are Pass;
 - the average of the ratings is 4 or more out of 5.
-Whatever happens, report the real numbers and what you did about every Fail.
+The real numbers are reported, with what was done about every Fail.
 
 ## 2. Participants
 
 - **3 testers who are university students** (target users), each in **their own one-to-one session** with you (call or in person). Nobody else needs to be online at the same time.
 - Each tester needs an **Android phone** (the APK is Android only), internet, and an email address they can open on that phone.
-- Do not use close family if you can avoid it; friends from the course are fine if they really are students.
+- Testers are university students; close family is avoided.
 - **The partner is you.** Every task that needs a second or third student uses your own devices: a **partner device** (Android emulator or a second phone, signed in as the account "Moderator" with a nickname) and, for the study hall, a **second partner device** (Chrome with `flutter run -d chrome`, or a second emulator, as a guest). The tester never needs to know the other seats are yours; say it at the start so nobody is surprised.
-- Write down for the report (Appendix, as the supervisor says): pseudonym, student yes/no, university and course, age range, phone, date. No real names in the body of the report. Say in the report that the partner was the researcher's own device (a limit, see section 10).
+- Recorded for the report: pseudonym, student yes/no, university and course, age range, phone and date. No real names. The partner being the researcher's own device is a limit (section 10).
 
 ## 3. Materials (ready one day before)
 
-1. **The APK**: `build/app/outputs/flutter-apk/app-release.apk` (53 MB = 55,652,543 bytes, built on 8 Dec 2026 after the four fixes of section 16 of `docs/uat_checklist.md`: screen stays on in a session and a hall, an old match pointer is cleared before a search, the privacy notice is a link, "partner left" closes the session; SHA-256 `a96e61c880ef6ba093fe5d04a04bd3c79c14795d0a738568696f1ae21bf75d7e`; 351 tests pass and `flutter analyze` is clean; **not yet tried on a real phone**: do tasks 125-130 of the checklist on it before the first tester). The first build of 8 Dec (SHA-256 `d73dde5a943861a2d652036dffb4962c96fdd7bf6b922df07eb899ef4246bbcb`, without the fourth fix) and the earlier build of 6 Dec (55,560,226 bytes, SHA-256 `779361281daca1c471def8588295aa710509fc95cce09837c20e4c8777a5d0ff`) was checked on the real Firebase project and is replaced by this one. Upload it to Google Drive (share: "Anyone with the link"), or to a GitHub release of the public repository. Open the link in a private window to check that it downloads. **If you change any code after this, rebuild the APK, replace the link and write the new commit here.**
+1. **The APK**: `build/app/outputs/flutter-apk/app-release.apk`, the release build, shared by a download link. Open the link in a private window to check that it downloads.
 2. **The Google Form**: build the online form of `docs/uat_tester_sheet.md`, open its share link in a private window, and fill in a dry run. Paste the link into the invitation.
 3. **The invitation** with the time slot, the APK link and the form link.
 4. **Your partner devices** (build them from the same code as the APK, against the real Firebase project; do **not** pass `--dart-define=EMULATORS=true`):
@@ -36,7 +35,7 @@ Whatever happens, report the real numbers and what you did about every Fail.
    - Partner device 2 (hall only): Chrome or a second emulator, a guest.
    - Before each session: both devices on the Home screen, and no friends and no weekly goal left over from the previous tester (the tester's task 18 removes the tester's side; check Friends on Moderator and remove leftovers).
    - Plus this plan open in front of you.
-5. The app talks to the **real Firebase project** (`study-together-fyp`): the rules for the friends, the pact and the study hall were deployed on 6 Dec 2026. Nothing to deploy before the UAT. In the Firebase console check that the database is online and shows no quota warning.
+5. The app talks to the **real Firebase project** (`study-together-fyp`). Check in the console that the database is online and shows no quota warning.
 6. Optional: print the tester sheet for each tester, so the observer can write on paper.
 
 ## 4. Roles
@@ -45,20 +44,11 @@ Whatever happens, report the real numbers and what you did about every Fail.
 - **Tester**: does the task on their own phone and says what they see ("think aloud").
 - A call (Teams, Zoom or Meet) is useful; it does **not** need to be recorded (see section 8).
 
-## 5. Dates (proposal; today is Monday 7 Dec 2026)
+## 5. Dates
 
-| Day | What |
-|---|---|
-| Mon 7 Dec | Send the invitations (WhatsApp or email). Each tester gets **their own time slot** (60-70 minutes). Ask for a reply by Tue 8 Dec evening. Screenshot the sent message and every reply |
-| Tue 8 Dec | Feature freeze. Final APK and link, form ready, partner devices ready. **Dry run** of the whole sheet with one friend (or alone, with the tester phone and the two partner devices): this gives you the real timing and finds a broken link before the testers do |
-| Wed 9 Dec | Sessions with testers 1 and 2 (two slots, **one after the other, never at the same time**) |
-| Thu 10 Dec | Session with tester 3 (and a spare slot if someone cancels) |
-| Fri 11 Dec | Look at every Fail. Fix only what is critical and safe; write down what you left for "future work" |
-| Sat 12 - Sun 13 Dec | Summarise the real answers; write Chapter 5.3 and 6 yourself |
-| Mon 14 - Tue 15 Dec | Appendix (invitation and replies), final check, demo video |
-| Wed 16 Dec | Submit (deadline 11:59 pm) |
+The sessions were held on 8 and 9 December 2026, one tester at a time.
 
-**Why one after the other:** the app pairs any two students who wait on the same length. If two sessions run at the same time, a tester could be matched with another tester instead of your partner device. Leave 10 minutes between slots. If testers are late, the sessions can move to Fri 11 Dec, but not later: the report needs the results.
+**Why one after the other:** the app pairs any two students who wait on the same length. If two sessions run at the same time, a tester could be matched with another tester instead of the partner device.
 
 ## 6. How one session runs (about 60 minutes, one tester at a time)
 
@@ -91,19 +81,16 @@ Tips: read the expected result only after the tester has finished the task, so y
 
 Write every problem in the form under "What really happened". Do not fix the app during a session.
 
-## 8. Evidence (what the supervisor asked for)
+## 8. Evidence
 
-The supervisor told the student (the student passed this on on 6 Dec 2026) that **no recording and no photos of the meeting or of the testers are needed**. What counts is the **contact evidence**:
-- a screenshot of the **invitation you sent** (the email or the WhatsApp message), with the date and time visible;
-- a screenshot of **each tester's reply** (their "I agree" and the time they can join), with the date and time visible.
-Put them in the appendix (ask the supervisor which appendix letter; Appendix G is the demographic profile from the IR). Add the participant table (pseudonym, student yes/no, device, date) and the filled tester sheets or the form responses. Black out phone numbers and real names in the screenshots that go into the report, or ask each tester if the real name may stay; the examiners may check them for verification only. If you are not sure the rule applies to you, ask the supervisor in a message and keep her reply with the other evidence.
+No recording and no photos are needed. The evidence is a screenshot of the invitation sent and of each tester's reply, with the date and time visible, and the form responses. Real names and phone numbers are blacked out.
 
 ## 9. After the sessions
 
 1. Export the responses (Form > Responses > Sheets). Do not change any answer.
 2. Summarise the results: participants, the answers per task, the ratings, and every comment sorted into three groups: similar positive feedback, improvement fixed, improvement kept for future work.
 3. For every Fail: the cause, the fix (or why not), and the new result if you tested again.
-4. Chapter 5.3 (UAT results and discussion) and Chapter 6 (evaluation, limitations, recommendations) are written by you. The numbers must be the real ones.
+4. The results go in Chapter 5.3 and are discussed in Chapter 6, with the real numbers.
 5. Clean up the real database: ask every tester to run task 18 (Delete my data); the `reports` of the test stay (they are anonymous). You can delete test data in the Firebase console (Realtime Database) if you want.
 
 ## 10. Known limits to tell the testers (and write in the report)

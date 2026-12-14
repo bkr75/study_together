@@ -110,7 +110,7 @@ Source: `flutter test` run, 15/15 passed in total (5 pairing + 10 timer).
 | Q14 | `shouldShowMessage` | Older ts than the last shown | on, ts 1000, last 2000 | false | false | Pass |
 | Q15 | `shouldShowMessage` | No message | on, ts null | false | false | Pass |
 
-The banner itself, the toggle and the database rules are tested manually (see `docs/uat_checklist.md` tasks 10-12).
+The banner itself, the toggle and the database rules are tested manually on a device.
 
 ## Optional account: form validation and error messages (`test/validators_test.dart`)
 
@@ -134,7 +134,7 @@ The banner itself, the toggle and the database rules are tested manually (see `d
 | V16 | `validatePasswordAgain` | One character or the case is different | "studyhard2" / "StudyHard1" vs "studyhard1" | "Passwords do not match" | same | Pass |
 | V17 | `validatePasswordAgain` | Confirm box left empty | "" and null | "Type your password again" | same | Pass |
 
-The Firebase calls themselves (link, sign in, reset, delete) and the `names/{uid}` rule are tested manually (see `docs/uat_checklist.md`).
+The Firebase calls themselves (link, sign in, reset, delete) and the `names/{uid}` rule are tested manually on a device.
 
 ## Reduce motion (`test/motion_settings_test.dart`)
 
@@ -576,8 +576,8 @@ Found by a review of the code: a locked phone counts as "away", an old match poi
 | K1 | `keepScreenOn` | The wake-lock call ends and never throws without a phone behind the plugin | `keepScreenOn(true)` then `(false)` in a unit test | Both return; the plugin error is only logged | Both returned; the log shows the plugin's `channel-error` | Pass |
 | L1 | Create account, privacy link | Tapping the words "privacy notice" opens Privacy & data and does not tick the box | tap on the text range "privacy notice" | `PrivacyScreen` opens; back on the form the box is still off | As expected | Pass |
 | L2 | Create account, checkbox | Tapping the rest of the sentence still ticks the box | tap on the text range "be kind" | The tick appears | As expected | Pass |
-| M1 | `clearOldMatch` before a search | An old `matches/{uid}` is removed before the waiting screen listens | One Firebase call (`remove`), same rule as `cancelWaiting` | Not unit-tested (needs the database): device and console check, task 128 of `docs/uat_checklist.md` | Not run yet | Not run |
-| X1 | "partner left" closes the session | After the dialog, "Back to home" and "Light your lamp again" call `endSession` (status `ended`), so a partner who comes back sees "partner left" | One Firebase call (`update`), same call and rules as "End session" | Not unit-tested (needs the database): device check, task 130 of `docs/uat_checklist.md`. Found on a real phone: the phone came back from a dropped connection into a session the other device had already left | Not run yet | Not run |
-| W1 | Screen stays on in a session and a hall | A phone with a 30 s screen timeout stays on for 2 minutes in a session and in a hall | Tasks 125-127 of `docs/uat_checklist.md` | Screen on, the partner never sees "away"; the screen can lock again afterwards | Not run yet (needs a real phone) | Not run |
+| M1 | `clearOldMatch` before a search | An old `matches/{uid}` is removed before the waiting screen listens | One Firebase call (`remove`), same rule as `cancelWaiting` | Not unit-tested (needs the database): device and console check | Not run yet | Not run |
+| X1 | "partner left" closes the session | After the dialog, "Back to home" and "Light your lamp again" call `endSession` (status `ended`), so a partner who comes back sees "partner left" | One Firebase call (`update`), same call and rules as "End session" | Not unit-tested (needs the database): device check. Found on a real phone: the phone came back from a dropped connection into a session the other device had already left | Not run yet | Not run |
+| W1 | Screen stays on in a session and a hall | A phone with a 30 s screen timeout stays on for 2 minutes in a session and in a hall | Manual check on a phone | Screen on, the partner never sees "away"; the screen can lock again afterwards | Not run yet (needs a real phone) | Not run |
 
 Source: `flutter test` on 8 Dec 2026, **351/351 passed** (348 + K1, L1, L2); `flutter analyze`: no issues; release APK builds (`flutter build apk --release`, 55,652,543 bytes, SHA-256 `a96e61c8...`). M1, X1 and W1 are device checks and are still open.
