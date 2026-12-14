@@ -48,8 +48,6 @@ app.*.map.json
 # Firebase CLI cache
 .firebase/
 
-# Local Claude Code settings (launch configs, permissions)
-/.claude/
 
 # Firebase emulator logs
 firebase-debug.log
